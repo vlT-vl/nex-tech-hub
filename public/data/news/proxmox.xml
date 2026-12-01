@@ -4,49 +4,50 @@
     <language>en-US</language>
     <title>Proxmox Support Forum</title>
     <description>Proxmox Support Forum</description>
-    <pubDate>Mon, 30 Nov 2026 19:02:39 +0000</pubDate>
-    <lastBuildDate>Mon, 30 Nov 2026 19:02:39 +0000</lastBuildDate>
+    <pubDate>Tue, 01 Dec 2026 09:20:00 +0000</pubDate>
+    <lastBuildDate>Tue, 01 Dec 2026 09:20:00 +0000</lastBuildDate>
     <generator>Proxmox Support Forum</generator>
     <link>https://forum.proxmox.com/</link>
     <atom:link rel="self" type="application/rss+xml" href="https://forum.proxmox.com/forums/-/index.rss"/>
     <item>
-      <title>Question on HA failback and CRS auto-rebalancing</title>
-      <pubDate>Mon, 30 Nov 2026 18:53:44 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/question-on-ha-failback-and-crs-auto-rebalancing.187902/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:187902</guid>
-      <author>invalid@example.com (deebsr)</author>
+      <title>Performance issues with Proxmox 9.3.1 and Nov 29 patches</title>
+      <pubDate>Tue, 01 Dec 2026 09:15:38 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/performance-issues-with-proxmox-9-3-1-and-nov-29-patches.187883/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:187883</guid>
+      <author>invalid@example.com (TrustyHippo)</author>
       <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>deebsr</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">I&#039;m curious to know what others have been setting up their HA settings when they are also using the CRS auto-rebalance feature. Mainly around the &quot;failback&quot; parameter.<br />
-In the past the default was to have failback set to True. However I&#039;ve noticed this has some ill effects on the cluster nodes when it its exiting Maintenance mode or returning from a failure. When the node comes back online I see a massive flood of VMs returning to the node which in my case where I have around 100-200VMs per...<br />
+      <dc:creator>TrustyHippo</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">So a few days ago I upgraded from Proxmox 9.2.x to 9.3.1 and all was well, including a full reboot. However, today (Nov 29, 2026) there were some updates so I installed them, along with a reboot. Now the web interface is very slow, such as opening a shell. Usually that&#039;s instantaneous. I&#039;m also seeing: <br />
 <br />
-<a href="https://forum.proxmox.com/threads/question-on-ha-failback-and-crs-auto-rebalancing.187902/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>0</slash:comments>
+failed waiting for client: timed out<br />
+TASK ERROR: command &#039;/usr/bin/termproxy 5900 --path /nodes/proxmox3 --perm Sys.Console --vncticket-endpoint --verify-port --ticket-fd 6 -- /usr/bin/ssh...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/performance-issues-with-proxmox-9-3-1-and-nov-29-patches.187883/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>6</slash:comments>
     </item>
     <item>
-      <title>Proxmox Backup - Proxmox VE</title>
-      <pubDate>Mon, 30 Nov 2026 18:33:03 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/proxmox-backup-proxmox-ve.187874/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:187874</guid>
-      <author>invalid@example.com (jan-t)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-ve-deutsch-german.20/"><![CDATA[Proxmox VE (Deutsch/German)]]></category>
-      <dc:creator>jan-t</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">Hallo Forum,<br />
+      <title>Broadcom BCM57416 (bnxt_en) 10GbE link flapping (NIC Link is Down) on iSCSI in PVE 9.2</title>
+      <pubDate>Tue, 01 Dec 2026 09:12:08 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/broadcom-bcm57416-bnxt_en-10gbe-link-flapping-nic-link-is-down-on-iscsi-in-pve-9-2.187805/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:187805</guid>
+      <author>invalid@example.com (Mardoqueo Roblero)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-ve-networking-and-firewall.17/"><![CDATA[Proxmox VE: Networking and Firewall]]></category>
+      <dc:creator>Mardoqueo Roblero</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">Hi everyone,<br />
 <br />
-zur Zeit ist mein zentrales Backupsystem ein OpenMediaVault OMV 8 server.<br />
-Linux, Windows und demnächst iPadOS möchte ich sichern.<br />
-Eine Raid Funktionalität wird nicht genutzt.<br />
+My 10GbE Broadcom NIC (bnxt_en) drops the link for 1 second intermittently on my iSCSI network:<br />
 <br />
-Kann, sollte man dieses System in Proxmox VE integrieren?<br />
-Macht das Sinn?<br />
+Nov 24 09:21:03 pve-node kernel: bnxt_en 0000:11:00.1 iscsinic5: NIC Link is Down<br />
+Nov 24 09:21:04 pve-node kernel: bnxt_en 0000:11:00.1 iscsinic5: NIC Link is Up, 10000 Mbps full duplex, Flow control: none<br />
+Nov 24 09:21:04 pve-node kernel: bnxt_en 0000:11:00.1 iscsinic5: EEE is active<br />
+Nov 24 09:21:04 pve-node kernel: bnxt_en 0000:11:00.1 iscsinic5: FEC autoneg off encoding: None...<br />
 <br />
-VG<br />
-jan-t</div>]]></content:encoded>
-      <slash:comments>9</slash:comments>
+<a href="https://forum.proxmox.com/threads/broadcom-bcm57416-bnxt_en-10gbe-link-flapping-nic-link-is-down-on-iscsi-in-pve-9-2.187805/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>1</slash:comments>
     </item>
     <item>
       <title>Combine available disks to one big storage</title>
-      <pubDate>Mon, 30 Nov 2026 18:20:50 +0000</pubDate>
+      <pubDate>Tue, 01 Dec 2026 09:01:46 +0000</pubDate>
       <link>https://forum.proxmox.com/threads/combine-available-disks-to-one-big-storage.187901/</link>
       <guid isPermaLink="false">urn:xenforo:thread:187901</guid>
       <author>invalid@example.com (HaroldStarling)</author>
@@ -59,143 +60,128 @@ I am a bit lost, I read <a href="https://pve.proxmox.com/wiki/Storage" target="_
 Situation: I do have three thin clients, added to one Cluster. Each of these clients has around ~500GB NVMe. Is it...<br />
 <br />
 <a href="https://forum.proxmox.com/threads/combine-available-disks-to-one-big-storage.187901/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>1</slash:comments>
-    </item>
-    <item>
-      <title>Dell R760 High I/O Pressure with NFS, but No Measurable VM Impact</title>
-      <pubDate>Mon, 30 Nov 2026 18:19:41 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/dell-r760-high-i-o-pressure-with-nfs-but-no-measurable-vm-impact.185518/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:185518</guid>
-      <author>invalid@example.com (orkiniec)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>orkiniec</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">I am seeing sustained I/O Pressure and I/O Delay on one Proxmox node only when its VM disks are stored on NFS. <br />
-These are standalone nodes and are not in a cluster.<br />
-Node 1: Proxmox VE 9.2.2, kernel 7.0.2-6-pve, Dell PowerEdge R760, dual Xeon Gold 6426Y, 512 GB RAM, Intel E810 25 Gb NIC, 4 VMs.<br />
-Node 2: Proxmox VE 9.2.2, kernel 7.0.2-6-pve, Fujitsu RX2540, dual Xeon Silver 4410, 256 GB RAM, Intel X722 10 Gb NIC, 13 VMs.<br />
-Storage: Both nodes use the same TrueNAS H20 Enterprise NVMe storage, the...<br />
-<br />
-<a href="https://forum.proxmox.com/threads/dell-r760-high-i-o-pressure-with-nfs-but-no-measurable-vm-impact.185518/" class="link link--internal">Read more</a></div>]]></content:encoded>
       <slash:comments>16</slash:comments>
     </item>
     <item>
-      <title>SPICE client "virt-viewer" noch immer empfohlen?</title>
-      <pubDate>Mon, 30 Nov 2026 18:14:38 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/spice-client-virt-viewer-noch-immer-empfohlen.184447/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:184447</guid>
-      <author>invalid@example.com (zeropage)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-ve-deutsch-german.20/"><![CDATA[Proxmox VE (Deutsch/German)]]></category>
-      <dc:creator>zeropage</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">Hallo allerseits,<br />
-<br />
-entsprechend der <a href="https://pve.proxmox.com/wiki/SPICE" target="_blank" class="link link--external" rel="nofollow ugc noopener">Empfehlung</a>, SPICE als Console für Desktop VMs zu nutzen, habe ich auf meinem Windows Notebook spice-viewer installiert. Die Tastenkombination SHIFT+F11 für Toggle Fullscreen funktioniert, die Tasten SHIFT+F12 für Release Cursor hingegen nicht. Ich kann auch keine andere Taste konfigurieren, weil der Dialog &quot;Keyboard shortcuts&quot; gar keine Änderungen zulässt. Alle Felder sind read-only. Eine Recherche im Netz ergab nur einen einzigen <a href="https://gitlab.com/virt-viewer/virt-viewer/-/work_items/140" target="_blank" class="link link--external" rel="nofollow ugc noopener">Thread</a>, der...<br />
-<br />
-<a href="https://forum.proxmox.com/threads/spice-client-virt-viewer-noch-immer-empfohlen.184447/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>100</slash:comments>
-    </item>
-    <item>
-      <title>Move to Proxmox from VMWare</title>
-      <pubDate>Mon, 30 Nov 2026 17:50:08 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/move-to-proxmox-from-vmware.187886/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:187886</guid>
-      <author>invalid@example.com (markagregory)</author>
+      <title>Proxmox 9.3 SAN and iSCSI multipath</title>
+      <pubDate>Tue, 01 Dec 2026 08:56:10 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/proxmox-9-3-san-and-iscsi-multipath.187871/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:187871</guid>
+      <author>invalid@example.com (matteu)</author>
       <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>markagregory</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">I have 4 HPE Proliant gen 9 and 4 HPE Proliant gen 10 servers. The servers all have about 1 TB RAM and 8 TB SSD with two 512 GB SSD used currently for RAID 1 and the VMWare Esxi 7 OS. I also have a HPE Proliant gen 10 with a GPU installed, but not much RAM and HD - could be used as a controller? All servers have two 10 Gbps fibre links to an aggregation switch. I use about 6 vlans for the VMs so that different users can access from the local networks.<br />
+      <dc:creator>matteu</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">Hello,<br />
 <br />
-I&#039;ve been using VMWare for decades for...<br />
+I&#039;m using the SAN solution Datacore Sansymphony.<br />
+I was very happy to see now it&#039;s possible to manage iSCSI multipath 100% from GUI and I tested it.<br />
 <br />
-<a href="https://forum.proxmox.com/threads/move-to-proxmox-from-vmware.187886/" class="link link--internal">Read more</a></div>]]></content:encoded>
+The issued I has earlier seems not solved or maybe I&#039;m missing something.<br />
+<br />
+On Datacore sansymphony, I have 4 path availables with 4 different IP and 4 different iSCSI initiator.<br />
+On Proxmox GUI, I can only enter 1 ip when I add storage. and when this IP is not available, all the Proxmox GUI is not working for the associated storage. <br />
+VM...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/proxmox-9-3-san-and-iscsi-multipath.187871/" class="link link--internal">Read more</a></div>]]></content:encoded>
       <slash:comments>8</slash:comments>
     </item>
     <item>
-      <title>Is Priviledged LXC behind Proxy server a risk?</title>
-      <pubDate>Mon, 30 Nov 2026 17:45:59 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/is-priviledged-lxc-behind-proxy-server-a-risk.187833/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:187833</guid>
-      <author>invalid@example.com (JensK)</author>
+      <title>Proxmox won't complete the reboot</title>
+      <pubDate>Tue, 01 Dec 2026 08:51:17 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/proxmox-wont-complete-the-reboot.175419/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:175419</guid>
+      <author>invalid@example.com (Michael S Ortega)</author>
       <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>JensK</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">I have a Proxmox setup with lots of priviledged LXCs. Many of those are acessible from the external net through a proxyserver running in af unpriviledged LXC<br />
+      <dc:creator>Michael S Ortega</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">hello guys.<br />
+I have a weird behavior with a DELL Poweredge T440 with PERC H330 Raid controller, 32 gb ram, latest bios, idrac drivers installed. The issue only happens with Proxmox.  I installed proxmox v9 on it, and it works fine. exept that the server wont properly reboot, whenever i reboot the proxmox serverr, it just wont complet the cycle, and it hangs up on the stated showed in the screenshot below. I have to force a reboot by pressing and holding the power button. Any help provided...<br />
 <br />
-The reason for the many priviledged LXCs is that they access data from my NAS via NFS. I run the nas on the same Proxmox server in a VM.<br />
-<br />
-Over time i have become worryed because a breach in a privileged LXC can give access to the Proxmox OS. I am therefore wondering if I should change my setup so LXCs that are exposed to external...<br />
-<br />
-<a href="https://forum.proxmox.com/threads/is-priviledged-lxc-behind-proxy-server-a-risk.187833/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>7</slash:comments>
+<a href="https://forum.proxmox.com/threads/proxmox-wont-complete-the-reboot.175419/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>12</slash:comments>
     </item>
     <item>
-      <title>Ein Vorschlag - für das Arbeiten mit mehreren VM/lxc</title>
-      <pubDate>Mon, 30 Nov 2026 17:40:34 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/ein-vorschlag-f%C3%BCr-das-arbeiten-mit-mehreren-vm-lxc.187880/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:187880</guid>
-      <author>invalid@example.com (dater3330)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-ve-deutsch-german.20/"><![CDATA[Proxmox VE (Deutsch/German)]]></category>
-      <dc:creator>dater3330</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">Hallo,<br />
-ich habe ganz viele VM&#039;s am laufen, und das Kopieren so mancher Datei ist da etwas kompliziert !<br />
-Daher habe ich mir das Tools gebaut. <a href="https://github.com/kamm3330/SSHFileCopy-Web" target="_blank" class="link link--external" rel="nofollow ugc noopener">SSHFileCopy-Web</a> . Alles in Deutsch, und geht echt klasse.<br />
-Muss allerdings über Docker installiert werden.<br />
-<br />
-<br />
-Wenn das hier nicht erlaubt dann bitte wieder löschen.<br />
-<br />
-Danke.</div>]]></content:encoded>
-      <slash:comments>6</slash:comments>
-    </item>
-    <item>
-      <title>Dynamische Verteilung von VMs ohne HA</title>
-      <pubDate>Mon, 30 Nov 2026 17:24:14 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/dynamische-verteilung-von-vms-ohne-ha.187856/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:187856</guid>
-      <author>invalid@example.com (pvenewbie)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-ve-deutsch-german.20/"><![CDATA[Proxmox VE (Deutsch/German)]]></category>
-      <dc:creator>pvenewbie</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">Moin liebe PVE Community,<br />
-<br />
-ich habe eine kurze Frage.<br />
-Für unser Cluster das wir aufbauen haben wir das folgende Szenario.<br />
-3 Nodes, 1 shared Storage für die VMs.<br />
-VMs werden Nachts automatisiert zu Zeit X heruntergefahren, da die User diese sonst dauerhaft an lassen obwohl nicht gebraucht.<br />
-Die User sollen ihre eigenen VMs morgens starten und dann darauf arbeiten.<br />
-Dabei soll das aus 3 Nodes bestehende Cluster aber entscheiden auf welchem Host die frisch gestartete VM liegen soll.<br />
-So weit ich es...<br />
-<br />
-<a href="https://forum.proxmox.com/threads/dynamische-verteilung-von-vms-ohne-ha.187856/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>5</slash:comments>
-    </item>
-    <item>
-      <title>Host hard-freezes with no logs on kernel 6.8.12-18-pve and forward, stable on kernel 6.8.12-16-pve, same hardware and workload, no BIOS change</title>
-      <pubDate>Mon, 30 Nov 2026 17:08:22 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/host-hard-freezes-with-no-logs-on-kernel-6-8-12-18-pve-and-forward-stable-on-kernel-6-8-12-16-pve-same-hardware-and-workload-no-bios-change.184067/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:184067</guid>
-      <author>invalid@example.com (raketmotor)</author>
+      <title>Changing the public IPs of a Proxmox/Ceph cluster</title>
+      <pubDate>Tue, 01 Dec 2026 08:49:41 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/changing-the-public-ips-of-a-proxmox-ceph-cluster.187906/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:187906</guid>
+      <author>invalid@example.com (Balestra)</author>
       <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>raketmotor</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">Summary<br />
+      <dc:creator>Balestra</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">Hi,<br />
 <br />
-Hard host freeze / lockup regression between 6.8.12-16-pve and newer kernels. System is stable on 6.8.12-16-pve but experiences complete hangs on 6.8.12-18-pve and 7.0.2-6-pve.<br />
+I have to change the public IPs of a production Proxmox/Ceph cluster.<br />
 <br />
-Environment<br />
-Proxmox VE: 9.2<br />
-Current kernel exhibiting issue: 7.0.2-6-pve<br />
-Previously affected kernel: 6.8.12-18-pve<br />
-Last known good kernel: 6.8.12-16-pve<br />
-NIC driver: igc<br />
-Network configuration:<br />
-vmbr0 Linux bridge<br />
-VLAN-aware bridge<br />
-Intel NIC (igc) attached to bridge<br />
-Host runs multiple VMs<br />
-Problem Description...<br />
+How can i do this without any loose of data ?<br />
 <br />
-<a href="https://forum.proxmox.com/threads/host-hard-freezes-with-no-logs-on-kernel-6-8-12-18-pve-and-forward-stable-on-kernel-6-8-12-16-pve-same-hardware-and-workload-no-bios-change.184067/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>3</slash:comments>
+Thanks for your help.</div>]]></content:encoded>
+      <slash:comments>2</slash:comments>
+    </item>
+    <item>
+      <title>Proxmox+Win2k3Sp2: Reboot Problem</title>
+      <pubDate>Tue, 01 Dec 2026 08:16:40 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/proxmox-win2k3sp2-reboot-problem.187780/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:187780</guid>
+      <author>invalid@example.com (oHenri)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-ve-deutsch-german.20/"><![CDATA[Proxmox VE (Deutsch/German)]]></category>
+      <dc:creator>oHenri</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">Guten Tag,<br />
+<br />
+bin blutiger Anfänger in Proxmox - kann also gut sein, dass ich Offensichtliches übersehe.<br />
+<br />
+Ich habe testweise einen W2k3-Server (SDC) von Ubuntu/Qemm/Libvirt auf ein neu erstelles Proxmox-System migriert.<br />
+Läuft seit in paar Tagen soweit gut, aber ein Problem sehe ich.<br />
+<br />
+Reboot initiiert durch Proxmox funktioniert, dh. Shutdown, dann Boot, am Ende läuft der Gast wieder.<br />
+Reboot initiiert innerhalb des Gastes (W2k3) läuft nicht, dh. Shutdown wird durchlaufen, danach bleibt der Gast...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/proxmox-win2k3sp2-reboot-problem.187780/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>15</slash:comments>
+    </item>
+    <item>
+      <title>Quarantine: allow delegating access to a shared mailbox's quarantine to specific users</title>
+      <pubDate>Tue, 01 Dec 2026 07:48:21 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/quarantine-allow-delegating-access-to-a-shared-mailboxs-quarantine-to-specific-users.187826/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:187826</guid>
+      <author>invalid@example.com (Burak91)</author>
+      <category domain="https://forum.proxmox.com/forums/mail-gateway-ha-cluster.10/"><![CDATA[Mail Gateway: HA Cluster]]></category>
+      <dc:creator>Burak91</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">Use case<br />
+We run PMG 9.1 with LDAP (Active Directory) authentication for the spam<br />
+quarantine. Many of our mailboxes are shared mailboxes: around 10 people<br />
+have access to the mailbox, but only about 2 of them should manage its<br />
+spam quarantine.<br />
+<br />
+ <br />
+<br />
+Current behaviour<br />
+- Quarantine access is tied to a single mail address.<br />
+- With LDAP login, each address maps to exactly one account. If the same<br />
+ address is present on several accounts, only one of them gets it, and<br />
+ which one wins is not...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/quarantine-allow-delegating-access-to-a-shared-mailboxs-quarantine-to-specific-users.187826/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>1</slash:comments>
+    </item>
+    <item>
+      <title>Experimental ReFS support for the File Restore feature in Proxmox VE backups</title>
+      <pubDate>Tue, 01 Dec 2026 07:38:37 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/experimental-refs-support-for-the-file-restore-feature-in-proxmox-ve-backups.187905/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:187905</guid>
+      <author>invalid@example.com (nvanaert)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
+      <dc:creator>nvanaert</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">Hello everyone,<br />
+<br />
+I&#039;d like to let you all know that I&#039;ve made an experimental Proxmox Backup Restore Image called: proxmox-backup-restore-image_1.1.0+refs1.5.1_amd64.deb. This allows a person to use the File Restore button to restore individual files backed up from a Microsoft ReFS volume.<br />
+<br />
+I based this on my linux-refs driver, which can be found here: <a href="https://github.com/nvaert1986/linux-refs" target="_blank" class="link link--external" rel="nofollow ugc noopener">https://github.com/nvaert1986/linux-refs</a> <br />
+I&#039;ve tested this on 288 small lab volumes and a total of 3 volumes on a testing cluster and 8...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/experimental-refs-support-for-the-file-restore-feature-in-proxmox-ve-backups.187905/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>0</slash:comments>
     </item>
     <item>
       <title>Adding a sixth Ceph node: 19.2.7 alongside 19.2.6?</title>
-      <pubDate>Mon, 30 Nov 2026 16:44:41 +0000</pubDate>
+      <pubDate>Tue, 01 Dec 2026 07:34:50 +0000</pubDate>
       <link>https://forum.proxmox.com/threads/adding-a-sixth-ceph-node-19-2-7-alongside-19-2-6.187900/</link>
       <guid isPermaLink="false">urn:xenforo:thread:187900</guid>
       <author>invalid@example.com (infoplus)</author>
@@ -212,31 +198,113 @@ I would like to add this storage before Christmas to improve resilience, while k
 Is it supported to create OSDs on the new node with this...<br />
 <br />
 <a href="https://forum.proxmox.com/threads/adding-a-sixth-ceph-node-19-2-7-alongside-19-2-6.187900/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>0</slash:comments>
+      <slash:comments>2</slash:comments>
     </item>
     <item>
-      <title>Pull sync job fails with "unable to acquire snapshot lock (os error 11)" on the already-synced latest snapshot while the verify job runs; since #6990</title>
-      <pubDate>Mon, 30 Nov 2026 16:40:19 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/pull-sync-job-fails-with-unable-to-acquire-snapshot-lock-os-error-11-on-the-already-synced-latest-snapshot-while-the-verify-job-runs-since-6990.187896/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:187896</guid>
-      <author>invalid@example.com (aguerson)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-backup-installation-and-configuration.24/"><![CDATA[Proxmox Backup: Installation and configuration]]></category>
-      <dc:creator>aguerson</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">**Component:** Proxmox Backup Server, sync jobs / verify jobs<br />
+      <title>Un-cluster after migration old to new hardware?</title>
+      <pubDate>Mon, 30 Nov 2026 23:56:46 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/un-cluster-after-migration-old-to-new-hardware.187889/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:187889</guid>
+      <author>invalid@example.com (pyellowbird)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
+      <dc:creator>pyellowbird</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">To migrate all VMs to a new machine I&#039;ve joined both the old an new machine to a cluster, as suggested in the documentation (no Ceph, just local harddisks, no replication set up).<br />
+That worked like a charm. After the successful migration I&#039;ve shut down the old machine. <br />
 <br />
-## Summary<br />
+But now I cannot start any VM as the cluster is marked as degraded.<br />
 <br />
+There is are some  pretty old forum post like <a href="https://forum.proxmox.com/threads/remove-or-reset-cluster-configuration.114260/" class="link link--internal">https://forum.proxmox.com/threads/remove-or-reset-cluster-configuration.114260/</a> on how to do this...<br />
 <br />
-After upgrading the sync target (bck2) from 4.2.8-1 to 4.2.14-1, the daily verify job on the target went from a few minutes to 16-26 hours per run, and the daily pull sync job started failing on one group per run with `unable to acquire snapshot lock ... (os error 11)`.<br />
+<a href="https://forum.proxmox.com/threads/un-cluster-after-migration-old-to-new-hardware.187889/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>3</slash:comments>
+    </item>
+    <item>
+      <title>Is Priviledged LXC behind Proxy server a risk?</title>
+      <pubDate>Mon, 30 Nov 2026 22:55:37 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/is-priviledged-lxc-behind-proxy-server-a-risk.187833/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:187833</guid>
+      <author>invalid@example.com (JensK)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
+      <dc:creator>JensK</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">I have a Proxmox setup with lots of priviledged LXCs. Many of those are acessible from the external net through a proxyserver running in af unpriviledged LXC<br />
 <br />
-Related: #6990 (sync now drops the verify state of pulled snapshots). I understand that change is intentional, so the target copy gets verified on...<br />
+The reason for the many priviledged LXCs is that they access data from my NAS via NFS. I run the nas on the same Proxmox server in a VM.<br />
 <br />
-<a href="https://forum.proxmox.com/threads/pull-sync-job-fails-with-unable-to-acquire-snapshot-lock-os-error-11-on-the-already-synced-latest-snapshot-while-the-verify-job-runs-since-6990.187896/" class="link link--internal">Read more</a></div>]]></content:encoded>
+Over time i have become worryed because a breach in a privileged LXC can give access to the Proxmox OS. I am therefore wondering if I should change my setup so LXCs that are exposed to external...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/is-priviledged-lxc-behind-proxy-server-a-risk.187833/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>9</slash:comments>
+    </item>
+    <item>
+      <title>SPICE client "virt-viewer" noch immer empfohlen?</title>
+      <pubDate>Mon, 30 Nov 2026 22:54:08 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/spice-client-virt-viewer-noch-immer-empfohlen.184447/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:184447</guid>
+      <author>invalid@example.com (zeropage)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-ve-deutsch-german.20/"><![CDATA[Proxmox VE (Deutsch/German)]]></category>
+      <dc:creator>zeropage</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">Hallo allerseits,<br />
+<br />
+entsprechend der <a href="https://pve.proxmox.com/wiki/SPICE" target="_blank" class="link link--external" rel="nofollow ugc noopener">Empfehlung</a>, SPICE als Console für Desktop VMs zu nutzen, habe ich auf meinem Windows Notebook spice-viewer installiert. Die Tastenkombination SHIFT+F11 für Toggle Fullscreen funktioniert, die Tasten SHIFT+F12 für Release Cursor hingegen nicht. Ich kann auch keine andere Taste konfigurieren, weil der Dialog &quot;Keyboard shortcuts&quot; gar keine Änderungen zulässt. Alle Felder sind read-only. Eine Recherche im Netz ergab nur einen einzigen <a href="https://gitlab.com/virt-viewer/virt-viewer/-/work_items/140" target="_blank" class="link link--external" rel="nofollow ugc noopener">Thread</a>, der...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/spice-client-virt-viewer-noch-immer-empfohlen.184447/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>104</slash:comments>
+    </item>
+    <item>
+      <title>Ceph bulk restart little issue</title>
+      <pubDate>Mon, 30 Nov 2026 22:24:33 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/ceph-bulk-restart-little-issue.187820/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:187820</guid>
+      <author>invalid@example.com (pmarasse)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
+      <dc:creator>pmarasse</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">Folks,<br />
+<br />
+It&#039;s not the first time I think, but after a patch of ceph OSDs, in this case 20.2.4 =&gt; 20.2.5, we can issue a bulk restart OSDs with these options : &quot;all nodes&quot; (fine !), and &quot;only outdated OSD versions&quot; (perfect).<br />
+<br />
+The first node achieves the restart of all its OSDs, then come the second... and stop with an error :<br />
+<br />
+
+	
+	
+
+
+<div class="bbCodeBlock bbCodeBlock--screenLimited bbCodeBlock--code">
+	<div class="bbCodeBlock-title">
+		Code:
+	</div>
+	<div class="bbCodeBlock-content" dir="ltr">
+		<pre class="bbCodeCode" dir="ltr" data-xf-init="code-block" data-lang=""><code>Header
+Proxmox
+Virtual Environment 9.3.1
+Node &#039;sbadm1&#039;
+No OSD selected
+Logs
+()
+unexpected remainder after section - skip: rgw_frontends = beast...</code></pre>
+	</div>
+</div><br />
+<a href="https://forum.proxmox.com/threads/ceph-bulk-restart-little-issue.187820/" class="link link--internal">Read more</a></div>]]></content:encoded>
       <slash:comments>4</slash:comments>
     </item>
     <item>
+      <title>Clonezilla 3.3.5-3 now with ZFS support</title>
+      <pubDate>Mon, 30 Nov 2026 22:18:57 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/clonezilla-3-3-5-3-now-with-zfs-support.187894/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:187894</guid>
+      <author>invalid@example.com (cwt)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
+      <dc:creator>cwt</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">Interesting development: Clonezilla 3.3.5-3 now supports ZFS (with some restrictions).<br />
+<br />
+Link:<br />
+<br />
+<a href="https://sourceforge.net/p/clonezilla/news/2026/11/stable-clonezilla-live-335-3-released/" target="_blank" class="link link--external" rel="nofollow ugc noopener">https://sourceforge.net/p/clonezilla/news/2026/11/stable-clonezilla-live-335-3-released/</a></div>]]></content:encoded>
+      <slash:comments>1</slash:comments>
+    </item>
+    <item>
       <title>Directory structure for ISO images?</title>
-      <pubDate>Mon, 30 Nov 2026 15:56:47 +0000</pubDate>
+      <pubDate>Mon, 30 Nov 2026 22:11:28 +0000</pubDate>
       <link>https://forum.proxmox.com/threads/directory-structure-for-iso-images.161830/</link>
       <guid isPermaLink="false">urn:xenforo:thread:161830</guid>
       <author>invalid@example.com (pxmxadm)</author>
@@ -258,26 +326,11 @@ Ubuntu/<br />
 The UI looks flat and there is no way to create directory structure. I understand it can search but it&#039;s nice to have for organizational purpose.<br />
 <br />
 Thanks.</div>]]></content:encoded>
-      <slash:comments>4</slash:comments>
-    </item>
-    <item>
-      <title>Installing Proxmox VE 7.2 on a Mac Mini 2018</title>
-      <pubDate>Mon, 30 Nov 2026 15:37:23 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/installing-proxmox-ve-7-2-on-a-mac-mini-2018.114218/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:114218</guid>
-      <author>invalid@example.com (Ocean_Trader)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>Ocean_Trader</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">Source: <a href="https://askubuntu.com/questions/1127375/install-ubuntu-18-04-on-mac-mini-2018" target="_blank" class="link link--external" rel="nofollow ugc noopener">https://askubuntu.com/questions/1127375/install-ubuntu-18-04-on-mac-mini-2018</a><br />
-<br />
-<h4 class="bbHeading"><a class="u-anchorTarget" name="-getting-started"></a>Getting Started&#8203;<a class="hoverLink" href="#-getting-started" title="Permanent link"></a></h4><hr />The above link was instrumental in getting past the roadblocks that I was experiencing the previous day. Yesterday, I tried installing Debian on a Mac Mini 2018. During the installation process, I kept getting an error stating that GRUB could not be installed. As the AskUbuntu post mentions, there are some issues dealing with installing Linux operating systems on the 2018...<br />
-<br />
-<a href="https://forum.proxmox.com/threads/installing-proxmox-ve-7-2-on-a-mac-mini-2018.114218/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>15</slash:comments>
+      <slash:comments>5</slash:comments>
     </item>
     <item>
       <title>Proxmox Virtual Environment 9.3 released!</title>
-      <pubDate>Mon, 30 Nov 2026 15:06:44 +0000</pubDate>
+      <pubDate>Mon, 30 Nov 2026 22:11:01 +0000</pubDate>
       <link>https://forum.proxmox.com/threads/proxmox-virtual-environment-9-3-released.187800/</link>
       <guid isPermaLink="false">urn:xenforo:thread:187800</guid>
       <author>invalid@example.com (t.lamprecht)</author>
@@ -288,100 +341,59 @@ Thanks.</div>]]></content:encoded>
 Proxmox VE 9.3 is based on Debian 13.8 &quot;Trixie&quot; and includes Linux kernel 7.0 as the stable default...<br />
 <br />
 <a href="https://forum.proxmox.com/threads/proxmox-virtual-environment-9-3-released.187800/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>41</slash:comments>
+      <slash:comments>42</slash:comments>
     </item>
     <item>
-      <title>passthrough GPUs (an AMD RX 9070xt</title>
-      <pubDate>Mon, 30 Nov 2026 15:04:52 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/passthrough-gpus-an-amd-rx-9070xt.187881/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:187881</guid>
-      <author>invalid@example.com (vigorianer)</author>
+      <title>HA Storage VMs in front of FC/iSCSI/NVMe-oF SAN</title>
+      <pubDate>Mon, 30 Nov 2026 22:08:45 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/ha-storage-vms-in-front-of-fc-iscsi-nvme-of-san.187737/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:187737</guid>
+      <author>invalid@example.com (alma21)</author>
       <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>vigorianer</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">I have been using two passthrough GPUs (an AMD RX 6600 and an RX 7900 XTX) for over a year; unfortunately, the 7900 has stopped working. I replaced it with an RX 7900 XT. All AMD drivers are up to date, yet I only see stripes (artifacts) on the passed-through 7900 XT.<br />
-How can I fix this?<br />
-Version 9.2.32</div>]]></content:encoded>
-      <slash:comments>3</slash:comments>
-    </item>
-    <item>
-      <title>NVIDIA RTX 3060 GPU-Passthrough – Ubuntu24-VM hängt und PVE reboot!?</title>
-      <pubDate>Mon, 30 Nov 2026 15:04:12 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/nvidia-rtx-3060-gpu-passthrough-%E2%80%93-ubuntu24-vm-h%C3%A4ngt-und-pve-reboot.187899/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:187899</guid>
-      <author>invalid@example.com (Mutohman)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>Mutohman</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">Hallo zusammen,<br />
-<br />
-ich habe Probleme mit dem GPU-Passthrough einer NVIDIA RTX 3060 auf meinem Proxmox-Server und hoffe auf eure Unterstützung.<br />
-Dei GPU soll an einen Ubuntu 24.04.5 durchgereicht werden.<br />
-<h2 class="bbHeading"><a class="u-anchorTarget" name="-hardware"></a>Hardware&#8203;<a class="hoverLink" href="#-hardware" title="Permanent link"></a></h2><ul>
-<li data-xf-list-type="ul">Mainboard: ASUS ROG STRIX B550-F Gaming</li>
-<li data-xf-list-type="ul">CPU: AMD Ryzen 9 5950X</li>
-<li data-xf-list-type="ul">RAM: 128 GB DDR4</li>
-<li data-xf-list-type="ul">GPU: NVIDIA GeForce RTX 3060 12 GB LHR (GA106)</li>
-</ul><h2 class="bbHeading"><a class="u-anchorTarget" name="-software"></a>Software&#8203;<a class="hoverLink" href="#-software" title="Permanent link"></a></h2><ul>
-<li data-xf-list-type="ul">Proxmox VE Manager: 9.3.1</li>
-<li data-xf-list-type="ul">Laufender Kernel: 7.0.14-30-pve</li>
-<li data-xf-list-type="ul">Gastbetriebssystem: Ubuntu Server 24.04.5 LTS...</li>
-</ul><br />
-<a href="https://forum.proxmox.com/threads/nvidia-rtx-3060-gpu-passthrough-%E2%80%93-ubuntu24-vm-h%C3%A4ngt-und-pve-reboot.187899/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>0</slash:comments>
-    </item>
-    <item>
-      <title>Upgrade 9.2 → 9.3 with existing FC multipath + shared LVM – things to watch out for? (new SAN view / volume-chain snapshots)</title>
-      <pubDate>Mon, 30 Nov 2026 14:44:07 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/upgrade-9-2-%E2%86%92-9-3-with-existing-fc-multipath-shared-lvm-%E2%80%93-things-to-watch-out-for-new-san-view-volume-chain-snapshots.187898/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:187898</guid>
-      <author>invalid@example.com (sistemisti5)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>sistemisti5</dc:creator>
+      <dc:creator>alma21</dc:creator>
       <content:encoded><![CDATA[<div class="bbWrapper">Hi,<br />
 <br />
-we&#039;re planning to upgrade our cluster from 9.2 to 9.3 and I&#039;d like to know if there is anything to watch out for with our existing FC setup, and how to best handle new LUNs with the new SAN view.<br />
+the idea is to have 2 Storage VMs in a dedicated pacemaker/corosync cluster which re-exports the SAN block storage via NFS, ZFS over iSCSI  or LVMThin over iSCSI back to the PVE cluster nodes<br />
 <br />
-Setup: PVE 9.2 cluster, part of the nodes are Cisco UCS blades attached via FC to an EMC VPLEX (shows up as EMC Invista). We use dm-multipath with a hand-written multipath.conf, identical on all nodes, and shared thick LVM on top (one VG per LUN). So far we add new LUNs by hand: rescan on all...<br />
+why ? - beside cluster file systems like GFS2/OCFS2 there are imho not many working open source solutions which support thin provisioning, snapshots and HA on SANs in a storage vendor agnostic / PVE (host) centric way<br />
 <br />
-<a href="https://forum.proxmox.com/threads/upgrade-9-2-%E2%86%92-9-3-with-existing-fc-multipath-shared-lvm-%E2%80%93-things-to-watch-out-for-new-san-view-volume-chain-snapshots.187898/" class="link link--internal">Read more</a></div>]]></content:encoded>
+Please correct me if I&#039;m wrong in the following statements/configs !   this is...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/ha-storage-vms-in-front-of-fc-iscsi-nvme-of-san.187737/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>9</slash:comments>
+    </item>
+    <item>
+      <title>[Workaround] HP MicroServer Gen8 – IOCK NMI errors and flashing red health LED – mgag200 graphics driver</title>
+      <pubDate>Mon, 30 Nov 2026 22:00:54 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/workaround-hp-microserver-gen8-%E2%80%93-iock-nmi-errors-and-flashing-red-health-led-%E2%80%93-mgag200-graphics-driver.187808/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:187808</guid>
+      <author>invalid@example.com (ShaneHodson)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
+      <dc:creator>ShaneHodson</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">I recently spent several days investigating recurring NMI errors on my HP ProLiant MicroServer Gen8 while migrating from Ubuntu 24.04 LTS to Proxmox VE 9.<br />
+<br />
+I first encountered the problem while running SystemRescue during the migration. The same issue subsequently occurred after installing Proxmox VE, suggesting that it was not necessarily specific to Proxmox or virtualization.<br />
+<br />
+I appear to have found an effective workaround for my system and wanted to share my findings in case they help...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/workaround-hp-microserver-gen8-%E2%80%93-iock-nmi-errors-and-flashing-red-health-led-%E2%80%93-mgag200-graphics-driver.187808/" class="link link--internal">Read more</a></div>]]></content:encoded>
       <slash:comments>1</slash:comments>
     </item>
     <item>
-      <title>Ceph PG quantity - calculator vs autoscaler vs docs</title>
-      <pubDate>Mon, 30 Nov 2026 14:38:30 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/ceph-pg-quantity-calculator-vs-autoscaler-vs-docs.168400/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:168400</guid>
-      <author>invalid@example.com (SteveITS)</author>
+      <title>Windows Server 2025 - Explorer pins one vCPU at sign-in while applying app association GPO</title>
+      <pubDate>Mon, 30 Nov 2026 21:37:20 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/windows-server-2025-explorer-pins-one-vcpu-at-sign-in-while-applying-app-association-gpo.187882/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:187882</guid>
+      <author>invalid@example.com (frankii91)</author>
       <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>SteveITS</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">I&#039;m a bit confused about the autoscaler and PGs.<br />
+      <dc:creator>frankii91</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">I ran into a Windows Server 2025 sign-in issue on two domain controller VMs on Proxmox, one on Intel and one on AMD. I’m posting it separately because it may help others investigating high guest CPU.<br />
 <br />
-This cluster has Ceph 19.2.1, 18 OSDs, default 3/2 replicas and default target 100 PGs per OSD.  BULK is false.  Capacity is just under 18000G.  A while back we set a target size of 1500G and we&#039;ve been gradually approaching that, currently around 1300G SIZE (4.3 TB total Usage in GUI for all pools).<br />
+After sign-in, one thread in <code class="bbCodeInline">explorer.exe</code> consistently saturated one vCPU. That was about 14–15% of total guest CPU on a seven-vCPU VM. On one VM I observed it in both an RDP session and a local session through the Proxmox console.<br />
 <br />
-The autoscaler still has the pool set to 128 PG.  Multiple <a href="https://docs.ceph.com/en/squid/rados/operations/pgcalc/" target="_blank" class="link link--external" rel="nofollow ugc noopener">calculators</a> show a recommendation of 512 PG for the pool, using 100 PG/OSD, or...<br />
+WPR CPU sampling showed the same stack in both sessions...<br />
 <br />
-<a href="https://forum.proxmox.com/threads/ceph-pg-quantity-calculator-vs-autoscaler-vs-docs.168400/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>10</slash:comments>
-    </item>
-    <item>
-      <title>Problem with sync Pull between two PBS</title>
-      <pubDate>Mon, 30 Nov 2026 14:18:49 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/problem-with-sync-pull-between-two-pbs.187895/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:187895</guid>
-      <author>invalid@example.com (Giovanni_IT)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-backup-installation-and-configuration.24/"><![CDATA[Proxmox Backup: Installation and configuration]]></category>
-      <dc:creator>Giovanni_IT</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">Hello everyone<br />
-<br />
-I have 3 pbs servers (pbsA, pbsB, pbsC). pbsA backup the vm. pbsB and C is just for externalize the backups.<br />
-The sync between pbsA and B is OK<br />
-<br />
-<br />
-But i have an error with a vm pull between pbsA and C. The sync crashed after that.<br />
-<br />
-Error message :<br />
-sync group vm/134 failed - 2026-11-29T03:43:21Z: while creating locked snapshot &quot;ns/Proxmox123456/vm/134/2026-11-29T03:43:21Z&quot;: unable to acquire snapshot lock...<br />
-<br />
-<a href="https://forum.proxmox.com/threads/problem-with-sync-pull-between-two-pbs.187895/" class="link link--internal">Read more</a></div>]]></content:encoded>
+<a href="https://forum.proxmox.com/threads/windows-server-2025-explorer-pins-one-vcpu-at-sign-in-while-applying-app-association-gpo.187882/" class="link link--internal">Read more</a></div>]]></content:encoded>
       <slash:comments>1</slash:comments>
     </item>
   </channel>
