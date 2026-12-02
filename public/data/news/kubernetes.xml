@@ -1,4 +1,214 @@
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Kubernetes Blog</title><link>https://kubernetes.io/</link><description>The Kubernetes blog is used by the project to communicate new features, community reports, and any news that might be relevant to the Kubernetes community.</description><generator>Hugo -- gohugo.io</generator><language>en</language><image><url>https://raw.githubusercontent.com/kubernetes/kubernetes/master/logo/logo.png</url><title>The Kubernetes project logo</title><link>https://kubernetes.io/</link></image><atom:link href="https://kubernetes.io/feed.xml" rel="self" type="application/rss+xml"/><item><title>Kubernetes v1.38 Sneak Peek</title><link>https://kubernetes.io/blog/2026/11/23/kubernetes-v1-38-sneak-peek/</link><pubDate>Mon, 23 Nov 2026 08:00:00 -0800</pubDate><guid>https://kubernetes.io/blog/2026/11/23/kubernetes-v1-38-sneak-peek/</guid><description>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Kubernetes Blog</title><link>https://kubernetes.io/</link><description>The Kubernetes blog is used by the project to communicate new features, community reports, and any news that might be relevant to the Kubernetes community.</description><generator>Hugo -- gohugo.io</generator><language>en</language><image><url>https://raw.githubusercontent.com/kubernetes/kubernetes/master/logo/logo.png</url><title>The Kubernetes project logo</title><link>https://kubernetes.io/</link></image><atom:link href="https://kubernetes.io/feed.xml" rel="self" type="application/rss+xml"/><item><title>Beyond CPU Utilization: Using PSI to Diagnose Kubernetes Resource Contention</title><link>https://kubernetes.io/blog/2026/12/01/using-psi-to-diagnose-kubernetes-resource-contention/</link><pubDate>Tue, 01 Dec 2026 10:00:00 -0800</pubDate><guid>https://kubernetes.io/blog/2026/12/01/using-psi-to-diagnose-kubernetes-resource-contention/</guid><description>
+&lt;p>I work on latency-sensitive AI inference services, where understanding why
+requests slow down matters. CPU utilization is one of the first things I check
+when investigating performance issues. But it doesn't tell me whether workloads
+are waiting for CPU time.&lt;/p>
+&lt;p>That distinction made me interested in Linux Pressure Stall Information (PSI).
+A node can be fully utilized with two tasks running on two CPUs, or with six
+tasks competing for those same CPUs. CPU utilization looks similar in both
+cases, but the amount of waiting can be very different.&lt;/p>
+&lt;p>PSI measures that waiting. Kubernetes exposes PSI through the kubelet, and the
+metrics are
+&lt;a href="https://kubernetes.io/blog/2026/05/12/kubernetes-v1-36-psi-metrics-ga/">stable from Kubernetes v1.36&lt;/a>.&lt;/p>
+&lt;p>I wanted to see the difference for myself, so I ran the same workload in two
+configurations on a Kubernetes node restricted to two CPUs. In both runs,
+&lt;code>kubectl top&lt;/code> showed the node using 2001m of CPU, meaning both CPUs were fully
+busy. But CPU pressure was 0.33% in the first run and 99.63% in the second.&lt;/p>
+&lt;h2 id="what-cpu-pressure-means">What CPU pressure means&lt;a class="td-heading-self-link" href="#what-cpu-pressure-means" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>CPU PSI measures how much of the time at least one task was ready to run but
+waiting for CPU. This is reported as &lt;code>some&lt;/code>. An &lt;code>avg10&lt;/code> of 25% means that, over
+roughly the last 10 seconds, at least one task was waiting about a quarter of
+the time.&lt;/p>
+&lt;p>The kernel reports &lt;code>some&lt;/code> as averages over the last 10, 60, and 300 seconds
+(&lt;code>avg10&lt;/code>, &lt;code>avg60&lt;/code>, &lt;code>avg300&lt;/code>). I use &lt;code>avg10&lt;/code>, because it reacts quickly when the
+workload changes. PSI also reports &lt;code>full&lt;/code>, the share of time when all tasks
+were waiting at once; I don't use it here.&lt;/p>
+&lt;p>The kubelet Summary API shows CPU usage and PSI together, for the node and for
+each pod and container:&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-shell" data-lang="shell">&lt;span class="line">&lt;span class="cl">kubectl get --raw &lt;span class="s2">&amp;#34;/api/v1/nodes/&amp;lt;node-name&amp;gt;/proxy/stats/summary&amp;#34;&lt;/span> &lt;span class="se">\
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="se">&lt;/span> &lt;span class="p">|&lt;/span> jq &lt;span class="s1">&amp;#39;{cores: (.node.cpu.usageNanoCores / 1e9), psi: .node.cpu.psi}&amp;#39;&lt;/span>
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>Per-pod values are under &lt;code>.pods[].cpu.psi&lt;/code>. If you use Prometheus, the
+kubelet's &lt;code>/metrics/cadvisor&lt;/code> endpoint has the same signal per container, as
+&lt;code>container_pressure_cpu_waiting_seconds_total&lt;/code>.&lt;/p>
+&lt;h2 id="same-utilization-different-pressure">Same utilization, different pressure&lt;a class="td-heading-self-link" href="#same-utilization-different-pressure" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>For the test, I used a &lt;a href="https://kind.sigs.k8s.io/">kind&lt;/a> cluster on a machine
+with four CPUs. I gave the worker node two of them and put the control plane on
+the other two, so the control plane didn't compete with the test workload. The
+workload is a small pod that runs busy loops. Each loop keeps one CPU fully
+busy whenever it gets one. The &lt;a href="#appendix-reproducing-the-runs">appendix&lt;/a> has
+the full setup.&lt;/p>
+&lt;p>In each run, I waited 60 seconds for things to settle, then read the node's CPU
+pressure 12 times, 10 seconds apart. The numbers below are the average of those
+12 readings.&lt;/p>
+&lt;p>&lt;strong>Run A: one pod, two loops.&lt;/strong> Two loops on two CPUs, so each loop has a CPU to
+itself.&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-console" data-lang="console">&lt;span class="line">&lt;span class="cl">&lt;span class="gp">$&lt;/span> kubectl top nodes
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="go">NAME CPU(cores) CPU(%) MEMORY(bytes) MEMORY(%)
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="go">psi-demo-control-plane 53m 1% 593Mi 7%
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="go">psi-demo-worker 2001m 50% 166Mi 2%
+&lt;/span>&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>The worker is using 2001m, so both of its CPUs are fully busy. CPU pressure was
+&lt;strong>0.33%&lt;/strong>. The loops almost never had to wait.&lt;/p>
+&lt;p>&lt;strong>Run B: three pods, six loops.&lt;/strong> Six loops now compete for the same two CPUs.
+Only two can run at once, so the others have to wait.&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-console" data-lang="console">&lt;span class="line">&lt;span class="cl">&lt;span class="gp">$&lt;/span> kubectl top nodes
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="go">NAME CPU(cores) CPU(%) MEMORY(bytes) MEMORY(%)
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="go">psi-demo-control-plane 43m 1% 602Mi 7%
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="go">psi-demo-worker 2001m 50% 183Mi 2%
+&lt;/span>&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>CPU usage is unchanged at 2001m. But CPU pressure was &lt;strong>99.63%&lt;/strong>: almost all
+the time, some loop was waiting for a CPU.&lt;/p>
+&lt;p>Both runs show &lt;code>CPU(%)&lt;/code> as 50% because Kubernetes counts all four of the
+machine's CPUs as the node's capacity; it doesn't know about the two-CPU
+restriction.&lt;/p>
+&lt;figure>
+&lt;img src="https://kubernetes.io/blog/2026/12/01/using-psi-to-diagnose-kubernetes-resource-contention/psi-utilization-vs-pressure.svg"
+alt="Two bar charts. Left, CPU used in cores: run A 2.00, run B 2.00, run C 0.51, against a node capacity of 2 CPUs. Right, CPU pressure some avg10: run A under 1%, run B 99.6%, run C 75.2%."/> &lt;figcaption>
+&lt;p>Runs A and B use the same 2 cores on the worker node, but CPU pressure goes from under 1% to 99.6%. Run C uses a quarter of the node and still shows 75.2% pressure.&lt;/p>
+&lt;/figcaption>
+&lt;/figure>
+&lt;p>Looking at CPU usage for the individual pods showed another part of the
+problem:&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-console" data-lang="console">&lt;span class="line">&lt;span class="cl">&lt;span class="gp">$&lt;/span> kubectl top pods
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="go">NAME CPU(cores) MEMORY(bytes)
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="go">spinners-849c6d64c8-g2s9x 616m 0Mi
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="go">spinners-849c6d64c8-ggtqh 667m 0Mi
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="go">spinners-849c6d64c8-q9bvj 708m 0Mi
+&lt;/span>&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>In run A, the one pod used 1991m. In run B, each pod uses only 616m to 708m,
+even though each still runs two busy loops. The lower numbers don't mean the
+pods need less CPU. They're sharing two CPUs. Nothing in &lt;code>kubectl top&lt;/code> shows the
+waiting, but pod-level PSI does: the three pods' CPU pressure was 69%, 99.73%,
+and 99.79% in the last reading.&lt;/p>
+&lt;h2 id="low-utilization-high-pressure">Low utilization, high pressure&lt;a class="td-heading-self-link" href="#low-utilization-high-pressure" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>I also tested what happens when a workload has a CPU limit and the node has
+spare capacity. For &lt;strong>run C&lt;/strong>, I went back to one pod with two loops and set its
+CPU limit to 500m.&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-console" data-lang="console">&lt;span class="line">&lt;span class="cl">&lt;span class="gp">$&lt;/span> kubectl top nodes
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="go">NAME CPU(cores) CPU(%) MEMORY(bytes) MEMORY(%)
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="go">psi-demo-control-plane 55m 1% 608Mi 7%
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="go">psi-demo-worker 517m 12% 168Mi 2%
+&lt;/span>&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>The worker used about 0.51 of its two CPUs, leaving three quarters idle;
+&lt;code>kubectl top&lt;/code> shows 12% because Kubernetes counts four CPUs of capacity. Even
+so, the node's &lt;code>some.avg10&lt;/code> averaged &lt;strong>75.23%&lt;/strong>. The 500m limit capped the pod's
+CPU usage even though the worker had spare capacity. The two loops used up
+their CPU quota and were throttled. The container's throttling counter shows
+it was throttled in 1905 CFS periods since it started:&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-text" data-lang="text">&lt;span class="line">&lt;span class="cl">container_cpu_cfs_throttled_periods_total{container=&amp;#34;spin&amp;#34;,...} 1905
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>The &lt;a href="https://kubernetes.io/docs/reference/instrumentation/understand-psi-metrics/">PSI documentation&lt;/a>
+uses a CPU-limited pod as its example. Here, the throttling counter points to
+the pod's limit rather than competition with other workloads, so adding node
+capacity wouldn't reduce this pressure while the pod's CPU limit stays at 500m.&lt;/p>
+&lt;h2 id="using-psi-during-an-investigation">Using PSI during an investigation&lt;a class="td-heading-self-link" href="#using-psi-during-an-investigation" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>The three runs show why I'd look at CPU pressure alongside utilization when
+investigating a performance problem:&lt;/p>
+&lt;ul>
+&lt;li>High utilization, low pressure (run A): the CPUs are busy, but the work fits.
+Utilization alone isn't a problem.&lt;/li>
+&lt;li>High utilization, high pressure (run B): there's more runnable work than CPU.
+Look at what else is scheduled on the node, at CPU requests, and at placement.&lt;/li>
+&lt;li>Pressure on a pod with spare CPU on the node (run C): the pod is probably
+held back by its own CPU limit. Check the throttling counters.&lt;/li>
+&lt;/ul>
+&lt;p>I wouldn't pick a universal PSI threshold. A level that's normal for a batch
+job could be a problem for a latency-sensitive API, so I'd compare pressure
+against the workload's own baseline and check whether it rose with latency or
+queue depth.&lt;/p>
+&lt;p>For the inference services I work on, latency can increase for different
+reasons: more processing within the service, waiting for CPU, or a slow call to
+another service.&lt;/p>
+&lt;p>These experiments helped me understand what PSI adds. If I saw latency
+increasing without a clear explanation from CPU utilization, I'd check
+pod-level CPU pressure to see whether contention or throttling might be
+contributing. I'd compare that with application metrics and traces before
+drawing a conclusion.&lt;/p>
+&lt;h2 id="appendix-reproducing-the-runs">Appendix: reproducing the runs&lt;a class="td-heading-self-link" href="#appendix-reproducing-the-runs" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>I ran this on kind v0.33.0 with Kubernetes v1.36.1, the release in which PSI
+metrics became stable.&lt;/p>
+&lt;p>&lt;strong>Requirements:&lt;/strong> a Linux host with cgroup v2, a kernel with PSI enabled,
+Docker, kind, kubectl, and jq, with at least 4 CPUs. Check cgroup v2 and PSI on
+the host:&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-shell" data-lang="shell">&lt;span class="line">&lt;span class="cl">stat -fc %T /sys/fs/cgroup &lt;span class="c1"># expect: cgroup2fs&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">cat /proc/pressure/cpu &lt;span class="c1"># expect: some and full lines&lt;/span>
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>On macOS, I used &lt;a href="https://github.com/abiosoft/colima">Colima&lt;/a>, an open source
+tool that runs Docker Engine in a Linux VM (installable with Homebrew):
+&lt;code>colima start --profile psi-demo --runtime docker --cpu 4 --memory 8&lt;/code>, then run
+the two checks inside the VM with &lt;code>colima ssh --profile psi-demo -- &amp;lt;command&amp;gt;&lt;/code>.&lt;/p>
+&lt;p>&lt;strong>Create a two-node cluster&lt;/strong> with this &lt;code>kind-config.yaml&lt;/code>:&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-yaml" data-lang="yaml">&lt;span class="line">&lt;span class="cl">&lt;span class="nt">kind&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">Cluster&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w">&lt;/span>&lt;span class="nt">apiVersion&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">kind.x-k8s.io/v1alpha4&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w">&lt;/span>&lt;span class="nt">nodes&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w">&lt;/span>- &lt;span class="nt">role&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">control-plane&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w">&lt;/span>- &lt;span class="nt">role&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">worker&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-shell" data-lang="shell">&lt;span class="line">&lt;span class="cl">kind create cluster --name psi-demo --image kindest/node:v1.36.1 &lt;span class="se">\
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="se">&lt;/span> --config kind-config.yaml --wait 180s
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>&lt;strong>Pin the nodes to separate CPUs.&lt;/strong> Each kind node is a Docker container, so
+Docker can restrict which CPUs it runs on:&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-shell" data-lang="shell">&lt;span class="line">&lt;span class="cl">docker update --cpuset-cpus&lt;span class="o">=&lt;/span>&lt;span class="s2">&amp;#34;0,1&amp;#34;&lt;/span> psi-demo-control-plane
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">docker update --cpuset-cpus&lt;span class="o">=&lt;/span>&lt;span class="s2">&amp;#34;2,3&amp;#34;&lt;/span> psi-demo-worker
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">docker &lt;span class="nb">exec&lt;/span> psi-demo-worker nproc &lt;span class="c1"># expect: 2&lt;/span>
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>Because the kind worker is a container, its node-level PSI comes from that
+container's cgroup rather than from the host's &lt;code>/proc/pressure/cpu&lt;/code>. That's why
+node-level CPU &lt;code>full&lt;/code> can be nonzero here; the system-wide CPU &lt;code>full&lt;/code> line in
+&lt;code>/proc/pressure/cpu&lt;/code> is always zero.&lt;/p>
+&lt;p>&lt;strong>Install metrics-server&lt;/strong> for &lt;code>kubectl top&lt;/code>. The &lt;code>--kubelet-insecure-tls&lt;/code>
+flag is needed because kind's kubelet serving certificates are self-signed;
+don't use it outside a local test cluster.&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-shell" data-lang="shell">&lt;span class="line">&lt;span class="cl">kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/download/v0.8.0/components.yaml
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="c1"># See the previous warning about the --kubelet-insecure-tls flag!&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">kubectl -n kube-system patch deployment metrics-server --type&lt;span class="o">=&lt;/span>json &lt;span class="se">\
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="se">&lt;/span> -p &lt;span class="s1">&amp;#39;[{&amp;#34;op&amp;#34;:&amp;#34;add&amp;#34;,&amp;#34;path&amp;#34;:&amp;#34;/spec/template/spec/containers/0/args/-&amp;#34;,&amp;#34;value&amp;#34;:&amp;#34;--kubelet-insecure-tls&amp;#34;}]&amp;#39;&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">kubectl -n kube-system rollout status deployment/metrics-server
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>&lt;strong>The workload&lt;/strong>, &lt;code>spinners.yaml&lt;/code>. Each pod starts &lt;code>WORKERS&lt;/code> busy loops on the
+worker node:&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-yaml" data-lang="yaml">&lt;span class="line">&lt;span class="cl">&lt;span class="nt">apiVersion&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">apps/v1&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w">&lt;/span>&lt;span class="nt">kind&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">Deployment&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w">&lt;/span>&lt;span class="nt">metadata&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">name&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">spinners&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w">&lt;/span>&lt;span class="nt">spec&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">replicas&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="m">1&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">selector&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">matchLabels&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">app&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">spinners&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">template&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">metadata&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">labels&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">app&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">spinners&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">spec&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">nodeSelector&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">kubernetes.io/hostname&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">psi-demo-worker&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">containers&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>- &lt;span class="nt">name&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">spin&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">image&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">busybox:1.36&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">env&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>- &lt;span class="nt">name&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">WORKERS&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">value&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="s2">&amp;#34;2&amp;#34;&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">command&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="p">[&lt;/span>&lt;span class="s2">&amp;#34;sh&amp;#34;&lt;/span>&lt;span class="p">,&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="s2">&amp;#34;-c&amp;#34;&lt;/span>&lt;span class="p">,&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="s2">&amp;#34;for i in $(seq $WORKERS); do (while :; do :; done) &amp;amp; done; wait&amp;#34;&lt;/span>&lt;span class="p">]&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>&lt;strong>Run the three cases.&lt;/strong> After each change, wait for the rollout to finish,
+then about 60 seconds more, before reading &lt;code>kubectl top&lt;/code> and the Summary API
+command from earlier, using &lt;code>psi-demo-worker&lt;/code> as the node name.&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-shell" data-lang="shell">&lt;span class="line">&lt;span class="cl">&lt;span class="c1"># Run A: 2 loops on 2 CPUs&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">kubectl apply -f spinners.yaml
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">kubectl rollout status deployment/spinners
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="c1"># Run B: 6 loops on 2 CPUs&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">kubectl scale deployment spinners --replicas&lt;span class="o">=&lt;/span>&lt;span class="m">3&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">kubectl rollout status deployment/spinners
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="c1"># Run C: 2 loops with a 500m limit. Scale to zero and wait 5 minutes first,&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="c1"># so avg10 and avg60 are back near zero after run B.&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">kubectl scale deployment spinners --replicas&lt;span class="o">=&lt;/span>&lt;span class="m">0&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">sleep &lt;span class="m">300&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">kubectl &lt;span class="nb">set&lt;/span> resources deployment spinners --limits&lt;span class="o">=&lt;/span>&lt;span class="nv">cpu&lt;/span>&lt;span class="o">=&lt;/span>500m
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">kubectl scale deployment spinners --replicas&lt;span class="o">=&lt;/span>&lt;span class="m">1&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">kubectl rollout status deployment/spinners
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>To get the averaged pressure for a run:&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-shell" data-lang="shell">&lt;span class="line">&lt;span class="cl">&lt;span class="k">for&lt;/span> i in &lt;span class="k">$(&lt;/span>seq 12&lt;span class="k">)&lt;/span>&lt;span class="p">;&lt;/span> &lt;span class="k">do&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> kubectl get --raw /api/v1/nodes/psi-demo-worker/proxy/stats/summary &lt;span class="se">\
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="se">&lt;/span> &lt;span class="p">|&lt;/span> jq &lt;span class="s1">&amp;#39;.node.cpu.psi.some.avg10&amp;#39;&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> sleep &lt;span class="m">10&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="k">done&lt;/span> &lt;span class="p">|&lt;/span> jq -s &lt;span class="s1">&amp;#39;add / length&amp;#39;&lt;/span>
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>This prints the mean of 12 &lt;code>some.avg10&lt;/code> readings taken about 10 seconds apart,
+the method used for the results above.&lt;/p>
+&lt;p>For run C, read the throttling counters with:&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-shell" data-lang="shell">&lt;span class="line">&lt;span class="cl">kubectl get --raw /api/v1/nodes/psi-demo-worker/proxy/metrics/cadvisor &lt;span class="se">\
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="se">&lt;/span> &lt;span class="p">|&lt;/span> grep -E &lt;span class="s1">&amp;#39;container_cpu_cfs_throttled_(periods|seconds)_total&amp;#39;&lt;/span> &lt;span class="p">|&lt;/span> grep &lt;span class="s1">&amp;#39;container=&amp;#34;spin&amp;#34;&amp;#39;&lt;/span>
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>&lt;strong>Clean up:&lt;/strong>&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-shell" data-lang="shell">&lt;span class="line">&lt;span class="cl">kind delete cluster --name psi-demo
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">colima stop --profile psi-demo &lt;span class="c1"># macOS only&lt;/span>
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div></description></item><item><title>Kubernetes v1.38 Sneak Peek</title><link>https://kubernetes.io/blog/2026/11/23/kubernetes-v1-38-sneak-peek/</link><pubDate>Mon, 23 Nov 2026 08:00:00 -0800</pubDate><guid>https://kubernetes.io/blog/2026/11/23/kubernetes-v1-38-sneak-peek/</guid><description>
 &lt;p>As we get closer to the release date for Kubernetes v1.38, the project develops and matures,
 features may be deprecated, removed, or replaced with better ones for the project's overall health.
 This blog post outlines some of the planned changes for the Kubernetes v1.38 release that the
@@ -7675,91 +7885,4 @@ share feedback, or start building your first DRA driver.&lt;/p>
 &lt;a href="https://docs.google.com/document/d/1qxI87VqGtgN7EAJlqVfxx86HGKEAc2A3SKru8nJHNkQ/edit?tab=t.0#heading=h.tgg8gganowxq">meetings&lt;/a>,
 which happen at Americas/EMEA and EMEA/APAC friendly time slots.&lt;/p>
 &lt;p>Not all enhancement ideas are tracked as issues yet, so come talk to us if you want to help or have some ideas yourself!
-We have work to do at all levels, from difficult core changes to usability enhancements in kubectl, which could be picked up by newcomers.&lt;/p></description></item><item><title>Kubernetes v1.36: Server-Side Sharded List and Watch</title><link>https://kubernetes.io/blog/2026/05/06/kubernetes-v1-36-server-side-sharded-list-and-watch/</link><pubDate>Wed, 06 May 2026 10:35:00 -0800</pubDate><guid>https://kubernetes.io/blog/2026/05/06/kubernetes-v1-36-server-side-sharded-list-and-watch/</guid><description>
-&lt;p>As Kubernetes clusters grow to tens of thousands of nodes, controllers that watch
-high-cardinality resources like Pods face a scaling wall. Every replica of a
-horizontally scaled controller receives the full stream of events from the API
-server, paying the CPU, memory, and network cost to deserialize everything, only
-to discard the objects it is not responsible for. Scaling out the controller
-does not reduce per-replica cost; it multiplies it.&lt;/p>
-&lt;p>Kubernetes v1.36 introduces &lt;strong>server-side sharded list and watch&lt;/strong> as an alpha
-feature (&lt;a href="https://github.com/kubernetes/enhancements/issues/5866">KEP-5866&lt;/a>).
-With this feature enabled, the API server filters events at the source so that
-each controller replica receives only the slice of the resource collection it
-owns.&lt;/p>
-&lt;h2 id="the-problem-with-client-side-sharding">The problem with client-side sharding&lt;a class="td-heading-self-link" href="#the-problem-with-client-side-sharding" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>Some controllers, such as &lt;a href="https://github.com/kubernetes/kube-state-metrics">kube-state-metrics&lt;/a>,
-already support horizontal sharding. Each replica is assigned a portion of the
-keyspace and discards objects that do not belong to it. While this works
-functionally, it does not reduce the volume of data flowing from the API server:&lt;/p>
-&lt;ul>
-&lt;li>&lt;strong>N replicas x full event stream&lt;/strong>: every replica deserializes and processes
-every event, then throws away what it does not need.&lt;/li>
-&lt;li>&lt;strong>Network bandwidth scales with replicas&lt;/strong>, not with shard size.&lt;/li>
-&lt;li>&lt;strong>CPU spent on deserialization&lt;/strong> is wasted for the discarded fraction.&lt;/li>
-&lt;/ul>
-&lt;p>Server-side sharded list and watch solves this by moving the filtering upstream
-into the API server. Each replica tells the API server which hash range it owns,
-and the API server only sends matching events.&lt;/p>
-&lt;h2 id="how-it-works">How it works&lt;a class="td-heading-self-link" href="#how-it-works" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>The feature adds a &lt;code>shardSelector&lt;/code> field to &lt;code>ListOptions&lt;/code>. Clients specify a
-hash range using the &lt;code>shardRange()&lt;/code> function:&lt;/p>
-&lt;pre tabindex="0">&lt;code>shardRange(object.metadata.uid, &amp;#39;0x0000000000000000&amp;#39;, &amp;#39;0x8000000000000000&amp;#39;)
-&lt;/code>&lt;/pre>&lt;p>The API server computes a deterministic 64-bit
-&lt;a href="https://en.wikipedia.org/wiki/Fowler%E2%80%93Noll%E2%80%93Vo_hash_function">FNV-1a&lt;/a>
-hash of the specified field and returns only objects whose hash falls within the
-range &lt;code>[start, end)&lt;/code>. This applies to both list responses and watch event
-streams. The hash function produces the same result across all API server
-instances, so the feature is safe to use with multiple API server replicas.&lt;/p>
-&lt;p>Currently supported field paths are &lt;code>object.metadata.uid&lt;/code> and
-&lt;code>object.metadata.namespace&lt;/code>.&lt;/p>
-&lt;h2 id="using-sharded-watches-in-controllers">Using sharded watches in controllers&lt;a class="td-heading-self-link" href="#using-sharded-watches-in-controllers" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>Controllers typically use informers to list and watch resources. To shard the
-workload, each replica injects the &lt;code>shardSelector&lt;/code> into the &lt;code>ListOptions&lt;/code> used
-by its informers via &lt;code>WithTweakListOptions&lt;/code>:&lt;/p>
-&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-go" data-lang="go">&lt;span class="line">&lt;span class="cl">&lt;span class="kn">import&lt;/span> &lt;span class="p">(&lt;/span>
-&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nx">metav1&lt;/span> &lt;span class="s">&amp;#34;k8s.io/apimachinery/pkg/apis/meta/v1&amp;#34;&lt;/span>
-&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="s">&amp;#34;k8s.io/client-go/informers&amp;#34;&lt;/span>
-&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="p">)&lt;/span>
-&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">
-&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="nx">shardSelector&lt;/span> &lt;span class="o">:=&lt;/span> &lt;span class="s">&amp;#34;shardRange(object.metadata.uid, &amp;#39;0x0000000000000000&amp;#39;, &amp;#39;0x8000000000000000&amp;#39;)&amp;#34;&lt;/span>
-&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">
-&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="nx">factory&lt;/span> &lt;span class="o">:=&lt;/span> &lt;span class="nx">informers&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="nf">NewSharedInformerFactoryWithOptions&lt;/span>&lt;span class="p">(&lt;/span>&lt;span class="nx">client&lt;/span>&lt;span class="p">,&lt;/span> &lt;span class="nx">resyncPeriod&lt;/span>&lt;span class="p">,&lt;/span>
-&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nx">informers&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="nf">WithTweakListOptions&lt;/span>&lt;span class="p">(&lt;/span>&lt;span class="kd">func&lt;/span>&lt;span class="p">(&lt;/span>&lt;span class="nx">opts&lt;/span> &lt;span class="o">*&lt;/span>&lt;span class="nx">metav1&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="nx">ListOptions&lt;/span>&lt;span class="p">)&lt;/span> &lt;span class="p">{&lt;/span>
-&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nx">opts&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="nx">ShardSelector&lt;/span> &lt;span class="p">=&lt;/span> &lt;span class="nx">shardSelector&lt;/span>
-&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="p">}),&lt;/span>
-&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="p">)&lt;/span>
-&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>For a 2-replica deployment, the selectors split the hash space in half:&lt;/p>
-&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-go" data-lang="go">&lt;span class="line">&lt;span class="cl">&lt;span class="c1">// Replica 0: lower half of the hash space&lt;/span>
-&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="s">&amp;#34;shardRange(object.metadata.uid, &amp;#39;0x0000000000000000&amp;#39;, &amp;#39;0x8000000000000000&amp;#39;)&amp;#34;&lt;/span>
-&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">
-&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="c1">// Replica 1: upper half of the hash space&lt;/span>
-&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="s">&amp;#34;shardRange(object.metadata.uid, &amp;#39;0x8000000000000000&amp;#39;, &amp;#39;0x10000000000000000&amp;#39;)&amp;#34;&lt;/span>
-&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>A single replica can also cover non-contiguous ranges using &lt;code>||&lt;/code>:&lt;/p>
-&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-go" data-lang="go">&lt;span class="line">&lt;span class="cl">&lt;span class="s">&amp;#34;shardRange(object.metadata.uid, &amp;#39;0x0000000000000000&amp;#39;, &amp;#39;0x4000000000000000&amp;#39;) || &amp;#34;&lt;/span> &lt;span class="o">+&lt;/span>
-&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="s">&amp;#34;shardRange(object.metadata.uid, &amp;#39;0x8000000000000000&amp;#39;, &amp;#39;0xc000000000000000&amp;#39;)&amp;#34;&lt;/span>
-&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;h2 id="verifying-server-support">Verifying server support&lt;a class="td-heading-self-link" href="#verifying-server-support" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>When the API server honors a shard selector, the list response includes a
-&lt;code>shardInfo&lt;/code> field in the response metadata that echoes back the applied
-selector:&lt;/p>
-&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-json" data-lang="json">&lt;span class="line">&lt;span class="cl">&lt;span class="p">{&lt;/span>
-&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nt">&amp;#34;kind&amp;#34;&lt;/span>&lt;span class="p">:&lt;/span> &lt;span class="s2">&amp;#34;PodList&amp;#34;&lt;/span>&lt;span class="p">,&lt;/span>
-&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nt">&amp;#34;apiVersion&amp;#34;&lt;/span>&lt;span class="p">:&lt;/span> &lt;span class="s2">&amp;#34;v1&amp;#34;&lt;/span>&lt;span class="p">,&lt;/span>
-&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nt">&amp;#34;metadata&amp;#34;&lt;/span>&lt;span class="p">:&lt;/span> &lt;span class="p">{&lt;/span>
-&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nt">&amp;#34;resourceVersion&amp;#34;&lt;/span>&lt;span class="p">:&lt;/span> &lt;span class="s2">&amp;#34;10245&amp;#34;&lt;/span>&lt;span class="p">,&lt;/span>
-&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nt">&amp;#34;shardInfo&amp;#34;&lt;/span>&lt;span class="p">:&lt;/span> &lt;span class="p">{&lt;/span>
-&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nt">&amp;#34;selector&amp;#34;&lt;/span>&lt;span class="p">:&lt;/span> &lt;span class="s2">&amp;#34;shardRange(object.metadata.uid, &amp;#39;0x0000000000000000&amp;#39;, &amp;#39;0x8000000000000000&amp;#39;)&amp;#34;&lt;/span>
-&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="p">}&lt;/span>
-&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="p">},&lt;/span>
-&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nt">&amp;#34;items&amp;#34;&lt;/span>&lt;span class="p">:&lt;/span> &lt;span class="p">[&lt;/span>&lt;span class="err">...&lt;/span>&lt;span class="p">]&lt;/span>
-&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="p">}&lt;/span>
-&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>If &lt;code>shardInfo&lt;/code> is absent, the server did not honor the shard selector and the
-client received the complete, unfiltered collection. In this case, the client
-should be prepared to handle the full result set, for example by applying
-client-side filtering to discard objects outside its assigned shard range.&lt;/p>
-&lt;h2 id="getting-involved">Getting involved&lt;a class="td-heading-self-link" href="#getting-involved" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>This feature is in alpha and requires enabling the &lt;code>ShardedListAndWatch&lt;/code> feature
-gate on the API server. We are looking for feedback from controller authors and
-operators running large clusters.&lt;/p>
-&lt;ul>
-&lt;li>&lt;a href="https://github.com/kubernetes/enhancements/issues/5866">KEP-5866: Server-Side Sharded List and Watch&lt;/a>&lt;/li>
-&lt;li>&lt;a href="https://kubernetes.io/docs/reference/using-api/api-concepts/#sharded-list-and-watch">API Concepts: Sharded list and watch&lt;/a>&lt;/li>
-&lt;li>&lt;a href="https://github.com/kubernetes/community/tree/master/sig-api-machinery">SIG API Machinery&lt;/a>&lt;/li>
-&lt;/ul>
-&lt;p>If you have questions or feedback, join the &lt;code>#sig-api-machinery&lt;/code> channel on
-&lt;a href="https://slack.k8s.io/">Kubernetes Slack&lt;/a>.&lt;/p></description></item></channel></rss>
+We have work to do at all levels, from difficult core changes to usability enhancements in kubectl, which could be picked up by newcomers.&lt;/p></description></item></channel></rss>
