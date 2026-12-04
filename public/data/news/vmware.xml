@@ -12,7 +12,7 @@
 	<atom:link href="https://blogs.vmware.com/feed" rel="self" type="application/rss+xml" />
 	<link>https://blogs.vmware.com/</link>
 	<description>VMware Blogs</description>
-	<lastBuildDate>Thu, 03 Dec 2026 03:14:25 +0000</lastBuildDate>
+	<lastBuildDate>Fri, 04 Dec 2026 05:17:45 +0000</lastBuildDate>
 	<language>en-US</language>
 	<sy:updatePeriod>
 	hourly	</sy:updatePeriod>
@@ -20,6 +20,346 @@
 	1	</sy:updateFrequency>
 	<generator>https://wordpress.org/?v=6.8.13</generator>
 <site xmlns="com-wordpress:feed-additions:1">237817777</site>	<item>
+		<title>VCF 9.1 VPC Networking, Part 4: VLAN Extension Under the Hood</title>
+		<link>https://blogs.vmware.com/cloud-foundation/2026/12/03/vcf-9-1-vpc-networking-part-4-vlan-extension-under-the-hood/</link>
+		
+		<dc:creator><![CDATA[vmwareblogs]]></dc:creator>
+		<pubDate>Fri, 04 Dec 2026 05:13:10 +0000</pubDate>
+				<category><![CDATA[Cloud Infrastructure]]></category>
+		<guid isPermaLink="false">https://blogs.vmware.com/?p=10114209</guid>
+
+					<description><![CDATA[<img width="300" height="168" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc-part4-opt4-layer2-or-layer3.png?w=300" class="attachment-large size-large wp-post-image" alt="" decoding="async" fetchpriority="high" /><p>Series · Part 4 of 6 The VCF 9.1 VPC Networking Mental Model 1VCF 9.1 VPC Networking, Part 1: From External Connection to VPC 2VCF 9.1 VPC Networking, Part 2: IP Blocks, External Connections, Transit Gateways, Subnets, and NAT 3VCF 9.1 VPC Networking, Part 3: The Distributed Transit Gateway 4VCF 9.1 VPC Networking, Part 4: &#8230; <a href="https://blogs.vmware.com/cloud-foundation/2026/12/03/vcf-9-1-vpc-networking-part-4-vlan-extension-under-the-hood/">Continued</a></p>
+<p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/03/vcf-9-1-vpc-networking-part-4-vlan-extension-under-the-hood/">VCF 9.1 VPC Networking, Part 4: VLAN Extension Under the Hood</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[<img width="300" height="168" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc-part4-opt4-layer2-or-layer3.png?w=300" class="attachment-large size-large wp-post-image" alt="" decoding="async" /><div><img width="300" height="169" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc-part4-opt4-layer2-or-layer3.png" class="attachment-medium size-medium wp-post-image" alt="" style="margin-bottom: 10px;" decoding="async" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/vpc-part4-opt4-layer2-or-layer3.png 2400w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/vpc-part4-opt4-layer2-or-layer3.png?resize=300,169 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/vpc-part4-opt4-layer2-or-layer3.png?resize=768,432 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/vpc-part4-opt4-layer2-or-layer3.png?resize=1024,576 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/vpc-part4-opt4-layer2-or-layer3.png?resize=1536,864 1536w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/vpc-part4-opt4-layer2-or-layer3.png?resize=2048,1152 2048w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/vpc-part4-opt4-layer2-or-layer3.png?resize=752,423 752w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/vpc-part4-opt4-layer2-or-layer3.png?resize=576,324 576w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/vpc-part4-opt4-layer2-or-layer3.png?resize=600,338 600w" sizes="(max-width: 300px) 100vw, 300px" /></div>
+<figure style="margin:0 0 1.3em"><img decoding="async" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc4-header-card.png" alt="VLAN extension in VCF 9.1: one VPC subnet bridged to an existing VLAN" style="max-width:100%;height:auto;display:block;border-radius:8px" /></figure>
+<div style="margin:1.3em 0;background:#f4f6f8;border:1px solid #e1e5ea;border-top:3px solid #0091da;border-radius:10px;padding:26px 30px 18px;box-sizing:border-box">
+<div style="font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#0072a3;margin:0 0 6px;font-family:Inter,-apple-system,&#039;Segoe UI&#039;,Roboto,Helvetica,Arial,sans-serif">Series · Part 4 of 6</div>
+<div style="font-size:24px;font-weight:700;color:#1a1a1a;margin:0 0 18px;line-height:1.25;font-family:Inter,-apple-system,&#039;Segoe UI&#039;,Roboto,Helvetica,Arial,sans-serif">The VCF 9.1 VPC Networking Mental Model</div>
+<div style="display:flex;align-items:flex-start;gap:16px;padding:14px 18px;margin:0 0 6px"><span style="flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:#fff;border:1.5px solid #0091da;color:#0072a3;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:Inter,-apple-system,&#039;Segoe UI&#039;,Roboto,Helvetica,Arial,sans-serif">1</span><span style="flex:1 1 auto;min-width:0"><a href="https://blogs.vmware.com/cloud-foundation/2026/11/18/vcf-9-1-vpc-networking-part-1-from-external-connection-to-virtual-private-cloud/" style="display:block;font-size:19px;font-weight:700;color:#0072a3;line-height:1.3;text-decoration:none;font-family:Inter,-apple-system,&#039;Segoe UI&#039;,Roboto,Helvetica,Arial,sans-serif">VCF 9.1 VPC Networking, Part 1: From External Connection to VPC</a></span></div>
+<div style="display:flex;align-items:flex-start;gap:16px;padding:14px 18px;margin:0 0 6px"><span style="flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:#fff;border:1.5px solid #0091da;color:#0072a3;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:Inter,-apple-system,&#039;Segoe UI&#039;,Roboto,Helvetica,Arial,sans-serif">2</span><span style="flex:1 1 auto;min-width:0"><a href="https://blogs.vmware.com/cloud-foundation/2026/11/19/vcf-9-1-vpc-networking-part-2-ip-blocks-external-connections-transit-gateways-subnets-and-nat/" style="display:block;font-size:19px;font-weight:700;color:#0072a3;line-height:1.3;text-decoration:none;font-family:Inter,-apple-system,&#039;Segoe UI&#039;,Roboto,Helvetica,Arial,sans-serif">VCF 9.1 VPC Networking, Part 2: IP Blocks, External Connections, Transit Gateways, Subnets, and NAT</a></span></div>
+<div style="display:flex;align-items:flex-start;gap:16px;padding:14px 18px;margin:0 0 6px"><span style="flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:#fff;border:1.5px solid #0091da;color:#0072a3;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:Inter,-apple-system,&#039;Segoe UI&#039;,Roboto,Helvetica,Arial,sans-serif">3</span><span style="flex:1 1 auto;min-width:0"><a href="https://blogs.vmware.com/cloud-foundation/2026/11/22/vcf-9-1-vpc-networking-part-3-the-distributed-transit-gateway/" style="display:block;font-size:19px;font-weight:700;color:#0072a3;line-height:1.3;text-decoration:none;font-family:Inter,-apple-system,&#039;Segoe UI&#039;,Roboto,Helvetica,Arial,sans-serif">VCF 9.1 VPC Networking, Part 3: The Distributed Transit Gateway</a></span></div>
+<div style="display:flex;align-items:flex-start;gap:16px;background:#fff;border-left:3px solid #0091da;border-radius:6px;padding:14px 18px 14px 15px;margin:0 0 14px"><span style="flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:#0091da;color:#fff;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:Inter,-apple-system,&#039;Segoe UI&#039;,Roboto,Helvetica,Arial,sans-serif">4</span><span style="flex:1 1 auto;min-width:0"><span style="display:block;font-size:19px;font-weight:700;color:#1a1a1a;line-height:1.3;font-family:Inter,-apple-system,&#039;Segoe UI&#039;,Roboto,Helvetica,Arial,sans-serif">VCF 9.1 VPC Networking, Part 4: VLAN Extension Under the Hood</span><span style="display:block;font-size:15px;color:#0072a3;margin-top:4px;font-family:Inter,-apple-system,&#039;Segoe UI&#039;,Roboto,Helvetica,Arial,sans-serif">You are here</span></span></div>
+<div style="display:flex;align-items:flex-start;gap:16px;padding:14px 18px;margin:0 0 6px"><span style="flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:#fff;border:1.5px solid #cfd5dc;color:#4a5562;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;font-family:Inter,-apple-system,&#039;Segoe UI&#039;,Roboto,Helvetica,Arial,sans-serif">5</span><span style="flex:1 1 auto;min-width:0"><span style="display:block;font-size:19px;font-weight:700;color:#4a5562;line-height:1.3;font-family:Inter,-apple-system,&#039;Segoe UI&#039;,Roboto,Helvetica,Arial,sans-serif">VCF 9.1 VPC Networking, Part 5: Four Gates for VPC Traffic<span style="display:inline-block;vertical-align:middle;margin-left:10px;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6b7682;background:#fff;border:1px solid #cfd5dc;border-radius:999px;padding:2px 10px;line-height:1.5;white-space:nowrap;font-family:Inter,-apple-system,&#039;Segoe UI&#039;,Roboto,Helvetica,Arial,sans-serif">Coming soon</span></span></span></div>
+<div style="display:flex;align-items:flex-start;gap:16px;padding:14px 18px;margin:0 0 6px"><span style="flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:#fff;border:1.5px solid #cfd5dc;color:#4a5562;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;font-family:Inter,-apple-system,&#039;Segoe UI&#039;,Roboto,Helvetica,Arial,sans-serif">6</span><span style="flex:1 1 auto;min-width:0"><span style="display:block;font-size:19px;font-weight:700;color:#4a5562;line-height:1.3;font-family:Inter,-apple-system,&#039;Segoe UI&#039;,Roboto,Helvetica,Arial,sans-serif">VCF 9.1 VPC Networking, Part 6: The VPC North-South Firewall and Its Coverage<span style="display:inline-block;vertical-align:middle;margin-left:10px;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6b7682;background:#fff;border:1px solid #cfd5dc;border-radius:999px;padding:2px 10px;line-height:1.5;white-space:nowrap;font-family:Inter,-apple-system,&#039;Segoe UI&#039;,Roboto,Helvetica,Arial,sans-serif">Coming soon</span></span></span></div>
+</div>
+<p>This is Part 4 of the series The VCF 9.1 VPC Networking Mental Model. <a href="https://blogs.vmware.com/cloud-foundation/2026/11/22/vcf-9-1-vpc-networking-part-3-the-distributed-transit-gateway/">Part 3</a> showed how the Distributed Transit Gateway (DTGW) connects Virtual Private Clouds (VPCs) to the physical network with no NSX Edge and no routing protocol. The External IP block sits inside the external VLAN&#8217;s CIDR, so the physical router sees VPC addresses as directly connected.</p>
+<p>This part answers the second question from Part 3. How can a VPC subnet share one broadcast domain with a VLAN that already has servers and a gateway on it? Section numbers carry on from Part 3, so this part starts at section 4.</p>
+<h2 id="core-idea"><img decoding="async" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc4-icon-core-idea.png" alt="" style="height:1.15em;width:auto;vertical-align:-0.22em;margin-right:0.45em;border-radius:4px" />Core idea</h2>
+<p>If the DTGW puts a till at the end of every aisle, VLAN extension knocks a doorway through to the old shop next door. Both share one floor while the stock moves across. A single VPC subnet is bridged to an existing VLAN. The subnet takes the same CIDR and uses the same physical gateway. VMs move across without renumbering.</p>
+<h2 id="4-vlan-extension-the-problem-it-solves"><img decoding="async" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc4-icon-4-vlan-extension-the-problem-it-solves.png" alt="" style="height:1.15em;width:auto;vertical-align:-0.22em;margin-right:0.45em;border-radius:4px" />4. VLAN extension: the problem it solves</h2>
+<p>Everything so far assumes the VPC owns its addresses. Real estates rarely start that way. You have a VLAN, a /24, a gateway on a core switch, a few bare-metal boxes, and a pile of VMs on a DVPG. Renumbering all of it to adopt VPCs is the reason most migrations stall.</p>
+<p>VLAN extension removes renumbering from the plan. A single VPC subnet is bridged to an existing VLAN, so that VLAN and its CIDR become reachable through that one subnet. The VPC subnet takes the same CIDR as the VLAN and uses the same physical gateway. A VM moved from the DVPG to the VPC subnet keeps its IP, mask and gateway. It still sits in the same broadcast domain as everything left behind.</p>
+<figure style="margin:1.3em 0"><img decoding="async" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc4-figure-01.png" alt="One subnet, one VLAN, one broadcast domain. The Distributed VLAN Connection (DLC) dedicated to the subnet is the glue, and in Layer 2 plus Layer 3 mode, the subnet&#x27;s Layer 3 gateway runs on the VPC Gateway." style="border:1px solid #e1e5ea;border-radius:8px;max-width:100%;height:auto;display:block" /><figcaption style="font-size:13.5px;color:#6b7682;margin-top:8px">Figure 1. One subnet, one VLAN, one broadcast domain. The Distributed VLAN Connection (DLC) dedicated to the subnet is the glue, and in Layer 2 plus Layer 3 mode, the subnet&#8217;s Layer 3 gateway runs on the VPC Gateway.</figcaption></figure>
+<h2 id="5-under-the-hood-the-four-objects-and-how-they-bind"><img decoding="async" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc4-icon-5-under-the-hood-the-four-objects-and-how-they-bind.png" alt="" style="height:1.15em;width:auto;vertical-align:-0.22em;margin-right:0.45em;border-radius:4px" />5. Under the hood: the four objects and how they bind</h2>
+<p>VLAN extension is not a new object. It is a specific way of wiring four existing ones. The wiring is what makes it safe.</p>
+<h3 id="the-reserved-ip-block"><img decoding="async" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc4-icon-the-reserved-ip-block.png" alt="" style="height:1.15em;width:auto;vertical-align:-0.22em;margin-right:0.45em;border-radius:4px" />The reserved IP block</h3>
+<p>You create an IP block with exactly the VLAN&#8217;s CIDR, set its visibility to External, and turn on Reserved for Specific Subnet. Once reserved, the block can be assigned to one subnet only. No other subnet can share it. This is the guard rail that stops NSX from carving the VLAN&#8217;s addresses into some unrelated public subnet.</p>
+<p>This block is separate from the External IP block the transit connection uses. The extended subnet is not carved out of the transit block. It brings its own, equal to the VLAN&#8217;s CIDR.</p>
+<figure style="margin:1.3em 0"><img decoding="async" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc4-figure-02.png" alt="In the lab: the reserved block for VLAN 121 is exactly the VLAN&#x27;s /24, External, and Reserved for Specific Subnet. Usage shows 100 percent because the whole block belongs to one subnet." style="border:1px solid #e1e5ea;border-radius:8px;max-width:100%;height:auto;display:block" /><figcaption style="font-size:13.5px;color:#6b7682;margin-top:8px">Figure 2. In the lab: the reserved block for VLAN 121 is exactly the VLAN&#8217;s /24, External, and Reserved for Specific Subnet. Usage shows 100 percent because the whole block belongs to one subnet.</figcaption></figure>
+<h3 id="the-subnet-dedicated-distributed-vlan-connection"><img decoding="async" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc4-icon-the-subnet-dedicated-distributed-vlan-connection.png" alt="" style="height:1.15em;width:auto;vertical-align:-0.22em;margin-right:0.45em;border-radius:4px" />The subnet-dedicated Distributed VLAN Connection</h3>
+<p>This is the same Distributed VLAN Connection (DLC) type a DTGW uses for north-south, with the Dedicated to Subnet toggle on. The fields change meaning:</p>
+<ul>
+<li>VLAN ID is the VLAN being extended, not a transit VLAN.</li>
+<li>Gateway CIDR is the VLAN&#8217;s existing physical gateway, for example 10.60.10.1/24.</li>
+<li>VLAN/Subnet Block is the reserved block from the previous step.</li>
+<li>Subnet Extension Connection is either Layer 2 or Layer 2 and Layer 3.</li>
+</ul>
+<p>In a custom project, the provider creates the DLC in Default and shares it with the project like any other external connection.</p>
+<figure style="margin:1.3em 0"><img decoding="async" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc4-figure-03.png" alt="In the lab: a subnet-dedicated DLC for VLAN 121. It uses the VLAN&#x27;s real gateway 192.168.121.1/24, the reserved block, and Layer 2 mode, so it is not attached to any transit gateway." style="border:1px solid #e1e5ea;border-radius:8px;max-width:100%;height:auto;display:block" /><figcaption style="font-size:13.5px;color:#6b7682;margin-top:8px">Figure 3. In the lab: a subnet-dedicated DLC for VLAN 121. It uses the VLAN&#8217;s real gateway 192.168.121.1/24, the reserved block, and Layer 2 mode, so it is not attached to any transit gateway.</figcaption></figure>
+<h3 id="the-optional-dtgw-attachment"><img decoding="async" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc4-icon-the-optional-dtgw-attachment.png" alt="" style="height:1.15em;width:auto;vertical-align:-0.22em;margin-right:0.45em;border-radius:4px" />The optional DTGW attachment</h3>
+<p>For Layer 3 connectivity, you attach the DLC to the extended subnet&#8217;s Transit Gateway as one of its external connections. Skip this for pure Layer 2.</p>
+<figure style="margin:1.3em 0"><img decoding="async" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc4-figure-04.png" alt="In the lab: a DLC for VLAN 220 set to Layer 2 and Layer 3. The form&#x27;s own diagram adds the Transit Gateway and VPC Gateway that a Layer 2 DLC leaves out. This DLC is then added to ip-man-dtgw as a second external connection." style="border:1px solid #e1e5ea;border-radius:8px;max-width:100%;height:auto;display:block" /><figcaption style="font-size:13.5px;color:#6b7682;margin-top:8px">Figure 4. In the lab: a DLC for VLAN 220 set to Layer 2 and Layer 3. The form&#8217;s own diagram adds the Transit Gateway and VPC Gateway that a Layer 2 DLC leaves out. This DLC is then added to ip-man-dtgw as a second external connection.</figcaption></figure>
+<h3 id="the-vpc-subnet"><img decoding="async" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc4-icon-the-vpc-subnet.png" alt="" style="height:1.15em;width:auto;vertical-align:-0.22em;margin-right:0.45em;border-radius:4px" />The VPC subnet</h3>
+<p>Finally, you create the subnet with VLAN Extension on, choose the access mode, and select the DLC as its VLAN Connection. Two details matter:</p>
+<ul>
+<li>Access mode is Public. The form also offers L2 Only once VLAN Extension is on, but that mode belongs to the TEP-less VLAN-backed model in section 9, where the Transit Gateway&#8217;s connection is None. In the lab, with the VPC on a DTGW, L2 Only listed no VLAN connection at all, while Public listed the dedicated DLC.</li>
+<li>DHCP is not available on a VLAN-extended subnet. Whatever served addresses on the VLAN before, static or an existing DHCP server, keeps doing so.</li>
+</ul>
+<p>The result: the extended subnet is mapped directly to the VLAN, takes its gateway IP from the dedicated connection, and VMs on the subnet can bridge to VMs still connected to the DVPG.</p>
+<h2 id="6-layer-2-versus-layer-2-plus-layer-3"><img decoding="async" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc4-icon-6-layer-2-versus-layer-2-plus-layer-3.png" alt="" style="height:1.15em;width:auto;vertical-align:-0.22em;margin-right:0.45em;border-radius:4px" />6. Layer 2 versus Layer 2 plus Layer 3</h2>
+<p>The key setting is the Subnet Extension Connection, together with the subnet toggle VPC Gateway Connectivity.</p>
+<p>First, where the choice lives. Layer 2 versus Layer 2 and Layer 3 is not a subnet option and not a DTGW option. It is a field on the dedicated Distributed VLAN connection. The DTGW and the subnet only react to it:</p>
+<div style="border:1px solid #e1e5ea;border-radius:8px;overflow:hidden;margin:1.3em 0">
+<table style="width:100%;border-collapse:collapse;margin:0;font-size:15px">
+<thead>
+<tr>
+<th style="padding:8px 12px;text-align:left;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#1a1a1a;background:#f4f6f8;border-bottom:2px solid #cfd5dc">Object</th>
+<th style="padding:8px 12px;text-align:left;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#1a1a1a;background:#f4f6f8;border-bottom:2px solid #cfd5dc">What you set there</th>
+<th style="padding:8px 12px;text-align:left;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#1a1a1a;background:#f4f6f8;border-bottom:2px solid #cfd5dc">Sets the Layer 2 or Layer 2 and Layer 3 choice?</th>
+</tr>
+</thead>
+<tbody>
+<tr style="">
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">Dedicated Distributed VLAN connection (Default project, External Connections)</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">Dedicated to Subnet, VLAN ID, Gateway CIDR, VLAN/Subnet Block, Subnet Extension Connection</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">Yes. This is the only place it is set</td>
+</tr>
+<tr style="background:#f9fafb;">
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">DTGW (Edit Transit Gateway)</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">Network Span, Connection, External Connection list, VPC Transit Subnets</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">No. For Layer 2 and Layer 3 you add the connection to its External Connection list, nothing more</td>
+</tr>
+<tr style="">
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top;border-bottom:0">VPC subnet (Add Subnet)</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top;border-bottom:0">VLAN Extension, Access Mode, VLAN Connection, VPC Gateway Connectivity</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top;border-bottom:0">No. VPC Gateway Connectivity only appears when the chosen VLAN connection is set to Layer 2 and Layer 3</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>All three forms were checked in the lab. The connection decides the mode, the DTGW carries it, and the subnet shows the gateway toggle only when the mode allows it.</p>
+<p>Here is how the two modes combine with the gateway toggle:</p>
+<div style="border:1px solid #e1e5ea;border-radius:8px;overflow:hidden;margin:1.3em 0">
+<table style="width:100%;border-collapse:collapse;margin:0;font-size:15px">
+<thead>
+<tr>
+<th style="padding:8px 12px;text-align:left;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#1a1a1a;background:#f4f6f8;border-bottom:2px solid #cfd5dc"></th>
+<th style="padding:8px 12px;text-align:left;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#1a1a1a;background:#f4f6f8;border-bottom:2px solid #cfd5dc">Layer 2</th>
+<th style="padding:8px 12px;text-align:left;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#1a1a1a;background:#f4f6f8;border-bottom:2px solid #cfd5dc">Layer 2 + Layer 3</th>
+</tr>
+</thead>
+<tbody>
+<tr style="">
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">DLC attached to the DTGW</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">No</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">Yes, as an external connection</td>
+</tr>
+<tr style="background:#f9fafb;">
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">VPC Gateway Connectivity toggle</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">Off</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">On</td>
+</tr>
+<tr style="">
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">Overlay VMs route via</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">The physical gateway on the VLAN</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">The VPC Gateway</td>
+</tr>
+<tr style="background:#f9fafb;">
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">VLAN-side VMs route via</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">The physical gateway</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">The physical gateway</td>
+</tr>
+<tr style="">
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">Overlay traffic through VPC and DTGW to outside</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">Not possible</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">Yes</td>
+</tr>
+<tr style="background:#f9fafb;">
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top;border-bottom:0">Good for</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top;border-bottom:0">Migration waves, appliance adjacency, clustered apps</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top;border-bottom:0">Migrated VMs that must also reach other VPCs and VPC services</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>In Layer 2 mode, overlay VMs cannot reach the outside world through the VPC and the DTGW. In Layer 2 plus Layer 3 mode, the extended subnet is connected to the VPC Gateway, so traffic can leave through the VPC and the DTGW. With the gateway toggle on, overlay VMs route through the VPC Gateway while VMs on the VLAN side keep routing through the VLAN&#8217;s physical gateway. The toggle only exists for Layer 2 plus Layer 3. In the lab, the subnet form showed VPC Gateway Connectivity when the selected DLC was set to Layer 2 and Layer 3, and dropped the option entirely when it was set to Layer 2.</p>
+<figure style="margin:1.3em 0"><img decoding="async" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc4-figure-05.png" alt="In the lab: two extended subnets in the same VPC. ip-man-a-app-ext sits on a Layer 2 DLC and has no gateway connectivity setting. ip-man-a-web-ext sits on a Layer 2 and Layer 3 DLC and shows VPC Gateway Connectivity: Yes." style="border:1px solid #e1e5ea;border-radius:8px;max-width:100%;height:auto;display:block" /><figcaption style="font-size:13.5px;color:#6b7682;margin-top:8px">Figure 5. In the lab: two extended subnets in the same VPC. ip-man-a-app-ext sits on a Layer 2 DLC and has no gateway connectivity setting. ip-man-a-web-ext sits on a Layer 2 and Layer 3 DLC and shows VPC Gateway Connectivity: Yes.</figcaption></figure>
+<p>That split is the thing to design around. In L2 plus L3 mode the same subnet has two routing exits. Overlay VMs exit through the VPC. VLAN-side hosts exit through the physical gateway. Make sure your firewall policy (the distributed firewall, the gateway firewall and any physical ACLs) is written for both paths.</p>
+<h2 id="7-does-every-vlan-need-its-own-external-connection"><img decoding="async" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc4-icon-7-does-every-vlan-need-its-own-external-connection.png" alt="" style="height:1.15em;width:auto;vertical-align:-0.22em;margin-right:0.45em;border-radius:4px" />7. Does every VLAN need its own external connection?</h2>
+<p>A common question once both models are on the table: with a DTGW, do I have to add every VLAN as an external connection? It depends on what the VLAN is for. A transit VLAN is a path out of the VPC domain. An extended VLAN is an existing workload network you want to keep. They scale in completely different ways.</p>
+<figure style="margin:1.3em 0"><img decoding="async" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc4-figure-06.png" alt="Routed DTGW scales with exits. VLAN extension scales one VLAN at a time." style="border:1px solid #e1e5ea;border-radius:8px;max-width:100%;height:auto;display:block" /><figcaption style="font-size:13.5px;color:#6b7682;margin-top:8px">Figure 6. Routed DTGW scales with exits. VLAN extension scales one VLAN at a time.</figcaption></figure>
+<h3 id="routed-dtgw-no-vlan-extension-no"><img decoding="async" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc4-icon-routed-dtgw-no-vlan-extension-no.png" alt="" style="height:1.15em;width:auto;vertical-align:-0.22em;margin-right:0.45em;border-radius:4px" />Routed DTGW, no VLAN extension: no</h3>
+<p>In the routed model, workloads never sit on a VLAN of their own. Every VPC subnet is an overlay network. Public subnets, External IPs, and VIPs are carved from the External IP block, which lives inside the transit VLAN&#8217;s CIDR (section 2 of <a href="https://blogs.vmware.com/cloud-foundation/2026/11/22/vcf-9-1-vpc-networking-part-3-the-distributed-transit-gateway/">Part 3</a>). One shared Distributed VLAN Connection therefore serves every VPC attached to that DTGW. A new application is a new subnet, not a new VLAN and not a new external connection.</p>
+<p>You add another Distributed VLAN Connection only when you need another exit, not another network:</p>
+<ul>
+<li>A separate path, such as Internet versus intranet. A Transit Gateway can carry more than one external connection to keep those paths apart, and a DTGW can have one or more distributed VLAN connections. All of them must be distributed.</li>
+<li>A separate DTGW for a different tenant or span. Multiple DTGWs in a project can share a VLAN or use different ones, as long as public subnets and External IPs do not overlap between them.</li>
+</ul>
+<p>So you end up with one transit VLAN or a few. The VLAN count tracks exits, not subnets.</p>
+<h3 id="vlan-extension-yes-one-per-vlan"><img decoding="async" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc4-icon-vlan-extension-yes-one-per-vlan.png" alt="" style="height:1.15em;width:auto;vertical-align:-0.22em;margin-right:0.45em;border-radius:4px" />VLAN extension: yes, one per VLAN</h3>
+<p>Here the answer flips. A subnet-dedicated DLC carries one VLAN ID, one gateway CIDR and one reserved IP block. A reserved block can be assigned to exactly one subnet. That makes the relationship strictly one to one to one: one extended VLAN, one dedicated DLC, one VPC subnet. Ten legacy VLANs to migrate means ten reserved blocks, ten dedicated DLCs and ten extended subnets.</p>
+<figure style="margin:1.3em 0"><img decoding="async" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc4-figure-07.png" alt="Lab test: the VLAN 210 connection still shows up in another VPC&#x27;s subnet form, but saving a second extended subnet fails because its reserved block is already in use (error 640524)." style="border:1px solid #e1e5ea;border-radius:8px;max-width:100%;height:auto;display:block" /><figcaption style="font-size:13.5px;color:#6b7682;margin-top:8px">Figure 7. Lab test: the VLAN 210 connection still shows up in another VPC&#8217;s subnet form, but saving a second extended subnet fails because its reserved block is already in use (error 640524).</figcaption></figure>
+<p>Whether those DLCs also show up on the DTGW depends on the mode. In Layer 2 mode they are never attached to the DTGW, so its external connection list does not change. In Layer 2 plus Layer 3 mode each one is attached to the DTGW as an external connection. That is allowed because it is the same distributed type as the transit connection.</p>
+<div style="border:1px solid #e1e5ea;border-radius:8px;overflow:hidden;margin:1.3em 0">
+<table style="width:100%;border-collapse:collapse;margin:0;font-size:15px">
+<thead>
+<tr>
+<th style="padding:8px 12px;text-align:left;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#1a1a1a;background:#f4f6f8;border-bottom:2px solid #cfd5dc"></th>
+<th style="padding:8px 12px;text-align:left;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#1a1a1a;background:#f4f6f8;border-bottom:2px solid #cfd5dc">Routed DTGW</th>
+<th style="padding:8px 12px;text-align:left;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#1a1a1a;background:#f4f6f8;border-bottom:2px solid #cfd5dc">VLAN extension, Layer 2</th>
+<th style="padding:8px 12px;text-align:left;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#1a1a1a;background:#f4f6f8;border-bottom:2px solid #cfd5dc">VLAN extension, Layer 2 + Layer 3</th>
+</tr>
+</thead>
+<tbody>
+<tr style="">
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">What the VLAN is</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">Transit path to the fabric</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">An existing workload VLAN</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">An existing workload VLAN</td>
+</tr>
+<tr style="background:#f9fafb;">
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">DLC flavour</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">Distributed VLAN, shared</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">Distributed VLAN, Dedicated to Subnet</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">Distributed VLAN, Dedicated to Subnet</td>
+</tr>
+<tr style="">
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">How many DLCs</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">One per exit</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">One per extended VLAN</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">One per extended VLAN</td>
+</tr>
+<tr style="background:#f9fafb;">
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">Attached to the DTGW</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">Yes</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">No</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">Yes</td>
+</tr>
+<tr style="">
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top;border-bottom:0">Address source</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top;border-bottom:0">External IP block inside the VLAN CIDR, shared by many VPCs</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top;border-bottom:0">Reserved block equal to the VLAN CIDR, one subnet</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top;border-bottom:0">Reserved block equal to the VLAN CIDR, one subnet</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The practical rule: build new workloads on the routed model so your VLAN count stays flat. Use one dedicated DLC per legacy VLAN only while that VLAN is being migrated or genuinely needs Layer 2 adjacency.</p>
+<h2 id="8-the-migration-workflow"><img decoding="async" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc4-icon-8-the-migration-workflow.png" alt="" style="height:1.15em;width:auto;vertical-align:-0.22em;margin-right:0.45em;border-radius:4px" />8. The migration workflow</h2>
+<figure style="margin:1.3em 0"><img decoding="async" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc4-figure-08.png" alt="Build order, then the migration as the network sees it." style="border:1px solid #e1e5ea;border-radius:8px;max-width:100%;height:auto;display:block" /><figcaption style="font-size:13.5px;color:#6b7682;margin-top:8px">Figure 8. Build order, then the migration as the network sees it.</figcaption></figure>
+<ol>
+<li>Create the reserved IP block with the VLAN&#8217;s CIDR (External visibility, Reserved for Specific Subnet).</li>
+<li>Create the Distributed VLAN Connection with Dedicated to Subnet on, the VLAN ID, the physical gateway CIDR, and the reserved block. Pick Layer 2 or Layer 2 and Layer 3.</li>
+<li>For Layer 3, attach the DLC to the subnet&#8217;s DTGW. For a custom project, share the DLC with the project.</li>
+<li>Create the VPC subnet with VLAN Extension on, access mode Public, and the DLC as its VLAN connection. With a Layer 2 and Layer 3 DLC, leave VPC Gateway Connectivity on. A Layer 2 DLC does not offer it.</li>
+<li>In vSphere, move VMs from the DVPG to the new subnet, one at a time. IP, mask and gateway do not change.</li>
+</ol>
+<p>During the migration, half-moved applications keep working because both halves are in one broadcast domain. When the last VM moves, the DVPG can retire while the VLAN stays for any physical hosts or appliances that still need it.</p>
+<p>One day-2 detail: you can move a VPC that has a VLAN-extended subnet to a different DTGW, but you must attach the related DLC to the destination DTGW first, then detach it from the source.</p>
+<h2 id="9-the-tep-less-variant-vlan-backed-vpc"><img decoding="async" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc4-icon-9-the-tep-less-variant-vlan-backed-vpc.png" alt="" style="height:1.15em;width:auto;vertical-align:-0.22em;margin-right:0.45em;border-radius:4px" />9. The TEP-less variant: VLAN-backed VPC</h2>
+<p>The VLAN Backed VPC model takes the idea one step further: VPC subnets with no overlay at all. The VCF 9.1 design guide lists it as introduced in 9.1.1. The cluster is prepared with a Transport Node Profile whose TEP IP Address Type is None. There is no GENEVE, and east-west traffic between workloads on different hosts is carried by the physical VLAN fabric.</p>
+<div style="border:1px solid #e1e5ea;border-radius:8px;overflow:hidden;margin:1.3em 0">
+<table style="width:100%;border-collapse:collapse;margin:0;font-size:15px">
+<thead>
+<tr>
+<th style="padding:8px 12px;text-align:left;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#1a1a1a;background:#f4f6f8;border-bottom:2px solid #cfd5dc"></th>
+<th style="padding:8px 12px;text-align:left;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#1a1a1a;background:#f4f6f8;border-bottom:2px solid #cfd5dc">Distributed VLAN (overlay)</th>
+<th style="padding:8px 12px;text-align:left;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#1a1a1a;background:#f4f6f8;border-bottom:2px solid #cfd5dc">VLAN-backed VPC (TEP-less)</th>
+</tr>
+</thead>
+<tbody>
+<tr style="">
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">Host TEPs</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">Required</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">None</td>
+</tr>
+<tr style="background:#f9fafb;">
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">East-west between hosts</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">GENEVE overlay</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">Physical VLAN</td>
+</tr>
+<tr style="">
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">TGW connection at creation</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">Distributed VLAN Connection</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">None, on a span created for TEP-less mode</td>
+</tr>
+<tr style="background:#f9fafb;">
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">Subnet types</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">Private-VPC, Private-TGW, Public, VLAN-extended</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">L2 Only and Public (vCenter)</td>
+</tr>
+<tr style="">
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top;border-bottom:0">Typical use</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top;border-bottom:0">Full VPC model without Edges</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top;border-bottom:0">Adopting the VPC consumption model with the least change to the fabric</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The build sequence is: a TEP-less Transport Node Profile, a span, apply both to the cluster with Configure NSX (Advanced), a Transit Gateway on that span with Connection set to None, a VPC on that gateway&#8217;s connectivity profile, a DLC with Dedicated to Subnet on and Subnet Extension Connection set to Layer 2, and finally an L2 Only subnet bound to that DLC.</p>
+<h2 id="10-design-checks-before-production"><img decoding="async" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc4-icon-10-design-checks-before-production.png" alt="" style="height:1.15em;width:auto;vertical-align:-0.22em;margin-right:0.45em;border-radius:4px" />10. Design checks before production</h2>
+<ul>
+<li>Is the external VLAN trunked to every host in the Transit Gateway span, on the same uplinks as the TEPs?</li>
+<li>Does every host have reachability to the external VLAN gateway? That part is on you, not on NSX.</li>
+<li>Is every External IP block a subset of an external VLAN CIDR, with in-use addresses excluded?</li>
+<li>Are servers kept off the transit VLAN to avoid the asymmetric path?</li>
+<li>Do you need Auto-SNAT, custom NAT, the VNA load balancer or external DHCP relay? If so, plan a VNA cluster inside the VLAN span and enable N-S Services.</li>
+<li>Are you adding DLCs for exits only? New subnets should not need new VLANs in the routed model.</li>
+<li>For VLAN extension: is the reserved block exactly the VLAN CIDR, is the DLC gateway the real physical gateway, and is there one dedicated DLC per extended VLAN?</li>
+<li>Layer 2 or Layer 2 plus Layer 3? If L3, is security policy written for both routing exits?</li>
+<li>Is DHCP for the extended subnet still provided from the VLAN side?</li>
+<li>Is the network span set so the extended subnet only appears on clusters that carry the VLAN?</li>
+</ul>
+<h2 id="final-mental-model"><img decoding="async" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc4-icon-final-mental-model.png" alt="" style="height:1.15em;width:auto;vertical-align:-0.22em;margin-right:0.45em;border-radius:4px" />Final mental model</h2>
+<ul>
+<li>DTGW: one logical gateway, built on every host, with the external VLAN as its uplink.</li>
+<li>External IP block inside the VLAN CIDR: the reason no routing protocol is needed.</li>
+<li>VNA: where state lives, and only for translated private traffic.</li>
+<li>Dedicated DLC: the same connection object, pinned to one subnet.</li>
+<li>Reserved IP block: the guard rail that ties the VLAN&#8217;s CIDR to that one subnet.</li>
+<li>L2 versus L2 plus L3: whether migrated VMs keep the physical gateway or route through the VPC.</li>
+</ul>
+<p>Routed connectivity is still the default answer. Reach for VLAN extension when the goal is to move workloads without renumbering, or to keep something that genuinely needs Layer 2 adjacency. Plan for the day the extension can be removed.</p>
+<h2 id="whats-next"><img decoding="async" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc4-icon-whats-next.png" alt="" style="height:1.15em;width:auto;vertical-align:-0.22em;margin-right:0.45em;border-radius:4px" />What&#8217;s next</h2>
+<p>Parts 1 to 4 were about making traffic reach its destination. Part 5, coming soon, is about deciding which of that traffic should. It puts the four gates a packet passes on one picture: subnet access mode, connectivity policies, the VPC north-south firewall and the distributed firewall.</p>
+<p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/03/vcf-9-1-vpc-networking-part-4-vlan-extension-under-the-hood/">VCF 9.1 VPC Networking, Part 4: VLAN Extension Under the Hood</a> appeared first on <a href="https://blogs.vmware.com/cloud-foundation">VMware Cloud Foundation (VCF) Blog</a>.</p><p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/03/vcf-9-1-vpc-networking-part-4-vlan-extension-under-the-hood/">VCF 9.1 VPC Networking, Part 4: VLAN Extension Under the Hood</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
+]]></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">10114209</post-id>	</item>
+		<item>
+		<title>Build Custom Management Packs Without Writing Code in VCF Operations</title>
+		<link>https://blogs.vmware.com/cloud-foundation/2026/12/03/vcf-operations-content-builder/</link>
+		
+		<dc:creator><![CDATA[kelcey lemon]]></dc:creator>
+		<pubDate>Thu, 03 Dec 2026 19:17:25 +0000</pubDate>
+				<category><![CDATA[Cloud Infrastructure]]></category>
+		<guid isPermaLink="false">https://blogs.vmware.com/?p=10114076</guid>
+
+					<description><![CDATA[<img width="300" height="167" src="https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-9.jpeg?w=300" class="attachment-large size-large wp-post-image" alt="" decoding="async" loading="lazy" /><p>Every time you introduce new third-party hardware or software into your environment, you hit an operational bottleneck when onboarding it into your monitoring platform. Building custom management packs traditionally requires days or weeks of reading vendor API documentation and writing complex ingestion scripts. Because most IT teams lack the bandwidth to pause high-priority projects for &#8230; <a href="https://blogs.vmware.com/cloud-foundation/2026/12/03/vcf-operations-content-builder/">Continued</a></p>
+<p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/03/vcf-operations-content-builder/">Build Custom Management Packs Without Writing Code in VCF Operations</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[<img width="300" height="167" src="https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-9.jpeg?w=300" class="attachment-large size-large wp-post-image" alt="" decoding="async" loading="lazy" /><div><img width="300" height="167" src="https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-9.jpeg" class="attachment-medium size-medium wp-post-image" alt="" style="margin-bottom: 10px;" decoding="async" loading="lazy" srcset="https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-9_f5c250.jpeg 2046w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-9_f5c250.jpeg?resize=300,167 300w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-9_f5c250.jpeg?resize=768,429 768w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-9_f5c250.jpeg?resize=1024,572 1024w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-9_f5c250.jpeg?resize=1536,857 1536w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-9_f5c250.jpeg?resize=600,335 600w" sizes="auto, (max-width: 300px) 100vw, 300px" /></div>
+<p><a id="post-37373-_heading=h.pksjkb2fcwos"></a>Every time you introduce new third-party hardware or software into your environment, you hit an operational bottleneck when onboarding it into your monitoring platform. Building custom management packs traditionally requires days or weeks of reading vendor API documentation and writing complex ingestion scripts. Because most IT teams lack the bandwidth to pause high-priority projects for that manual work, critical third-party gear often goes unmonitored. Those blind spots leave your environment vulnerable to unexpected failures.</p>
+<p>VMware Cloud Foundation (VCF) Operations removes that friction with Content Builder. You connect the platform directly to a live third-party API endpoint, and the embedded AI analyzes the data structure to author management pack design templates. Models are delivered through VCF Private AI Services rather than direct external provider connections, keeping your model governance centralized in the <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/infrastructure-operations/vcf-agentic-operations/create-a-management-pack-using-the-content-builder/using-the-content-builder-to-create-management-packs.html" target="_blank" rel="noopener">Agentic Control Center.</a> The AI suggests key metrics, properties, and object relationships, and builds out-of-the-box dashboards to monitor your endpoints.</p>
+<p>This automation changes how your operations team scales:</p>
+<ul>
+<li><strong>Faster time-to-value:</strong> You slash onboarding times from days down to minutes, allowing IT to move at the speed of the business.</li>
+<li><strong>Higher admin productivity:</strong> Frontline administrators can author and edit integrations using plain text prompts without needing specialized development skills, freeing your senior engineers to focus on strategic initiatives.</li>
+<li><strong>Immediate coverage:</strong> You can monitor newly acquired or obscure hardware right away instead of leaving blind spots in your infrastructure.</li>
+</ul>
+<p><strong><img loading="lazy" decoding="async" width="2046" height="1151" class="wp-image-37374" src="https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-1.jpeg" srcset="https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-1.jpeg 2046w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-1.jpeg?resize=300,169 300w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-1.jpeg?resize=768,432 768w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-1.jpeg?resize=1024,576 1024w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-1.jpeg?resize=1536,864 1536w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-1.jpeg?resize=752,423 752w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-1.jpeg?resize=576,324 576w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-1.jpeg?resize=600,338 600w" sizes="auto, (max-width: 2046px) 100vw, 2046px" /></strong></p>
+<h1><a id="post-37373-_heading=h.pkdna4eakygp"></a>Automated Discovery and Topology Mapping</h1>
+<p>Setting up monitoring starts in the Extensions menu. Using an HPE iLO server as an example, you enter your target endpoint URL, assign a collector, provide credentials, and trust the connection. Content Builder supports creating new management pack designs or editing existing templates across HTTP, POST, and SOAP endpoints.</p>
+<p>Once the API endpoint is configured, Content Builder handles the telemetry setup through three steps:</p>
+<ul>
+<li><strong>Prompt-Driven Discovery:</strong> Instead of building manual queries, you tell the AI what you want to collect, such as chassis telemetry. The assistant queries the endpoint, parses the payload, and lets you select which metrics to monitor with a click.</li>
+</ul>
+<p><img loading="lazy" decoding="async" width="1920" height="1080" class="wp-image-37375" src="https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-2.png" srcset="https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-2.png 1920w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-2.png?resize=300,169 300w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-2.png?resize=768,432 768w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-2.png?resize=1024,576 1024w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-2.png?resize=1536,864 1536w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-2.png?resize=752,423 752w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-2.png?resize=576,324 576w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-2.png?resize=600,338 600w" sizes="auto, (max-width: 1920px) 100vw, 1920px" /></p>
+<ul>
+<li><strong>Automated Relationship Mapping:</strong> Beyond gathering raw metrics, the AI understands component context. It maps how dependent hardware connects, linking parent chassis objects to power supplies, fans, network adapters, and temperature sensors.</li>
+</ul>
+<p><img loading="lazy" decoding="async" width="1920" height="1080" class="wp-image-37376" src="https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-3.png" srcset="https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-3.png 1920w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-3.png?resize=300,169 300w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-3.png?resize=768,432 768w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-3.png?resize=1024,576 1024w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-3.png?resize=1536,864 1536w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-3.png?resize=752,423 752w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-3.png?resize=576,324 576w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-3.png?resize=600,338 600w" sizes="auto, (max-width: 1920px) 100vw, 1920px" /></p>
+<ul>
+<li><strong>Guided Review and Approval:</strong> Content Builder presents its work for review before anything touches your environment. Each generated API mapping includes an AI confidence rating so you can evaluate the suggestions, verify the dropdown relationships, and approve the design before committing it.</li>
+</ul>
+<p><img loading="lazy" decoding="async" width="1920" height="1080" class="wp-image-37377" src="https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-4.png" srcset="https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-4.png 1920w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-4.png?resize=300,169 300w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-4.png?resize=768,432 768w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-4.png?resize=1024,576 1024w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-4.png?resize=1536,864 1536w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-4.png?resize=752,423 752w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-4.png?resize=576,324 576w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-4.png?resize=600,338 600w" sizes="auto, (max-width: 1920px) 100vw, 1920px" /></p>
+<h1><a id="post-37373-_heading=h.l4zeaac2gbzl"></a>Validation, Deployment, and Out-of-the-Box Dashboards</h1>
+<p>Before committing the pack, you run a live connection test to preview the payload, inspect object details, and verify the collection logs.</p>
+<p><img loading="lazy" decoding="async" width="1920" height="1080" class="wp-image-37378" src="https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-5.png" srcset="https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-5.png 1920w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-5.png?resize=300,169 300w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-5.png?resize=768,432 768w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-5.png?resize=1024,576 1024w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-5.png?resize=1536,864 1536w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-5.png?resize=752,423 752w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-5.png?resize=576,324 576w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-5.png?resize=600,338 600w" sizes="auto, (max-width: 1920px) 100vw, 1920px" /></p>
+<p>Once you approve the design and the data looks right, you install the management pack into your repository and attach your cloud account credentials to start polling.</p>
+<p><img loading="lazy" decoding="async" width="1920" height="1080" class="wp-image-37379" src="https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-6.png" srcset="https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-6.png 1920w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-6.png?resize=300,169 300w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-6.png?resize=768,432 768w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-6.png?resize=1024,576 1024w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-6.png?resize=1536,864 1536w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-6.png?resize=752,423 752w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-6.png?resize=576,324 576w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-6.png?resize=600,338 600w" sizes="auto, (max-width: 1920px) 100vw, 1920px" /></p>
+<p>You can also export the finished pack from the Solutions Catalog so other teams can monitor identical hardware without repeating the setup.</p>
+<p><img loading="lazy" decoding="async" width="1920" height="1080" class="wp-image-37380" src="https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-7.png" srcset="https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-7.png 1920w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-7.png?resize=300,169 300w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-7.png?resize=768,432 768w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-7.png?resize=1024,576 1024w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-7.png?resize=1536,864 1536w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-7.png?resize=752,423 752w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-7.png?resize=576,324 576w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-7.png?resize=600,338 600w" sizes="auto, (max-width: 1920px) 100vw, 1920px" /></p>
+<p>As soon as onboarding finishes, pre-configured dashboards become available to showcase your new infrastructure:</p>
+<ul>
+<li><strong>Immediate visibility:</strong> You get instant operational views without spending hours building custom widgets from scratch.</li>
+<li><strong>Deep contextual insights:</strong> Opening a system dashboard displays all associated metrics alongside the underlying relationship hierarchy established during setup.</li>
+<li><strong>Effortless exploration:</strong> From a single view, you can navigate through specific components, such as a computer system chassis, to inspect performance metrics and active dependencies.</li>
+</ul>
+<p><strong><img loading="lazy" decoding="async" width="1920" height="1080" class="wp-image-37381" src="https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-8.png" srcset="https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-8.png 1920w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-8.png?resize=300,169 300w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-8.png?resize=768,432 768w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-8.png?resize=1024,576 1024w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-8.png?resize=1536,864 1536w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-8.png?resize=752,423 752w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-8.png?resize=576,324 576w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-8.png?resize=600,338 600w" sizes="auto, (max-width: 1920px) 100vw, 1920px" /></strong></p>
+<h1><a id="post-37373-_heading=h.57qkphtqrj1g"></a>Summary</h1>
+<p>Content Builder replaces manual API parsing and custom scripting with a guided, AI-assisted workflow. By letting you discover endpoints, validate relationship mappings, and deploy dashboards in minutes, VCF Operations helps you eliminate monitoring blind spots across your third-party infrastructure without pulling engineers away from core projects.</p>
+<p><img loading="lazy" decoding="async" width="2046" height="1142" class="wp-image-37382" src="https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-9_f5c250.jpeg" srcset="https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-9_f5c250.jpeg 2046w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-9_f5c250.jpeg?resize=300,167 300w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-9_f5c250.jpeg?resize=768,429 768w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-9_f5c250.jpeg?resize=1024,572 1024w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-9_f5c250.jpeg?resize=1536,857 1536w, https://blogs.vmware.com/wp-content/uploads/2026/12/word-image-37373-9_f5c250.jpeg?resize=600,335 600w" sizes="auto, (max-width: 2046px) 100vw, 2046px" /></p>
+<p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/03/vcf-operations-content-builder/">Build Custom Management Packs Without Writing Code in VCF Operations</a> appeared first on <a href="https://blogs.vmware.com/cloud-foundation">VMware Cloud Foundation (VCF) Blog</a>.</p><p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/03/vcf-operations-content-builder/">Build Custom Management Packs Without Writing Code in VCF Operations</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
+]]></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">10114076</post-id>	</item>
+		<item>
 		<title>vSAN ネイティブ S3 互換オブジェクトストレージの一般提供（GA）を開始</title>
 		<link>https://blogs.vmware.com/vmware-japan/2026/12/announcing-general-availability-of-vsan-native-s3-compatible-object-storage.html</link>
 		
@@ -28,10 +368,10 @@
 				<category><![CDATA[International]]></category>
 		<guid isPermaLink="false">https://blogs.vmware.com/?p=10113859</guid>
 
-					<description><![CDATA[<img width="300" height="200" src="https://blogs.vmware.com/wp-content/uploads/2026/12/Getty-1469706471.jpeg?w=300" class="attachment-large size-large wp-post-image" alt="" decoding="async" fetchpriority="high" /><p>VMware Cloud Foundation（VCF）9.1.2 により、vSAN にネイティブの S3 互換オブジェクトストレージが導入されます。ブロック、ファイル、オブジェクトのすべてが VMware Cloud Foundation の vSAN コンポーネントの一部となったことで、インフラストラクチャチームは既存の vSAN への投資を活かし、S3 互換オブジェクトストレージを用いてクラウドネイティブアプリケーションや AI ワークロードをサポートできるようになります。この機能は VCF ライセンスに含まれており、お客様がすでに所有している vSAN ハードウェア上で動作し、VCF Automation を通じて導入初日（Day 1）からマルチテナンシーを備えたセルフサービス形式のバケットプロビジョニングを開発者に提供します。 ストレージ環境の統合を進める IT リーダーにとっては、管理すべき新たなサイロ（孤立したシステム）が増えるのではなく、統合プラットフォームの 1 機能として「第 3 のストレージタイプ」が手に入ることを意味します。IT 部門の意思決定者にとっては調達・電力供給・運用すべきアプライアンスが 1 つ減り、管理者にとっては 2 つも 3 つもあった管理プレーンが 1 つに集約されます。 オンプレミスのオブジェクトストレージが今求められる理由 現在生成されるデータの大多数は非構造化データであるため、今後ファイルストレージおよびオブジェクトストレージの需要は力強く成長していく見込みです。急成長を遂げているクラウドネイティブアプリケーションと AI プロジェクトは、どちらもオブジェクトストレージを大量に消費します。Broadcom では、セキュリティ、コンプライアンス、統制、そしてコストの観点から、VCF ベースのプライベートクラウド上でクラウドネイティブアプリケーションや AI プロジェクトを採用するお客様が増えていることを実感しています。 オブジェクトストレージの需要はパブリッククラウドに限定されたものではありません。オンプレミスの AI ワークロードに対する強い需要を反映し、オンプレミスのオブジェクトストレージ市場も急速に拡大しています。 VCF 9.1.2 が提供する基盤的なオブジェクトストレージ機能 &#8230; <a href="https://blogs.vmware.com/vmware-japan/2026/12/announcing-general-availability-of-vsan-native-s3-compatible-object-storage.html">Continued</a></p>
+					<description><![CDATA[<img width="300" height="200" src="https://blogs.vmware.com/wp-content/uploads/2026/12/Getty-1469706471.jpeg?w=300" class="attachment-large size-large wp-post-image" alt="" decoding="async" loading="lazy" /><p>VMware Cloud Foundation（VCF）9.1.2 により、vSAN にネイティブの S3 互換オブジェクトストレージが導入されます。ブロック、ファイル、オブジェクトのすべてが VMware Cloud Foundation の vSAN コンポーネントの一部となったことで、インフラストラクチャチームは既存の vSAN への投資を活かし、S3 互換オブジェクトストレージを用いてクラウドネイティブアプリケーションや AI ワークロードをサポートできるようになります。この機能は VCF ライセンスに含まれており、お客様がすでに所有している vSAN ハードウェア上で動作し、VCF Automation を通じて導入初日（Day 1）からマルチテナンシーを備えたセルフサービス形式のバケットプロビジョニングを開発者に提供します。 ストレージ環境の統合を進める IT リーダーにとっては、管理すべき新たなサイロ（孤立したシステム）が増えるのではなく、統合プラットフォームの 1 機能として「第 3 のストレージタイプ」が手に入ることを意味します。IT 部門の意思決定者にとっては調達・電力供給・運用すべきアプライアンスが 1 つ減り、管理者にとっては 2 つも 3 つもあった管理プレーンが 1 つに集約されます。 オンプレミスのオブジェクトストレージが今求められる理由 現在生成されるデータの大多数は非構造化データであるため、今後ファイルストレージおよびオブジェクトストレージの需要は力強く成長していく見込みです。急成長を遂げているクラウドネイティブアプリケーションと AI プロジェクトは、どちらもオブジェクトストレージを大量に消費します。Broadcom では、セキュリティ、コンプライアンス、統制、そしてコストの観点から、VCF ベースのプライベートクラウド上でクラウドネイティブアプリケーションや AI プロジェクトを採用するお客様が増えていることを実感しています。 オブジェクトストレージの需要はパブリッククラウドに限定されたものではありません。オンプレミスの AI ワークロードに対する強い需要を反映し、オンプレミスのオブジェクトストレージ市場も急速に拡大しています。 VCF 9.1.2 が提供する基盤的なオブジェクトストレージ機能 &#8230; <a href="https://blogs.vmware.com/vmware-japan/2026/12/announcing-general-availability-of-vsan-native-s3-compatible-object-storage.html">Continued</a></p>
 <p>The post <a href="https://blogs.vmware.com/vmware-japan/2026/12/announcing-general-availability-of-vsan-native-s3-compatible-object-storage.html">vSAN ネイティブ S3 互換オブジェクトストレージの一般提供（GA）を開始</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
 ]]></description>
-										<content:encoded><![CDATA[<img width="300" height="200" src="https://blogs.vmware.com/wp-content/uploads/2026/12/Getty-1469706471.jpeg?w=300" class="attachment-large size-large wp-post-image" alt="" decoding="async" /><div><img width="300" height="200" src="https://blogs.vmware.com/wp-content/uploads/2026/12/Getty-1469706471.jpeg" class="attachment-medium size-medium wp-post-image" alt="" style="margin-bottom: 10px;" decoding="async" fetchpriority="high" srcset="https://blogs.vmware.com/vmware-japan/wp-content/uploads/sites/132/2026/10/Getty-1469706471.jpeg 5617w, https://blogs.vmware.com/vmware-japan/wp-content/uploads/sites/132/2026/10/Getty-1469706471.jpeg?resize=300,200 300w, https://blogs.vmware.com/vmware-japan/wp-content/uploads/sites/132/2026/10/Getty-1469706471.jpeg?resize=768,512 768w, https://blogs.vmware.com/vmware-japan/wp-content/uploads/sites/132/2026/10/Getty-1469706471.jpeg?resize=1024,683 1024w, https://blogs.vmware.com/vmware-japan/wp-content/uploads/sites/132/2026/10/Getty-1469706471.jpeg?resize=1536,1024 1536w, https://blogs.vmware.com/vmware-japan/wp-content/uploads/sites/132/2026/10/Getty-1469706471.jpeg?resize=2048,1366 2048w, https://blogs.vmware.com/vmware-japan/wp-content/uploads/sites/132/2026/10/Getty-1469706471.jpeg?resize=600,400 600w" sizes="(max-width: 300px) 100vw, 300px" /></div>
+										<content:encoded><![CDATA[<img width="300" height="200" src="https://blogs.vmware.com/wp-content/uploads/2026/12/Getty-1469706471.jpeg?w=300" class="attachment-large size-large wp-post-image" alt="" decoding="async" loading="lazy" /><div><img width="300" height="200" src="https://blogs.vmware.com/wp-content/uploads/2026/12/Getty-1469706471.jpeg" class="attachment-medium size-medium wp-post-image" alt="" style="margin-bottom: 10px;" decoding="async" fetchpriority="high" srcset="https://blogs.vmware.com/vmware-japan/wp-content/uploads/sites/132/2026/10/Getty-1469706471.jpeg 5617w, https://blogs.vmware.com/vmware-japan/wp-content/uploads/sites/132/2026/10/Getty-1469706471.jpeg?resize=300,200 300w, https://blogs.vmware.com/vmware-japan/wp-content/uploads/sites/132/2026/10/Getty-1469706471.jpeg?resize=768,512 768w, https://blogs.vmware.com/vmware-japan/wp-content/uploads/sites/132/2026/10/Getty-1469706471.jpeg?resize=1024,683 1024w, https://blogs.vmware.com/vmware-japan/wp-content/uploads/sites/132/2026/10/Getty-1469706471.jpeg?resize=1536,1024 1536w, https://blogs.vmware.com/vmware-japan/wp-content/uploads/sites/132/2026/10/Getty-1469706471.jpeg?resize=2048,1366 2048w, https://blogs.vmware.com/vmware-japan/wp-content/uploads/sites/132/2026/10/Getty-1469706471.jpeg?resize=600,400 600w" sizes="(max-width: 300px) 100vw, 300px" /></div>
 <p>VMware Cloud Foundation（VCF）9.1.2 により、vSAN にネイティブの S3 互換オブジェクトストレージが導入されます。ブロック、ファイル、オブジェクトのすべてが VMware Cloud Foundation の vSAN コンポーネントの一部となったことで、インフラストラクチャチームは既存の vSAN への投資を活かし、S3 互換オブジェクトストレージを用いてクラウドネイティブアプリケーションや AI ワークロードをサポートできるようになります。この機能は VCF ライセンスに含まれており、お客様がすでに所有している vSAN ハードウェア上で動作し、VCF Automation を通じて導入初日（Day 1）からマルチテナンシーを備えたセルフサービス形式のバケットプロビジョニングを開発者に提供します。 ストレージ環境の統合を進める IT リーダーにとっては、管理すべき新たなサイロ（孤立したシステム）が増えるのではなく、統合プラットフォームの 1 機能として「第 3 のストレージタイプ」が手に入ることを意味します。IT 部門の意思決定者にとっては調達・電力供給・運用すべきアプライアンスが 1 つ減り、管理者にとっては 2 つも 3 つもあった管理プレーンが 1 つに集約されます。 オンプレミスのオブジェクトストレージが今求められる理由 現在生成されるデータの大多数は非構造化データであるため、今後ファイルストレージおよびオブジェクトストレージの需要は力強く成長していく見込みです。急成長を遂げているクラウドネイティブアプリケーションと AI プロジェクトは、どちらもオブジェクトストレージを大量に消費します。Broadcom では、セキュリティ、コンプライアンス、統制、そしてコストの観点から、VCF ベースのプライベートクラウド上でクラウドネイティブアプリケーションや AI プロジェクトを採用するお客様が増えていることを実感しています。 オブジェクトストレージの需要はパブリッククラウドに限定されたものではありません。オンプレミスの AI ワークロードに対する強い需要を反映し、オンプレミスのオブジェクトストレージ市場も急速に拡大しています。 VCF 9.1.2 が提供する基盤的なオブジェクトストレージ機能 &#8230; <a href="https://blogs.vmware.com/vmware-japan/2026/12/announcing-general-availability-of-vsan-native-s3-compatible-object-storage.html">Continued</a></p>
 <p>The post <a href="https://blogs.vmware.com/vmware-japan/2026/12/announcing-general-availability-of-vsan-native-s3-compatible-object-storage.html">vSAN ネイティブ S3 互換オブジェクトストレージの一般提供（GA）を開始</a> appeared first on <a href="https://blogs.vmware.com/vmware-japan">VMware Japan Blog</a>.</p><p>The post <a href="https://blogs.vmware.com/vmware-japan/2026/12/announcing-general-availability-of-vsan-native-s3-compatible-object-storage.html">vSAN ネイティブ S3 互換オブジェクトストレージの一般提供（GA）を開始</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
 ]]></content:encoded>
@@ -48,7 +388,7 @@
 				<category><![CDATA[Cloud Infrastructure]]></category>
 		<guid isPermaLink="false">https://blogs.vmware.com/?p=10113691</guid>
 
-					<description><![CDATA[<img width="300" height="168" src="https://blogs.vmware.com/wp-content/uploads/2026/08/Getty-1386532266.jpg?w=300" class="attachment-large size-large wp-post-image" alt="" decoding="async" /><p>VMware Cloud Foundation (VCF) 9.1 on Intel® Xeon® 6 processors is shown to lower total cost of ownership (TCO) per workload by 32% against vSphere-based deployments on 2nd Generation Intel® Xeon® Scalable processors. Advances in Intel’s compute architecture and VCF 9.1 features drive those savings by improving performance, infrastructure consolidation, and getting more work out &#8230; <a href="https://blogs.vmware.com/cloud-foundation/2026/12/02/vcf-and-intel/">Continued</a></p>
+					<description><![CDATA[<img width="300" height="168" src="https://blogs.vmware.com/wp-content/uploads/2026/08/Getty-1386532266.jpg?w=300" class="attachment-large size-large wp-post-image" alt="" decoding="async" loading="lazy" /><p>VMware Cloud Foundation (VCF) 9.1 on Intel® Xeon® 6 processors is shown to lower total cost of ownership (TCO) per workload by 32% against vSphere-based deployments on 2nd Generation Intel® Xeon® Scalable processors. Advances in Intel’s compute architecture and VCF 9.1 features drive those savings by improving performance, infrastructure consolidation, and getting more work out &#8230; <a href="https://blogs.vmware.com/cloud-foundation/2026/12/02/vcf-and-intel/">Continued</a></p>
 <p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/02/vcf-and-intel/">Maximizing ROI: Modernize Infrastructure with VMware Cloud Foundation 9.1 and Intel Xeon 6</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
 ]]></description>
 										<content:encoded><![CDATA[<img width="300" height="168" src="https://blogs.vmware.com/wp-content/uploads/2026/08/Getty-1386532266.jpg?w=300" class="attachment-large size-large wp-post-image" alt="" decoding="async" loading="lazy" /><div><img loading="lazy" width="300" height="169" src="https://blogs.vmware.com/wp-content/uploads/2026/08/Getty-1386532266.jpg" class="attachment-medium size-medium wp-post-image" alt="" style="margin-bottom: 10px;" decoding="async" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/08/Getty-1386532266.jpg 1170w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/08/Getty-1386532266.jpg?resize=300,169 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/08/Getty-1386532266.jpg?resize=768,432 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/08/Getty-1386532266.jpg?resize=1024,576 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/08/Getty-1386532266.jpg?resize=752,423 752w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/08/Getty-1386532266.jpg?resize=576,324 576w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/08/Getty-1386532266.jpg?resize=600,337 600w" sizes="auto, (max-width: 300px) 100vw, 300px" /></div>
@@ -415,677 +755,5 @@
 		
 		
 		<post-id xmlns="com-wordpress:feed-additions:1">10111994</post-id>	</item>
-		<item>
-		<title>Building Enterprise AI Agents on VMware vSphere Kubernetes Service Part 2: Declarative Orchestration with kagent</title>
-		<link>https://blogs.vmware.com/cloud-foundation/2026/11/25/running-kagent-on-vmware-vsphere-kubernetes-service/</link>
-		
-		<dc:creator><![CDATA[jessiely consolacion]]></dc:creator>
-		<pubDate>Wed, 25 Nov 2026 16:00:00 +0000</pubDate>
-				<category><![CDATA[Cloud Infrastructure]]></category>
-		<guid isPermaLink="false">https://blogs.vmware.com/?p=10111937</guid>
-
-					<description><![CDATA[<img width="300" height="167" src="https://blogs.vmware.com/wp-content/uploads/2026/11/Gemini_Generated_Image_6ajuhs6ajuhs6aju.jpeg?w=300" class="attachment-large size-large wp-post-image" alt="" decoding="async" loading="lazy" /><p>Author: Jessiely Consolacion In Part 1 of this series, Running Agent Substrate on VMware vSphere Kubernetes Service, we demonstrated how to package and deploy Agent Substrate as a VMware vSphere Kubernetes Service (VKS) add-on. Agent Substrate solves the low-level runtime problem: it schedules sandboxed Actors onto warm worker pools, isolates untrusted execution with gVisor, and &#8230; <a href="https://blogs.vmware.com/cloud-foundation/2026/11/25/running-kagent-on-vmware-vsphere-kubernetes-service/">Continued</a></p>
-<p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/11/25/running-kagent-on-vmware-vsphere-kubernetes-service/">Building Enterprise AI Agents on VMware vSphere Kubernetes Service Part 2: Declarative Orchestration with kagent</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
-]]></description>
-										<content:encoded><![CDATA[<img width="300" height="167" src="https://blogs.vmware.com/wp-content/uploads/2026/11/Gemini_Generated_Image_6ajuhs6ajuhs6aju.jpeg?w=300" class="attachment-large size-large wp-post-image" alt="" decoding="async" loading="lazy" /><div><img width="300" height="167" src="https://blogs.vmware.com/wp-content/uploads/2026/11/Gemini_Generated_Image_6ajuhs6ajuhs6aju.jpeg" class="attachment-medium size-medium wp-post-image" alt="" style="margin-bottom: 10px;" decoding="async" loading="lazy" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/Gemini_Generated_Image_6ajuhs6ajuhs6aju.jpeg 2752w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/Gemini_Generated_Image_6ajuhs6ajuhs6aju.jpeg?resize=300,167 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/Gemini_Generated_Image_6ajuhs6ajuhs6aju.jpeg?resize=768,429 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/Gemini_Generated_Image_6ajuhs6ajuhs6aju.jpeg?resize=1024,572 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/Gemini_Generated_Image_6ajuhs6ajuhs6aju.jpeg?resize=1536,857 1536w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/Gemini_Generated_Image_6ajuhs6ajuhs6aju.jpeg?resize=2048,1143 2048w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/Gemini_Generated_Image_6ajuhs6ajuhs6aju.jpeg?resize=600,335 600w" sizes="auto, (max-width: 300px) 100vw, 300px" /></div>
-<h4 class="wp-block-heading" id="h-author-jessiely-consolacion"><strong>Author: Jessiely Consolacion</strong></h4>
-<p>In Part 1 of this series, <a href="https://blogs.vmware.com/cloud-foundation/2026/11/10/running-agent-substrate-on-vmware-vsphere-kubernetes-service/"><em>Running Agent Substrate on VMware vSphere Kubernetes Service</em></a>, we demonstrated how to package and deploy <a href="https://ate.dev/">Agent Substrate</a> as a VMware vSphere Kubernetes Service (VKS) add-on. Agent Substrate solves the low-level runtime problem: it schedules sandboxed Actors onto warm worker pools, isolates untrusted execution with <a href="https://gvisor.dev/">gVisor</a>, and suspends idle workloads via sub-second state snapshots.</p>
-<p>Once you have a hardened, high-density runtime running on your VKS clusters, platform teams still face the upper-stack challenge: how do you declaratively define what those agents do, connect them to enterprise tools, govern LLM credentials, and coordinate multi-agent workflows across teams?</p>
-<p>Running an AI agent in isolation is relatively simple; managing fleets of agents consistently across enterprise teams is where platform architectures are tested. As organizations move beyond individual agent deployments, they need a standardized, Kubernetes-native way to define agent behavior, govern model access, enforce tool permissions, and coordinate multi-agent orchestration.</p>
-<p>Enter <a href="https://kagent.dev/">kagent</a>—an open-source CNCF project that brings declarative, Kubernetes-native management to AI agents. In the architecture explored in this series, kagent complements Agent Substrate by providing an orchestration layer for defining agent behavior, configuring model access, and managing interactions with enterprise tools, while Agent Substrate provides the underlying execution runtime.</p>
-<p>As the second step in a broader series on enterprise agentic architectures on VKS, this post bridges runtime primitives and full end-to-end workflows (which we&#8217;ll explore further in Part 3 and beyond) across four areas:</p>
-<ul class="wp-block-list">
-<li><strong>Layering kagent onto Agent Substrate</strong> to turn sandboxes into governed agents</li>
-<li><strong>Packaging kagent as a composable VKS add-on</strong> that consumes your Agent Substrate runtime</li>
-<li><strong>Installing the kagent add-on</strong> on Substrate-enabled VKS workload clusters via the VCF Automation UI or declarative GitOps</li>
-</ul>
-<h2 class="wp-block-heading">From Low-Level Actors to Declarative Agents</h2>
-<p>In our Agent Substrate post, we worked directly with low-level runtime primitives—scheduling individual Actors onto worker pods and verifying gVisor isolation and cross-worker snapshot resumption. While essential for infrastructure engineering, application teams shouldn&#8217;t have to manage raw Actor lifecycles or manually wire up model endpoints and tool servers for every agent they build.</p>
-<figure class="wp-block-image size-full"><img loading="lazy" decoding="async" width="1064" height="650" src="https://blogs.vmware.com/wp-content/uploads/2026/11/From-Low-Level-Actors-to-Declarative-Agents-Page-1-6.png" alt="" class="wp-image-37153" style="object-fit:cover" srcset="https://blogs.vmware.com/wp-content/uploads/2026/11/From-Low-Level-Actors-to-Declarative-Agents-Page-1-6.png 1064w, https://blogs.vmware.com/wp-content/uploads/2026/11/From-Low-Level-Actors-to-Declarative-Agents-Page-1-6.png?resize=300,183 300w, https://blogs.vmware.com/wp-content/uploads/2026/11/From-Low-Level-Actors-to-Declarative-Agents-Page-1-6.png?resize=768,469 768w, https://blogs.vmware.com/wp-content/uploads/2026/11/From-Low-Level-Actors-to-Declarative-Agents-Page-1-6.png?resize=1024,626 1024w, https://blogs.vmware.com/wp-content/uploads/2026/11/From-Low-Level-Actors-to-Declarative-Agents-Page-1-6.png?resize=600,367 600w" sizes="auto, (max-width: 1064px) 100vw, 1064px" /></figure>
-<p class="has-text-align-center"><em>Figure 1: Declarative Agent Orchestration with kagent</em></p>
-<p>kagent bridges this gap by introducing <a href="https://kagent.dev/docs/kagent/latest/reference/api-ref/">Kubernetes custom resources</a> that compile down into workloads scheduled on your existing Agent Substrate worker pools:</p>
-<ul class="wp-block-list">
-<li>Agent and AgentTemplate: Separate <em>what</em> an agent does (system prompts, skills, sub-agents, and tool allowlists) from its runtime configuration, letting teams reuse standardized agent behaviors across environments.</li>
-<li>Harness: Connects an agent definition to the underlying Agent Substrate execution engine—binding kagent&#8217;s Go/Python ADK, Claude, Codex, or custom runtimes directly to the Substrate worker pools provisioned by your base add-on.</li>
-<li>ModelConfig: Centralizes LLM provider configurations (Anthropic, OpenAI, Gemini, Bedrock, Ollama, or internal AI gateways) and injects credentials at <a href="https://kagent.dev/docs/kagent/latest/setup/model-providers/about-model-providers/#:~:text=About%20model%20providers.%20Copy%20as%20Markdown.%20Understand,template%20calls%20the%20model%20that%20it%20names.">egress</a> so raw API keys never sit inside the agent sandbox.</li>
-<li>RemoteMCPServer and MCPServer: Connects agents to external enterprise systems and built-in Kubernetes/infrastructure toolsets over the Model Context Protocol (MCP) with per-agent tool allowlists.</li>
-</ul>
-<p>Together, kagent&#8217;s controller, web UI, PostgreSQL session store, and OpenTelemetry tracing wrap Agent Substrate&#8217;s Actor model in a complete, GitOps-friendly platform.</p>
-<h2 class="wp-block-heading" id="h-orchestration-meets-execution-the-request-flow">Orchestration Meets Execution: The Request Flow</h2>
-<figure class="wp-block-image size-full"><img loading="lazy" decoding="async" width="1850" height="1285" src="https://blogs.vmware.com/wp-content/uploads/2026/11/sequence-diagram-request-flow-Page-1-4-1.png" alt="" class="wp-image-37100" style="aspect-ratio:3/2;object-fit:cover" srcset="https://blogs.vmware.com/wp-content/uploads/2026/11/sequence-diagram-request-flow-Page-1-4-1.png 1850w, https://blogs.vmware.com/wp-content/uploads/2026/11/sequence-diagram-request-flow-Page-1-4-1.png?resize=300,208 300w, https://blogs.vmware.com/wp-content/uploads/2026/11/sequence-diagram-request-flow-Page-1-4-1.png?resize=768,533 768w, https://blogs.vmware.com/wp-content/uploads/2026/11/sequence-diagram-request-flow-Page-1-4-1.png?resize=1024,711 1024w, https://blogs.vmware.com/wp-content/uploads/2026/11/sequence-diagram-request-flow-Page-1-4-1.png?resize=1536,1067 1536w, https://blogs.vmware.com/wp-content/uploads/2026/11/sequence-diagram-request-flow-Page-1-4-1.png?resize=600,417 600w" sizes="auto, (max-width: 1850px) 100vw, 1850px" /></figure>
-<p>When an alert or user request triggers concurrent work across several agents, kagent and Agent Substrate divide execution cleanly:</p>
-<ol class="wp-block-list">
-<li><strong>On-Demand Session Dispatch:</strong> kagent coordinates task delegation over the Agent-to-Agent (A2A) protocol, routes tool calls over MCP, and requests sandboxed Actor instances on demand from your pre-warmed Agent Substrate worker pool. Each active session runs securely inside a gVisor sandbox.</li>
-<li><strong>Turn Boundary:</strong> The Actor stops executing the moment it reaches a turn boundary and requires external input to proceed including an LLM response, a Human-in-the-Loop (HITL) approval click, or a new user prompt.&nbsp;</li>
-<li><strong>Suspension and Snapshot:</strong> The Actor is immediately <a href="https://kagent.dev/docs/kagent/latest/about/substrate-runtime/suspend-and-resume/#suspension-between-turns">suspended</a>. Process memory is discarded, and its current state (including the filesystem and pending workflow state) is <a href="https://kagent.dev/docs/kagent/latest/about/architecture/agent-substrate/#suspend-snapshot-and-resume">snapshotted</a> to durable object storage rather than being kept &#8220;warm&#8221; in memory.</li>
-<li><strong>Worker Release:</strong> Because the Actor is suspended to object storage, the compute Worker pod is immediately freed to handle other tasks. This reduces idle compute consumption, allowing available worker capacity to be reused for other agent workloads.</li>
-<li><strong>Sub-Second Restoration:</strong> When the LLM responds, or when a human finally replies or clicks approve, kagent retrieves the snapshot. Agent Substrate boots a container on whichever warm Worker pod has capacity and restores the snapshot in <a href="https://kagent.dev/substrate-calculator">milliseconds</a>, resuming the Actor precisely where it left off to process the input.</li>
-</ol>
-<p><strong>Zero Application-Level Hooks Required:</strong> In the kagent implementation, suspension and resumption are automatic and managed by the underlying runtime infrastructure. You do not need to write explicit application-level hooks, state-saving logic, or &#8220;suspend&#8221; API calls into your agent&#8217;s code; the runtime triggers suspension at every turn boundary as soon as nothing in the session is actively running.</p>
-<h2 class="wp-block-heading">Packaging kagent as a Composable VKS Add-on</h2>
-<p>Note: While VKS supports add-on extensibility, the specific add-on manifests and artifacts referenced in this post are intended solely for demonstration. These examples are not officially supported production configurations. Detailed packaging mechanics for VKS add-ons are still evolving and will be covered in a future post in this series. You can learn more about VKS add-ons in the<a href="https://techdocs.broadcom.com/"> Managing Add-ons in VKS Clusters</a> documentation.</p>
-<p>One of the biggest advantages of the <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-service-administration-and-development/9-1/release-notes/vks-release-notes/vmware-tanzu-kubernetes-grid-service-37-release-notes.html#vsphere-kubernetes-service-3.7.0+v1.36:~:text=and%20Microsoft%20Azure.-,Add%2Dons%20and%20Add%2Don%20Management,-Support%20for%20Multiple">VKS add-on framework</a> is modularity. Instead of building a monolithic package that overwrites or duplicates the Agent Substrate add-on from our first post, we keep Agent Substrate and kagent as two distinct, composable VKS add-ons&nbsp;to ensure:</p>
-<ul class="wp-block-list">
-<li><strong>Independent Lifecycle and Ownership:</strong> Infrastructure teams can tune worker pool sizing, update gVisor, or upgrade the node-level atelet daemon via the agent-substrate add-on without disrupting the kagent control plane—and AI platform teams can roll out new kagent features independently.</li>
-<li><strong>Shared Runtime Density:</strong> A single Agent Substrate add-on deployment can serve as a shared, multi-tenant execution fabric for kagent (as well as any custom internal Actor workloads), maximizing worker pool utilization across the cluster.</li>
-</ul>
-<p>When layered onto a Substrate-enabled VKS cluster, the kagent add-on integrates cleanly across four touchpoints:</p>
-<ol class="wp-block-list">
-<li><strong>Control-Plane-Only Footprint:</strong> Rather than spinning up duplicate worker pods, the kagent add-on deploys strictly the orchestration layer—the kagent controller, web UI, and built-in MCP server—delegating all sandboxed execution to your existing Agent Substrate runtime.</li>
-<li><strong>Direct Runtime Binding:</strong> Through AddonConfig, you point kagent to the local Agent Substrate control plane endpoint. Default Harness definitions then automatically target the warm, gVisor-isolated worker pools already managed by your base add-on.</li>
-<li><strong>Fleet-Wide Guardrails out of the Box:</strong> Platform administrators can pre-populate cluster-wide defaults—including approved ModelConfig LLM gateways, OIDC authentication, private container registry mirrors, and egress network policies—so application teams inherit enterprise governance from day one.</li>
-<li><strong>Coordinated CAPI Lifecycle Management:</strong> Because VKS tracks compatibility constraints and reconciles add-ons alongside <a href="https://cluster-api.sigs.k8s.io/">Cluster API (CAPI)</a>, both the agent-substrate and kagent add-ons benefit from drift self-healing and validated, non-disruptive upgrades across your fleet.</li>
-</ol>
-<h2 class="wp-block-heading">Installing the kagent Add-on on VKS</h2>
-<p>Assuming your target VKS workload clusters already have the agent-substrate ClusterAddon deployed and reporting Ready (as covered in the previous post), layering on kagent follows the exact same VKS workflow:</p>
-<ul class="wp-block-list">
-<li><strong>Via the VCF Automation UI:</strong> Navigate to the VKS Cluster Management add-ons catalog in VMware Cloud Foundation Automation, select the <strong>kagent</strong> add-on, point it to the cluster&#8217;s existing Agent Substrate runtime and default LLM gateways, and deploy onto your target VKS clusters.</li>
-<li><strong>Via GitOps and </strong><strong>kubectl</strong><strong>:</strong> Declare an AddonInstall using label selectors or CEL constraints to target clusters already equipped with the Agent Substrate add-on, pair it with a per-cluster AddonConfig, and monitor rollout progress through the ClusterAddon status resource.</li>
-</ul>
-<p>Once ClusterAddon transitions to Ready, the kagent control plane is online and ready to compile Agent definitions into ActorTemplates—spinning up sandboxed agent sessions on demand across your cluster&#8217;s pre-warmed Substrate worker pools whenever requests arrive. </p>
-<h2 class="wp-block-heading">Advancing the Kubernetes-Native Agentic Stack on VKS</h2>
-<p>As enterprises move from AI agent experimentation toward broader adoption, platform teams need more than the ability to run individual agents. They need a consistent foundation that allows them to manage, govern, and evolve AI agent workloads without tightly coupling every layer of the architecture.</p>
-<p>The modular approach explored throughout this series illustrates how VKS can provide that foundation:</p>
-<ul class="wp-block-list">
-<li><strong>VKS and the Add-on Framework</strong> provide consistent infrastructure provisioning and lifecycle management across Kubernetes environments on vSphere.</li>
-<li><strong>Agent Substrate</strong> provides a shared execution foundation designed for isolated, resource-efficient agent workloads.</li>
-<li><strong>kagent</strong> introduces declarative agent management and orchestration, bringing agent definitions, model access, and tool configuration into Kubernetes-native workflows.</li>
-</ul>
-<p>By separating infrastructure, execution, and orchestration, enterprises can evolve these layers independently, establish clearer operational responsibilities, and incorporate emerging cloud-native AI capabilities as their requirements change.</p>
-<p>This is where the extensibility of VKS becomes particularly valuable. Rather than prescribing a single, monolithic AI agent stack, VKS provides a foundation on which platform teams can compose architectures that reflect their organization&#8217;s evolving needs.</p>
-<p>In Part 3, we&#8217;ll build on this architectural foundation with a practical reference pattern demonstrating how agent definitions, multi-agent orchestration, MCP governance, and end-to-end workflows come together.</p>
-<p>Ready to dive deeper? Revisit Part 1, <a href="https://blogs.vmware.com/cloud-foundation/2026/11/10/running-agent-substrate-on-vmware-vsphere-kubernetes-service/"><em>Running Agent Substrate on VMware vSphere Kubernetes Service</em></a>, to learn how the underlying runtime add-on is constructed and configured. You can also watch Solo.io&#8217;s <a href="https://www.youtube.com/watch?v=8iqB9MGUpL4"><em>Introducing kagent: Managing AI Agents in Kubernetes</em></a> to explore kagent&#8217;s declarative orchestration and observability capabilities in action.</p>
-</p>
-<p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/11/25/running-kagent-on-vmware-vsphere-kubernetes-service/">Building Enterprise AI Agents on VMware vSphere Kubernetes Service Part 2: Declarative Orchestration with kagent</a> appeared first on <a href="https://blogs.vmware.com/cloud-foundation">VMware Cloud Foundation (VCF) Blog</a>.</p><p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/11/25/running-kagent-on-vmware-vsphere-kubernetes-service/">Building Enterprise AI Agents on VMware vSphere Kubernetes Service Part 2: Declarative Orchestration with kagent</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
-]]></content:encoded>
-					
-		
-		
-		<post-id xmlns="com-wordpress:feed-additions:1">10111937</post-id>	</item>
-		<item>
-		<title>Using the Salt API Behind VCF Security Posture Management</title>
-		<link>https://blogs.vmware.com/cloud-foundation/2026/11/25/using-the-salt-api-behind-vcf-security-posture-management/</link>
-		
-		<dc:creator><![CDATA[denys aleksandrov]]></dc:creator>
-		<pubDate>Wed, 25 Nov 2026 13:52:43 +0000</pubDate>
-				<category><![CDATA[Cloud Infrastructure]]></category>
-		<guid isPermaLink="false">https://blogs.vmware.com/?p=10111944</guid>
-
-					<description><![CDATA[<img width="300" height="161" src="https://blogs.vmware.com/wp-content/uploads/2026/11/Getty-1420039900.jpeg?w=300" class="attachment-large size-large wp-post-image" alt="" decoding="async" loading="lazy" /><p>VMware Cloud Foundation (VCF) Operations checks my lab against its compliance rules and shows me what has drifted. That’s fine in the UI, but I wanted to do the same from a script: pick one setting, check it, fix it, check again. In VCF 9.1 that work is done by Salt, and Salt comes with &#8230; <a href="https://blogs.vmware.com/cloud-foundation/2026/11/25/using-the-salt-api-behind-vcf-security-posture-management/">Continued</a></p>
-<p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/11/25/using-the-salt-api-behind-vcf-security-posture-management/">Using the Salt API Behind VCF Security Posture Management</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
-]]></description>
-										<content:encoded><![CDATA[<img width="300" height="161" src="https://blogs.vmware.com/wp-content/uploads/2026/11/Getty-1420039900.jpeg?w=300" class="attachment-large size-large wp-post-image" alt="" decoding="async" loading="lazy" /><div><img width="300" height="162" src="https://blogs.vmware.com/wp-content/uploads/2026/11/Getty-1420039900.jpeg" class="attachment-medium size-medium wp-post-image" alt="" style="margin-bottom: 10px;" decoding="async" loading="lazy" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/Getty-1420039900.jpeg 6500w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/Getty-1420039900.jpeg?resize=300,162 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/Getty-1420039900.jpeg?resize=768,414 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/Getty-1420039900.jpeg?resize=1024,551 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/Getty-1420039900.jpeg?resize=1536,827 1536w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/Getty-1420039900.jpeg?resize=2048,1103 2048w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/Getty-1420039900.jpeg?resize=600,323 600w" sizes="auto, (max-width: 300px) 100vw, 300px" /></div>
-<p>VMware Cloud Foundation (VCF) Operations checks my lab against its compliance rules and shows me what has drifted. That’s fine in the UI, but I wanted to do the same from a script: pick one setting, check it, fix it, check again. In VCF 9.1 that work is done by Salt, and Salt comes with an API, the VMware Salt for VCF Components API. This post is what I worked out while using it to fix NTP on six ESX hosts. Some of it is in the docs. Some of it I had to dig out of the job history.</p>
-<p>By the end you’ll have:</p>
-<ul class="wp-block-list">
-<li>A bearer token for the API</li>
-<li>A few read-only calls to look around (minions, Salt environments, files, and jobs)</li>
-<li>An NTP spec for ESX, drafted with a community generator and pushed to the Salt file server</li>
-<li>An assessment and a remediation run against the ESX hosts behind a vCenter</li>
-</ul>
-<h2 class="wp-block-heading" id="h-where-this-api-fits">Where this API fits</h2>
-<p>The configuration compliance side of VCF, Security Posture Management (SPM) in VCF Operations, is powered by Salt. When VCF Operations assesses your environment, it doesn’t log in to vCenter or NSX itself. It sends Salt jobs to a RaaS server and Salt minions running on the VCF components perform assessment and remediation. The Salt for VCF Components API is the API of that RaaS server, so whatever SPM does, you can do yourself.</p>
-<p>A few things that helped me get a picture of it:</p>
-<ul class="wp-block-list">
-<li>RaaS runs as pods in the VSP Kubernetes cluster, in the <code>salt-raas</code> namespace. You reach it through the fleet LCM FQDN at <code>/raas/rpc</code>. The docs write this as <code>https://&lt;vcfms-hostname&gt;/raas/rpc</code>; in my lab it is <code>fleetlcm.gpu.set.lab</code>.</li>
-<li>Minions run on the components themselves: vCenter, the NSX Managers, SDDC Manager, the VCF Operations nodes, and the cloud proxy, plus one minion pod inside VSP.</li>
-<li>ESX hosts have no minions. The vCenter minion checks and fixes them through vCenter. That decides how you target everything later.</li>
-<li>The compliance content lives in a Salt environment called <code>vcfsecops</code>, not in the usual <code>base</code>.</li>
-<li>The nightly assessment is a <code>state.apply</code> of a state called <code>ops_assess_u</code>, with a pillar that specifies which objects to check and the desired values. You can read those jobs using the API, and that was the most useful thing I found.</li>
-</ul>
-<figure class="wp-block-image size-large"><img loading="lazy" decoding="async" height="624" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/11/image_976fc8.png" alt="" class="wp-image-36751" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/image_976fc8.png 1969w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/image_976fc8.png?resize=300,183 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/image_976fc8.png?resize=768,468 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/image_976fc8.png?resize=1024,624 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/image_976fc8.png?resize=1536,935 1536w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/image_976fc8.png?resize=600,365 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /></figure>
-<h2 class="wp-block-heading">Authentication</h2>
-<p>There are three hops: an API token from VCF Operations, an exchange at the VCF instance’s Identity Broker (vIDB) for a bearer token, and then providing that bearer token on every RaaS call.</p>
-<h3 class="wp-block-heading">1. Create an API client in VCF Operations</h3>
-<p><strong>Prerequisite</strong>: VCF SSO must be enabled and configured before you can generate an API token.</p>
-<p>In VCF Operations go to <strong>Manage &gt; Fleet Management &gt; Identity and Access &gt; Identity Broker &gt; API Access</strong>. Create an API client with the Config Admin role (VCF Administrator includes it by default), then generate a token in the UI and copy it. It starts with <code>vidb_</code>. Treat it like a password.</p>
-<figure class="wp-block-image size-large"><img loading="lazy" decoding="async" height="421" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/11/image_2106ad.png" alt="" class="wp-image-36752" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/image_2106ad.png 1247w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/image_2106ad.png?resize=300,123 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/image_2106ad.png?resize=768,316 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/image_2106ad.png?resize=1024,421 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/image_2106ad.png?resize=600,247 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /></figure>
-<figure class="wp-block-image size-full"><img loading="lazy" decoding="async" width="879" height="816" src="https://blogs.vmware.com/wp-content/uploads/2026/11/image_8ffc15.png" alt="" class="wp-image-36753" srcset="https://blogs.vmware.com/wp-content/uploads/2026/11/image_8ffc15.png 879w, https://blogs.vmware.com/wp-content/uploads/2026/11/image_8ffc15.png?resize=300,278 300w, https://blogs.vmware.com/wp-content/uploads/2026/11/image_8ffc15.png?resize=768,713 768w, https://blogs.vmware.com/wp-content/uploads/2026/11/image_8ffc15.png?resize=600,557 600w" sizes="auto, (max-width: 879px) 100vw, 879px" /></figure>
-<h3 class="wp-block-heading">2. Exchange it for a bearer token</h3>
-<p>The vIDB token endpoint takes the API token with a custom grant type and hands back an OAuth access token:</p>
-<pre class="crayon-plain-tag">export VIDB=vidb.gpu.set.lab
-export RAAS=fleetlcm.gpu.set.lab
-export VIDB_API_TOKEN='vidb_...'
-
-TOKEN=$(curl -sk -X POST &quot;https://$VIDB/acs/t/CUSTOMER/token&quot; 
-        -H 'Accept: application/json;charset=UTF-8' 
-        -H 'Content-Type: application/x-www-form-urlencoded' 
-        --data grant_type=urn:custom:vcf:params:oauth:grant-type:api-token 
-        --data-urlencode &quot;api_token=$VIDB_API_TOKEN&quot; | jq -r .access_token)</pre>
-<p><code>CUSTOMER</code> in the path is the tenant, and it worked as-is for me. The access token is short-lived, so when calls start failing on auth, run the exchange again. I use -k only because my lab runs on self-signed certificates.</p>
-<h3 class="wp-block-heading">3. Call RaaS</h3>
-<p>Every call is a POST to<code> /raas/rpc </code>with a JSON body that names a resource, a method, and its keyword arguments. A small shell helper saves a lot of typing:</p>
-<pre class="crayon-plain-tag">raas() {
-  curl -sk -X POST &quot;https://$RAAS/raas/rpc&quot; 
-    -H &quot;Authorization: Bearer $TOKEN&quot; 
-    -H &quot;Content-Type: application/json&quot; 
-    -H &quot;Accept: application/json&quot; 
-    -d &quot;$1&quot;
-}</pre>
-<p>Pass it a JSON string, or <code>@file.json</code> to send a file. The response always has the same envelope:</p>
-<pre class="crayon-plain-tag">{ &quot;riq&quot;: 216948794121888, &quot;ret&quot;: { &quot;...&quot;: &quot;...&quot; }, &quot;error&quot;: null, &quot;warnings&quot;: [] }</pre>
-<p><code>ret</code> holds the result and <code>error</code> tells you what went wrong. These are the error codes I ran into:</p>
-<figure class="wp-block-table">
-<table class="has-fixed-layout">
-<thead>
-<tr>
-<th>Code</th>
-<th>Message</th>
-<th>What it meant for me</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>3001</td>
-<td>RPC func &#8216;&lt;resource&gt;.&lt;method&gt;&#8217; was not found</td>
-<td>The method doesn’t exist on your build. The “latest” docs can be ahead of what you run.</td>
-</tr>
-<tr>
-<td>3004</td>
-<td>Request validation failure (the detail lists the bad fields)</td>
-<td>The method exists, you’re just missing arguments. Handy for checking a method without changing anything.</td>
-</tr>
-<tr>
-<td>5000</td>
-<td>Internal Error</td>
-<td>Something broke on the server. Read the RaaS pod logs.</td>
-</tr>
-</tbody>
-</table>
-</figure>
-<p>For a 5000, or when calls just hang, the RaaS logs tell you what happened. I ran these on a VSP node:</p>
-<pre class="crayon-plain-tag">kubectl -n salt-raas get pods
-kubectl -n salt-raas logs -f {raas-pod} --tail=100</pre>
-<p>I also keep all of these calls in a VS Code REST Client file, which is nicer for clicking through responses. The token request gets a name, and the other requests reuse its result:</p>
-<pre class="crayon-plain-tag">### Get bearer token
-# @name gettoken
-POST https://{{vidbFqdn}}/acs/t/CUSTOMER/token
-Content-Type: application/x-www-form-urlencoded
-
-grant_type=urn:custom:vcf:params:oauth:grant-type:api-token&amp;amp;api_token={{vidbApiToken}}
-
-###
-@token = {{gettoken.response.body.access_token}}</pre>
-<p>The whole REST Client file is in the GitHub repo for this post: <br /><a href="https://github.com/denysaleksandrov/vfc-salt-api-test">h</a><a href="https://github.com/denysaleksandrov/vfc-salt-api-test" target="_blank" rel="noreferrer noopener">ttps://github.com/denysaleksandrov/vfc-salt-api-test</a></p>
-<h2 class="wp-block-heading">Looking around</h2>
-<p>Before changing anything, I want to know what’s connected, which files are on the Salt side, and what has been running. All of the calls in this section are read-only.</p>
-<h3 class="wp-block-heading">Which minions are present</h3>
-<p>Presence shows which minions are connected, with the minion ID next to the host name:</p>
-<pre class="crayon-plain-tag">raas '{&quot;resource&quot;:&quot;minions&quot;,&quot;method&quot;:&quot;get_minion_presence&quot;,&quot;kwarg&quot;:{&quot;status&quot;:&quot;present&quot;}}' 
-  | jq -r '.ret.results[] | [.host, .minion, .status] | @tsv'
-
-salt-minion-55cd4df7db-w84lj  ed35318e-0da5-43a1-95bb-a692eaaf1272  present
-nsx03                         00c4b75e-97bb-4e39-928c-5c55190ae3cd  present
-ops02                         3e539c47-06b9-4527-97f0-746053059bb6  present
-ops01                         e2e0da68-5036-410e-b01d-cd5ece515828  present
-vc01                          349eea8d-e7c8-47f6-b2ea-a197ea245562  present
-collector                     97805429-66a3-474e-bdc6-08b28def8a70  present
-sddcm                         e6b92638-46a8-4bc2-a6b2-e8ad19defbf3  present
-nsx04                         a94ac790-0d99-4d0f-a251-85b76496b9a5  present
-ops03                         9d93bcf7-fc2f-4a97-970e-24c04a675b66  present
-nsx02                         b85d6a5f-b0ba-464f-b3c4-680fa00e8702  present</pre>
-<p><code>ret.get_minions</code> lists the minion IDs grouped by Salt master:</p>
-<pre class="crayon-plain-tag">raas '{&quot;resource&quot;:&quot;ret&quot;,&quot;method&quot;:&quot;get_minions&quot;}' | jq .ret
-{
-
-  &quot;salt-master-5d1353b8-aa1a-463d-b00c-eeb680f93b0e&quot;: [
-    &quot;a94ac790-0d99-4d0f-a251-85b76496b9a5&quot;,
-    &quot;9d93bcf7-fc2f-4a97-970e-24c04a675b66&quot;,
-    &quot;b85d6a5f-b0ba-464f-b3c4-680fa00e8702&quot;,
-    &quot;ed35318e-0da5-43a1-95bb-a692eaaf1272&quot;,
-    &quot;00c4b75e-97bb-4e39-928c-5c55190ae3cd&quot;,
-    &quot;3e539c47-06b9-4527-97f0-746053059bb6&quot;,
-    &quot;e2e0da68-5036-410e-b01d-cd5ece515828&quot;,
-    &quot;349eea8d-e7c8-47f6-b2ea-a197ea245562&quot;,
-    &quot;97805429-66a3-474e-bdc6-08b28def8a70&quot;,
-    &quot;e6b92638-46a8-4bc2-a6b2-e8ad19defbf3&quot;
-  ]
-}</pre>
-<p><code>minions.get_minion_details</code> returns the grains of every minion when you call it without arguments. Two grains matter most here: <code>fqdn</code>, and <code>vcfops_resource_kind</code>, which says what the component is:</p>
-<pre class="crayon-plain-tag">raas '{&quot;resource&quot;:&quot;minions&quot;,&quot;method&quot;:&quot;get_minion_details&quot;,&quot;kwarg&quot;:{}}' 
-  | jq -r '.ret.results[] | [.id, .grains.vcfops_resource_kind, .grains.fqdn] | @tsv'
-
-00c4b75e-97bb-4e39-928c-5c55190ae3cd  nsxm         nsx03.gpu.set.lab
-349eea8d-e7c8-47f6-b2ea-a197ea245562  vcenter      vc01.gpu.set.lab
-3e539c47-06b9-4527-97f0-746053059bb6  ops          ops02.gpu.set.lab
-97805429-66a3-474e-bdc6-08b28def8a70  cloud-proxy  collector.gpu.set.lab
-9d93bcf7-fc2f-4a97-970e-24c04a675b66  ops          ops03.gpu.set.lab
-a94ac790-0d99-4d0f-a251-85b76496b9a5  nsxm         nsx04.gpu.set.lab
-b85d6a5f-b0ba-464f-b3c4-680fa00e8702  nsxm         nsx02.gpu.set.lab
-e2e0da68-5036-410e-b01d-cd5ece515828  ops          ops01.gpu.set.lab
-e6b92638-46a8-4bc2-a6b2-e8ad19defbf3  sddcm        sddcm.gpu.set.lab
-ed35318e-0da5-43a1-95bb-a692eaaf1272  vmsp         salt-minion-55cd4df7db-w84lj</pre>
-<p>You can also filter on a grain, and list the values a grain has across all minions:</p>
-<pre class="crayon-plain-tag">raas '{&quot;resource&quot;:&quot;minions&quot;,&quot;method&quot;:&quot;get_minion_details&quot;,
-       &quot;kwarg&quot;:{&quot;grains&quot;:{&quot;vcfops_resource_kind&quot;:&quot;vcenter&quot;}}}' 
-  | jq -r '.ret.results[] | [.id, .grains.fqdn] | @tsv'
-
-raas '{&quot;resource&quot;:&quot;minions&quot;,&quot;method&quot;:&quot;get_minion_grain_values&quot;,
-       &quot;kwarg&quot;:{&quot;key&quot;:&quot;vcfops_resource_kind&quot;}}' | jq -c .ret</pre>
-<p>In my lab the kinds are <code>vcenter</code>, <code>nsxm</code>, <code>ops</code>, <code>sddcm</code>, <code>cloud-proxy</code> and <code>vmsp</code>. No ESX hosts, as expected.</p>
-<h3 class="wp-block-heading">Salt environments and files</h3>
-<pre class="crayon-plain-tag">raas '{&quot;resource&quot;:&quot;fs&quot;,&quot;method&quot;:&quot;get_envs&quot;}' | jq .ret</pre>
-<p>On my system that returns <code>["vcfsecops"]</code>. To list the files in it:</p>
-<pre class="crayon-plain-tag">raas '{&quot;resource&quot;:&quot;fs&quot;,&quot;method&quot;:&quot;get_env&quot;,&quot;kwarg&quot;:{&quot;saltenv&quot;:&quot;vcfsecops&quot;}}' 
- | jq -r '.ret[] | [.path, .content_type] | @tsv'
-/_utils/nsxt_edge.py     text/plain
-/_utils/esxi.py          text/plain
-/ops_assess_u.sls        application/x-yaml
-/ops_remed_u.sls         application/x-yaml
-/_utils/cp.py            text/plain
-/_utils/vro.py           text/plain
-/_utils/vra.py           text/plain
-/_utils/hcx.py           text/plain
-/_utils/vcenter.py       text/plain
-/_utils/sddc_manager.py  text/plain
-/_utils/nsxt_manager.py  text/plain
-/_utils/avi.py           text/plain
-/_utils/ls.py            text/plain
-/_states/ops.py          text/plain</pre>
-<p>You’ll see <code>ops_assess_u.sls</code>, <code>ops_remed_u.sls</code>, <code>_states/ops.py</code> and a set of <code>_utils/*.py </code>files, one per product. To read a file use <code>fs.get_file</code>. The contents come back base64-encoded unless the file was stored as <code>text/plain</code>:</p>
-<pre class="crayon-plain-tag">raas '{&quot;resource&quot;:&quot;fs&quot;,&quot;method&quot;:&quot;get_file&quot;,
-       &quot;kwarg&quot;:{&quot;saltenv&quot;:&quot;vcfsecops&quot;,&quot;path&quot;:&quot;/ops_assess_u.sls&quot;}}' 
- | jq -r .ret.contents | base64 -d</pre>
-<p>That’s the state VCF Operations applies for its assessments, and it’s worth reading:</p>
-<pre class="crayon-plain-tag">{% set saltenv=&quot;vcfsecops&quot; %}
-{% do salt[&quot;saltutil.sync_all&quot;](saltenv=saltenv, refresh=True) %}
-install_config_modules:
-  ops.pkg_install:
-    - saltenv: {{saltenv}}
-{% set minion_id = grains['id'] %}
-{% set ids = pillar['object_id'][minion_id] %}
-{% set object_type = pillar.get(&quot;object_type&quot;) %}
-{% set target_control_config = pillar.get(&quot;desired_spec&quot;) %}
-compliance_{{object_type}}:
-  vmware_compliance_control.check_control:
-    - control_config: {{ target_control_config | tojson | safe }}
-    - product: {{ object_type }}
-    {% if object_type in [&quot;esxi&quot;, &quot;vm&quot;, &quot;nsxt_edge&quot;] %}
-    - ids: {{ ids }}
-    {% endif %}
-    - require:
-      - install_config_modules</pre>
-<p>It syncs the custom modules from <code>vcfsecops</code>, installs the config-modules package where a product needs one, and then calls <code>vmware_compliance_control.check_control.</code>&nbsp;</p>
-<p>Everything comes from the pillar: <code>object_type</code>, <code>object_id</code> and <code>desired_spec</code>. For ESX, VMs and NSX Edges it also passes ids, the list of objects to check. On my build<code> ops_remed_u.sls</code> is the same file. Whether it only assesses or also fixes comes down to Salt’s <code>test</code> flag, as you’ll see below.</p>
-<h3 class="wp-block-heading">Jobs</h3>
-<p>There are a few ways to look at jobs, and they show different things. <code>job.get_jobs</code> lists saved job definitions. Mine is empty, because VCF Operations doesn’t save its jobs there:</p>
-<pre class="crayon-plain-tag">raas '{&quot;resource&quot;:&quot;job&quot;,&quot;method&quot;:&quot;get_jobs&quot;,&quot;kwarg&quot;:{}}'  jq .ret</pre>
-<p>The job history lives under <code>ret.get_jids </code>gives the recent job IDs with the function and the user, and <code>get_jid</code> gives the per-minion return of one job:</p>
-<pre class="crayon-plain-tag">raas '{&quot;resource&quot;:&quot;ret&quot;,&quot;method&quot;:&quot;get_jids&quot;,&quot;kwarg&quot;:{&quot;limit&quot;:&quot;50&quot;}}' 
-  | jq -r '.ret | to_entries[] | [.key, .value.fun, .value.user] | @tsv'
-
-20261112154759893040 state.apply             master_salt-master-5d1353b8-aa1a-463d-b00c-eeb680f93b0e
-20261112154759878819 state.apply             master_salt-master-5d1353b8-aa1a-463d-b00c-eeb680f93b0e
-20261112154759864913 state.apply             master_salt-master-5d1353b8-aa1a-463d-b00c-eeb680f93b0e
-20261112154759849769 state.apply             master_salt-master-5d1353b8-aa1a-463d-b00c-eeb680f93b0e
-20261112154759830857 state.apply             master_salt-master-5d1353b8-aa1a-463d-b00c-eeb680f93b0e
-20261112154759815920 state.apply             master_salt-master-5d1353b8-aa1a-463d-b00c-eeb680f93b0e
-20261112154759797240 state.apply             master_salt-master-5d1353b8-aa1a-463d-b00c-eeb680f93b0e
-20261112154732417375 saltutil.refresh_grains master_salt-master-5d1353b8-aa1a-463d-b00c-eeb680f93b0e
-20261112153232155513 saltutil.refresh_grains master_salt-master-5d1353b8-aa1a-463d-b00c-eeb680f93b0e
-&hellip;</pre>
-<p>Pick a JID from that list to see what each minion returned:</p>
-<pre class="crayon-plain-tag">raas '{&quot;resource&quot;:&quot;ret&quot;,&quot;method&quot;:&quot;get_jid&quot;,&quot;kwarg&quot;:{&quot;jid&quot;:&quot;20261112010353733411&quot;}}' | jq .</pre>
-<p>Then there’s <code>ret.get_returns</code>, which is the one I’d point anyone to first. Filter on <code>state.apply</code> and every result includes <code>fun_args</code>, which is the exact pillar VCF Operations sent: object type, object IDs and the full desired spec.</p>
-<pre class="crayon-plain-tag">raas '{&quot;resource&quot;:&quot;ret&quot;,&quot;method&quot;:&quot;get_returns&quot;,&quot;kwarg&quot;:{&quot;fun&quot;:&quot;state.apply&quot;,&quot;limit&quot;:50}}' 
-  | jq -c '.ret.results[]
-  | {jid, type: .fun_args[1].pillar.object_type?, ids: .fun_args[1].pillar.object_id?}'
-
-{&quot;jid&quot;:&quot;20261112154759893040&quot;,&quot;type&quot;:&quot;vrops&quot;,&quot;ids&quot;: {
-&quot;3e539c47-06b9-4527-97f0-746053059bb6&quot;:[&quot;3e539c47-06b9-4527-97f0-746053059bb6&quot;],
-&quot;9d93bcf7-fc2f-4a97-970e-24c04a675b66&quot;:[&quot;9d93bcf7-fc2f-4a97-970e-24c04a675b66&quot;],
-&quot;e2e0da68-5036-410e-b01d-cd5ece515828&quot;:[&quot;e2e0da68-5036-410e-b01d-cd5ece515828&quot;]}}</pre>
-<p>Whenever I wasn’t sure what a call should look like, I found the job VCF Operations ran for the same object type and copied it.</p>
-<h2 class="wp-block-heading">Finding the IDs you need</h2>
-<p>Two kinds of ID go into every compliance call for ESX: the vCenter minion ID and one or more ESX host IDs. I got both wrong at least once, so here’s where they come from.</p>
-<h3 class="wp-block-heading">The vCenter minion ID</h3>
-<p>Minion IDs are UUIDs, not host names. In my lab, the vCenter minion ID is the same value as its vcfops_resource_id grain. The quickest way to find it is the grain filter from the previous section, which gives one line per vCenter:</p>
-<pre class="crayon-plain-tag">349eea8d-e7c8-47f6-b2ea-a197ea245562   vc01.gpu.set.lab</pre>
-<p>It’s used in two places:</p>
-<ul class="wp-block-list">
-<li>as the target of the job: <code>"tgt": {"*": {"tgt": "L@&lt;vcenter-minion-id&gt;", "tgt_type": "compound"}}</code>,</li>
-<li>as the key of the pillar’s <code>object_id</code> map, with the ESX hosts as its value.</li>
-</ul>
-<p>Because <code>object_id</code> is a map, one call can cover several vCenters: one key per vCenter minion, each with its own list of hosts. The state looks up its own minion ID in that map, so every minion you target needs a key there.</p>
-<h3 class="wp-block-heading">ESX host IDs</h3>
-<p>This is where I lost the most time. My first guess was the managed object ID from the vCenter URL, <code>host-25</code> for esx214. The assessment came back with an overall <code>COMPLIANT</code> and I was pleased for about a minute, until I looked at the per-host result:</p>
-<pre class="crayon-plain-tag">&quot;host-25&quot;: {
-  &quot;errors&quot;: [&quot;Host 'host-25' is not managed by this vCenter.&quot;],
-  &quot;status&quot;: &quot;SKIPPED&quot;
-}</pre>
-<p>For ESX, the IDs are the host names as vCenter and VCF Operations know them. In my lab those are the FQDNs, <code>esx213.set.lab</code> to <code>esx218.set.lab</code>. VMs are different again: for them VCF Operations sends managed object IDs like <code>vm-31</code>. The quickest way to get the host list is, once more, a job VCF Operations already ran:</p>
-<pre class="crayon-plain-tag">raas '{&quot;resource&quot;:&quot;ret&quot;,&quot;method&quot;:&quot;get_returns&quot;,&quot;kwarg&quot;:{&quot;fun&quot;:&quot;state.apply&quot;,&quot;limit&quot;:50}}' 
-  | jq -c '[.ret.results[] | select(.fun_args[1].pillar.object_type? == &quot;esxi&quot;)]
-  | max_by(.fun_args[1].pillar.desired_spec.compliance_config.esxi | length)
-  | .fun_args[1].pillar.object_id'
-
-{&quot;349eea8d-e7c8-47f6-b2ea-a197ea245562&quot;:[
- &quot;esx213.set.lab&quot;,
- &quot;esx214.set.lab&quot;,
- &quot;esx215.set.lab&quot;,
- &quot;esx216.set.lab&quot;,
- &quot;esx217.set.lab&quot;,
- &quot;esx218.set.lab&quot;]}</pre>
-<p>(The <code>max_by</code> picks the job with the most settings in its spec, so it’s one of VCF Operations’ runs and not one of your own test runs.)</p>
-<div class="wp-block-image">
-<figure class="aligncenter size-full"><img loading="lazy" decoding="async" width="374" height="246" src="https://blogs.vmware.com/wp-content/uploads/2026/11/image_664e15.png" alt="" class="wp-image-36771" srcset="https://blogs.vmware.com/wp-content/uploads/2026/11/image_664e15.png 374w, https://blogs.vmware.com/wp-content/uploads/2026/11/image_664e15.png?resize=300,197 300w" sizes="auto, (max-width: 374px) 100vw, 374px" /></figure>
-</div>
-<p>Also note that a skipped host doesn’t fail the run. Always read the per-host status, not only the summary.</p>
-<h3 class="wp-block-heading">What VCF Operations sends per object type</h3>
-<p>Here’s what I found in the job history for each object type, in case you want to go beyond ESX. The grain kind and the object type don’t always use the same name.</p>
-<figure class="wp-block-table">
-<table class="has-fixed-layout">
-<thead>
-<tr>
-<th>object_type</th>
-<th>Grain kind</th>
-<th>Key in object_id</th>
-<th>IDs in the list</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>esxi</td>
-<td>(no minion)</td>
-<td>vCenter minion</td>
-<td>ESX host names (FQDNs)</td>
-</tr>
-<tr>
-<td>vm</td>
-<td>(no minion)</td>
-<td>vCenter minion</td>
-<td>VM managed object IDs (vm-NNN)</td>
-</tr>
-<tr>
-<td>vcenter</td>
-<td>vcenter</td>
-<td>vCenter minion</td>
-<td>the vCenter minion ID</td>
-</tr>
-<tr>
-<td>nsxt_manager</td>
-<td>nsxm</td>
-<td>each NSX Manager minion</td>
-<td>that minion’s ID</td>
-</tr>
-<tr>
-<td>sddc_manager</td>
-<td>sddcm</td>
-<td>SDDC Manager minion</td>
-<td>that minion’s ID</td>
-</tr>
-<tr>
-<td>vrops</td>
-<td>ops</td>
-<td>each VCF Operations node minion</td>
-<td>that minion’s ID</td>
-</tr>
-<tr>
-<td>cp</td>
-<td>cloud-proxy</td>
-<td>cloud proxy minion</td>
-<td>that minion’s ID</td>
-</tr>
-<tr>
-<td>vmsp</td>
-<td>vmsp</td>
-<td>VSP salt-minion pod</td>
-<td>that minion’s ID</td>
-</tr>
-<tr>
-<td>vcfa</td>
-<td>(no minion)</td>
-<td>VSP salt-minion pod</td>
-<td>a UUID (I assume the VCF Automation instance)</td>
-</tr>
-</tbody>
-</table>
-</figure>
-<h2 class="wp-block-heading">Drafting the NTP spec</h2>
-<p>For the desired values I used the <a href="https://saltstack.github.io/salt-for-vcf/SaltforVCF-StateandJinjaFile-Generator-911.html" target="_blank" rel="noreferrer noopener">Salt for VCF Component State &amp; Jinja File Generator</a> from Salt for VCF github page. You pick a component, pick configuration IDs from a list and fill in the values, and it gives you a Salt state file and a Jinja file with the settings. It saved me a lot of digging, mostly because it lists every configuration ID per component with its title and a sensible starting value.</p>
-<p>For ESX, NTP is three configuration IDs:</p>
-<ul class="wp-block-list">
-<li>147: ESX host must configure NTP time synchronization.</li>
-<li>148: The ESX host must configure NTP Service startup policy.</li>
-<li>149: Start NTP service on the ESX host.</li>
-</ul>
-<p>I started with 147 alone and two NTP servers.</p>
-<figure class="wp-block-image size-large"><img loading="lazy" decoding="async" height="898" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/11/image_698b47.png" alt="" class="wp-image-36772" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/image_698b47.png 1541w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/image_698b47.png?resize=300,263 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/image_698b47.png?resize=768,674 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/image_698b47.png?resize=1024,898 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/image_698b47.png?resize=1536,1348 1536w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/image_698b47.png?resize=600,526 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /></figure>
-<p>Before pushing, I changed two names, so the spec matches what the compliance module expects. It is also the shape VCF Operations sends:</p>
-<ol class="wp-block-list">
-<li><strong>The top-level key.</strong> The generator uses <code>state_to_jinja_linked_name</code> as the link between the state and the Jinja file. <code>check_control</code> wants <code>compliance_config</code> there, with the product (<code>esxi</code>) one level below it. With any other name the run ends with <mark style="background-color:rgba(0, 0, 0, 0)" class="has-inline-color has-luminous-vivid-amber-color">Desired spec is empty or not in correct format</mark><mark style="background-color:rgba(0, 0, 0, 0)" class="has-inline-color has-cyan-bluish-gray-color">.</mark></li>
-<li><strong>The setting name.</strong> The module has its own names for settings, and the one for 147 is <code>ntp_config</code>. The easiest place to find them is a VCF Operations assessment job:</li>
-</ol>
-<pre class="crayon-plain-tag">raas '{&quot;resource&quot;:&quot;ret&quot;,&quot;method&quot;:&quot;get_returns&quot;,&quot;kwarg&quot;:{&quot;fun&quot;:&quot;state.apply&quot;,&quot;limit&quot;:50}}' 
-  | jq -r '[.ret.results[] | select(.fun_args[1].pillar.object_type? == &quot;esxi&quot;)]
-  | max_by(.fun_args[1].pillar.desired_spec.compliance_config.esxi | length)
-  | .fun_args[1].pillar.desired_spec.compliance_config.esxi
-  | to_entries[] 
-  | [.value.metadata.configuration_id, .key, (.value.value | tojson)] 
-  | @tsv'</pre>
-<p>For NTP, that gives these names. The values are the ones I want:</p>
-<figure class="wp-block-table">
-<table class="has-fixed-layout">
-<thead>
-<tr>
-<th>Config ID</th>
-<th>Setting name</th>
-<th>Value</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>147</td>
-<td>ntp_config</td>
-<td>{&#8220;protocol&#8221;: &#8220;ntp&#8221;, &#8220;servers&#8221;: [&#8220;10.3.0.10&#8221;, &#8220;10.3.1.10&#8221;]}</td>
-</tr>
-<tr>
-<td>148</td>
-<td>ntp_service_startup_policy</td>
-<td>{&#8220;service_policy&#8221;: &#8220;on&#8221;}</td>
-</tr>
-<tr>
-<td>149</td>
-<td>ntp_service_config</td>
-<td>{&#8220;service_running&#8221;: true}</td>
-</tr>
-</tbody>
-</table>
-</figure>
-<p><code>protocol</code> is required for <code>ntp_config</code>. If you leave it out, the host reports a validation error. The generator already fills it in.</p>
-<p>Here are the two files I ended up with. The Jinja file holds the spec:</p>
-<pre class="crayon-plain-tag">{# Save this file to: esx_component.jinja #}
-
-{% load_yaml as global %}
-compliance_config:
-  esxi:
-    ntp_config:
-      metadata:
-        configuration_id: &quot;147&quot;
-        configuration_title: &quot;ESX host must configure NTP time synchronization.&quot;
-      value:
-        protocol: &quot;ntp&quot;
-        servers:
-          - &quot;10.3.0.10&quot;
-          - &quot;10.3.1.10&quot;
-{% endload %} {# Required for Salt to process Jinja file properly. #}</pre>
-<p>The state file loads it and passes it to the compliance check:</p>
-<pre class="crayon-plain-tag">{% set esx_component_config = &quot;compliance_config&quot; %}
-
-{% from 'esx_component.jinja' import global with context %} #Insert the path location where your jinja file is located
-{% set control_config = global[esx_component_config] %}
-
-{% set target_control_config = {&quot;compliance_config&quot;: control_config } %}
-
-esx_component_settings:
-  vmware_compliance_control.check_control:
-    - control_config: {{ target_control_config }}
-    - product: &quot;esxi&quot;</pre>
-<h3 class="wp-block-heading">Push the files</h3>
-<p>Files go to the Salt file server with <code>fs.save_file</code>. The docs say text files can be sent as plain text, but my build base64-decodes whatever arrives in <code>contents</code>. A plain-text upload got me a 5000 and a <code>binascii.Error</code> in the RaaS log. So I base64-encode everything:</p>
-<pre class="crayon-plain-tag">push() {   # push {local file} {path in vcfsecops}
-  raas &quot;$(jq -nc --arg p &quot;$2&quot; --arg c &quot;$(base64 &amp;lt; &quot;$1&quot; | tr -d 'n')&quot; 
-    '{resource:&quot;fs&quot;, method:&quot;save_file&quot;,
-      kwarg:{saltenv:&quot;vcfsecops&quot;, path:$p, contents:$c}}')&quot;
-}
-
-push esx_component.jinja /esx_component.jinja
-push esx_ntp.sls /esx_ntp.sls
-
-raas '{&quot;resource&quot;:&quot;fs&quot;,&quot;method&quot;:&quot;get_env&quot;,&quot;kwarg&quot;:{&quot;saltenv&quot;:&quot;vcfsecops&quot;}}' 
-  | jq -r '.ret[] | [.path, .content_type] | @tsv'
-
-&hellip;
-/esx_component.jinja
-/esx_ntp.sls</pre>
-<h2 class="wp-block-heading">Assess</h2>
-<p>For the actual run, I went back to the built-in states, <code>ops_assess_u</code> and <code>ops_remed_u</code>, and passed my spec through the pillar, the same way VCF Operations does. The generated state doesn’t pass <code>ids</code>, which ESX needs. The Jinja file is still where I keep the spec; <code>yq</code> turns its YAML into the JSON for the pillar:</p>
-<pre class="crayon-plain-tag">VC_MINION=349eea8d-e7c8-47f6-b2ea-a197ea245562
-ESX_HOSTS='[&quot;esx213.set.lab&quot;,&quot;esx214.set.lab&quot;,&quot;esx215.set.lab&quot;,
-            &quot;esx216.set.lab&quot;,&quot;esx217.set.lab&quot;,&quot;esx218.set.lab&quot;]'
-
-# the YAML inside the Jinja file, minus the Jinja lines, is the desired spec
-SPEC=$(sed '/^{[%#]/d' esx_component.jinja | yq -o=json -I=0 '.')
-
-jq -n --arg vc &quot;$VC_MINION&quot; --argjson hosts &quot;$ESX_HOSTS&quot; --argjson spec &quot;$SPEC&quot; '
-{
-  resource: &quot;cmd&quot;, method: &quot;route_cmd&quot;,
-  kwarg: {
-    cmd: &quot;local&quot;, fun: &quot;state.apply&quot;,
-    arg: { arg: [&quot;ops_assess_u&quot;],
-           kwarg: { saltenv: &quot;vcfsecops&quot;, test: true, queue: true,
-                    pillar: { object_type: &quot;esxi&quot;,
-                              object_id: { ($vc): $hosts },
-                              desired_spec: $spec } } },
-    tgt: { &quot;*&quot;: { tgt: (&quot;L@&quot; + $vc), tgt_type: &quot;compound&quot; } }
-  }
-}' | tee esx_ntp_assess.json</pre>
-<p>If you’d rather not use <code>jq</code>, this is the request it builds (host list shortened):</p>
-<pre class="crayon-plain-tag">{
-  &quot;resource&quot;: &quot;cmd&quot;,
-  &quot;method&quot;: &quot;route_cmd&quot;,
-  &quot;kwarg&quot;: {
-    &quot;cmd&quot;: &quot;local&quot;,
-    &quot;fun&quot;: &quot;state.apply&quot;,
-    &quot;arg&quot;: {
-      &quot;arg&quot;: [&quot;ops_assess_u&quot;],
-      &quot;kwarg&quot;: {
-        &quot;saltenv&quot;: &quot;vcfsecops&quot;,
-        &quot;test&quot;: true,
-        &quot;queue&quot;: true,
-        &quot;pillar&quot;: {
-          &quot;object_type&quot;: &quot;esxi&quot;,
-          &quot;object_id&quot;: {
-            &quot;349eea8d-e7c8-47f6-b2ea-a197ea245562&quot;: [&quot;esx213.set.lab&quot;, &quot;esx214.set.lab&quot;, &quot;...&quot;]
-          },
-          &quot;desired_spec&quot;: {
-            &quot;compliance_config&quot;: {
-              &quot;esxi&quot;: {
-                &quot;ntp_config&quot;: {
-                  &quot;value&quot;: { &quot;protocol&quot;: &quot;ntp&quot;, &quot;servers&quot;: [&quot;10.3.0.10&quot;, &quot;10.3.1.10&quot;] },
-                  &quot;metadata&quot;: {
-                    &quot;configuration_id&quot;: &quot;147&quot;,
-                    &quot;configuration_title&quot;: &quot;ESX host must configure NTP time synchronization.&quot;
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    &quot;tgt&quot;: { &quot;*&quot;: { &quot;tgt&quot;: &quot;L@349eea8d-e7c8-47f6-b2ea-a197ea245562&quot;, &quot;tgt_type&quot;: &quot;compound&quot; } }
-  }
-}</pre>
-<p>A few things in there:</p>
-<ul class="wp-block-list">
-<li><code>test: true</code> is Salt’s dry run, so <code>check_control</code> only reports.</li>
-<li><code>queue: true</code> queues the run if another state run is already going on the minion, which can happen while VCF Operations is doing its own.</li>
-<li><code>object_id</code> maps the vCenter minion to its ESX hosts, and <code>tgt</code> sends the job to that same minion.</li>
-</ul>
-<p>Send it, wait a little, and fetch the return:</p>
-<pre class="crayon-plain-tag">JID=$(raas @esx_ntp_assess.json | jq -r .ret)
-sleep 10
-raas '{&quot;resource&quot;:&quot;ret&quot;,&quot;method&quot;:&quot;get_jid&quot;,&quot;kwarg&quot;:{&quot;jid&quot;:&quot;'&quot;$JID&quot;'&quot;}}' | tee assess_result.json</pre>
-<p>The return is long. These two filters give the per-host status and the NTP details:</p>
-<pre class="crayon-plain-tag">jq '.ret[].return[] | select(.__id__==&quot;compliance_esxi&quot;)
-    | .changes | del(.metadata_grains) | map_values(.status)' assess_result.json
-
-jq '.ret[].return[] | select(.__id__==&quot;compliance_esxi&quot;)
-    | .changes | del(.metadata_grains)
-    | map_values(.host_changes.compliance_config.esxi.ntp_config)' assess_result.json</pre>
-<p>All six came back <code>NON_COMPLIANT</code>, and for esx214 the second filter showed exactly what I expected, one server configured and two wanted:</p>
-<pre class="crayon-plain-tag">{
-  &quot;esx213.set.lab&quot;: &quot;NON_COMPLIANT&quot;,
-  &quot;esx214.set.lab&quot;: &quot;NON_COMPLIANT&quot;,
-  &quot;esx215.set.lab&quot;: &quot;NON_COMPLIANT&quot;,
-  &quot;esx216.set.lab&quot;: &quot;NON_COMPLIANT&quot;,
-  &quot;esx217.set.lab&quot;: &quot;NON_COMPLIANT&quot;,
-  &quot;esx218.set.lab&quot;: &quot;NON_COMPLIANT&quot;
-}
-&hellip;
-&quot;esx214.set.lab&quot;: {
-  &quot;status&quot;: &quot;NON_COMPLIANT&quot;,
-  &quot;current&quot;: { &quot;servers&quot;: [&quot;10.3.0.10&quot;] },
-  &quot;desired&quot;: { &quot;servers&quot;: [&quot;10.3.0.10&quot;, &quot;10.3.1.10&quot;] }
-}</pre>
-<p>The state itself reports <code>result: null</code>, which is Salt’s way of saying “this would change” in test mode.</p>
-<figure class="wp-block-image size-large"><img loading="lazy" decoding="async" height="264" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/11/image_6db3db.png" alt="" class="wp-image-36791" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/image_6db3db.png 1343w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/image_6db3db.png?resize=300,77 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/image_6db3db.png?resize=768,198 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/image_6db3db.png?resize=1024,264 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/image_6db3db.png?resize=600,155 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /></figure>
-<h2 class="wp-block-heading">Remediate</h2>
-<p>Remediation is the same request with <code>ops_remed_u</code> and without <code>test</code>. Run the assessment first and read it, because this one changes your hosts.</p>
-<pre class="crayon-plain-tag">jq '.kwarg.arg.arg = [&quot;ops_remed_u&quot;] | del(.kwarg.arg.kwarg.test)' 
- esx_ntp_assess.json | tee esx_ntp_remediate.json
-
-JID=$(raas @esx_ntp_remediate.json | jq -r .ret)
-sleep 10
-raas '{&quot;resource&quot;:&quot;ret&quot;,&quot;method&quot;:&quot;get_jid&quot;,&quot;kwarg&quot;:{&quot;jid&quot;:&quot;'&quot;$JID&quot;'&quot;}}' | tee remediate_result.json</pre>
-<p>The same two filters, run on <code>remediate_result.json</code>, show <code>SUCCESS</code> for all six hosts and the server list before and after:</p>
-<pre class="crayon-plain-tag">{
-  &quot;esx213.set.lab&quot;: &quot;SUCCESS&quot;,
-  &quot;esx214.set.lab&quot;: &quot;SUCCESS&quot;,
-  &quot;esx215.set.lab&quot;: &quot;SUCCESS&quot;,
-  &quot;esx216.set.lab&quot;: &quot;SUCCESS&quot;,
-  &quot;esx217.set.lab&quot;: &quot;SUCCESS&quot;,
-  &quot;esx218.set.lab&quot;: &quot;SUCCESS&quot;
-}
-&hellip;
-&quot;esx214.set.lab&quot;: {
-  &quot;new&quot;: { &quot;servers&quot;: [&quot;10.3.0.10&quot;, &quot;10.3.1.10&quot;] },
-  &quot;old&quot;: { &quot;servers&quot;: [&quot;10.3.0.10&quot;] },
-  &quot;status&quot;: &quot;SUCCESS&quot;
-}</pre>
-<p>In vCenter, esx214 now lists both servers and the NTP service is running.</p>
-<figure class="wp-block-image size-large"><img loading="lazy" decoding="async" height="360" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/11/image_50f05b.png" alt="" class="wp-image-36792" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/image_50f05b.png 1296w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/image_50f05b.png?resize=300,105 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/image_50f05b.png?resize=768,270 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/image_50f05b.png?resize=1024,360 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/image_50f05b.png?resize=600,211 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /></figure>
-<p>Finally, run the assessment again. Every host should come back <code>COMPLIANT</code> for <code>ntp_config</code>.</p>
-<figure class="wp-block-image size-large"><img loading="lazy" decoding="async" height="473" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/11/image_38464c.png" alt="" class="wp-image-36793" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/image_38464c.png 1975w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/image_38464c.png?resize=300,139 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/image_38464c.png?resize=768,355 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/image_38464c.png?resize=1024,473 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/image_38464c.png?resize=1536,709 1536w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/11/image_38464c.png?resize=600,277 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /></figure>
-<h2 class="wp-block-heading">Things that tripped me up</h2>
-<ul class="wp-block-list">
-<li>A skipped host still gives an overall <code>COMPLIANT</code>. Read the per-host status.</li>
-<li>ESX IDs are host names (FQDNs in my lab), not <code>host-NNN</code>. VM IDs, on the other hand, are <code>vm-NNN</code>.</li>
-<li>The files live in <code>vcfsecops</code>. Pass <code>saltenv</code> to <code>state.apply,</code> or Salt looks in <code>base</code>.</li>
-<li>On my build, <code>fs.save_file</code> wanted base64 for <code>.jinja </code>and <code>.sls</code> files.</li>
-<li>Setting names are fixed by the module (<code>ntp_config</code>, not <code>ntp</code>). Copy them from a VCF Operations job.</li>
-<li>The API docs follow the latest release. On my build, <code>tgt.get_tgts</code>, <code>test.ping</code> and <code>stats.get_stats</code> return 3001. The upload and run snippet on the generator page uses <code>fs.write_file</code> and <code>job.run</code>, while my build has <code>fs.save_file</code> and <code>cmd.route_cmd</code>. Check what yours has; a 3004 means the method is there.</li>
-<li>Grain kinds and object types use different names (<code>nsxm</code> and <code>nsxt_manager</code>, <code>ops</code> and <code>vrops</code>).</li>
-<li>When something returns 5000, the RaaS pod log has the real error.</li>
-</ul>
-<h2 class="wp-block-heading">What’s next</h2>
-<p>Next I’ll add 148 and 149 to the same spec, so the NTP service is set to start with the host and is running, and then work through the other ESX settings that come back non-compliant.&nbsp;</p>
-<p>Because <code>object_id</code> is a map, the same request will cover more than one vCenter once there’s a second one in the lab.</p>
-<h2 class="wp-block-heading">References</h2>
-<ul class="wp-block-list">
-<li><a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/security-and-compliance/security-posture-management.html" target="_blank" rel="noreferrer noopener">Security Posture Management, VCF 9.1 documentation on Broadcom TechDocs</a></li>
-<li><a href="https://blogs.vmware.com/cloud-foundation/2026/10/26/from-open-source-to-enterprise-understanding-the-vmware-salt-api-evolution/" target="_blank" rel="noreferrer noopener">From Open Source to Enterprise: Understanding the VMware Salt API Evolution</a></li>
-<li><a href="https://developer.broadcom.com/xapis/vmware-salt-for-vcf-components-api/latest/" target="_blank" rel="noreferrer noopener">VMware Salt for VCF Components API</a> on the Broadcom Developer Portal, in particular the <a href="https://developer.broadcom.com/xapis/vmware-salt-for-vcf-components-api/latest/rpc_minions.html" target="_blank" rel="noreferrer noopener">minions</a>, <a href="https://developer.broadcom.com/xapis/vmware-salt-for-vcf-components-api/latest/rpc_fs.html" target="_blank" rel="noreferrer noopener">fs</a>, <a href="https://developer.broadcom.com/xapis/vmware-salt-for-vcf-components-api/latest/rpc_cmd.html" target="_blank" rel="noreferrer noopener">cmd</a>, <a href="https://developer.broadcom.com/xapis/vmware-salt-for-vcf-components-api/latest/rpc_ret.html" target="_blank" rel="noreferrer noopener">ret</a>, <a href="https://developer.broadcom.com/xapis/vmware-salt-for-vcf-components-api/latest/rpc_job.html" target="_blank" rel="noreferrer noopener">job</a> and <a href="https://developer.broadcom.com/xapis/vmware-salt-for-vcf-components-api/latest/rpc_tgt.html" target="_blank" rel="noreferrer noopener">tgt</a> interfaces</li>
-<li><a href="https://saltstack.github.io/salt-for-vcf/SaltforVCF-StateandJinjaFile-Generator-911.html" target="_blank" rel="noreferrer noopener">Salt for VCF Component State &amp; Jinja File Generator (9.1.1)</a></li>
-<li><a href="https://marketplace.visualstudio.com/items?itemName=humao.rest-client" target="_blank" rel="noreferrer noopener">REST Client for VS Code</a></li>
-<li>GitHub repo for this post: <a href="https://github.com/denysaleksandrov/vfc-salt-api-test" target="_blank" rel="noreferrer noopener">https://github.com/denysaleksandrov/vfc-salt-api-test</a></li>
-</ul>
-<p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/11/25/using-the-salt-api-behind-vcf-security-posture-management/">Using the Salt API Behind VCF Security Posture Management</a> appeared first on <a href="https://blogs.vmware.com/cloud-foundation">VMware Cloud Foundation (VCF) Blog</a>.</p><p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/11/25/using-the-salt-api-behind-vcf-security-posture-management/">Using the Salt API Behind VCF Security Posture Management</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
-]]></content:encoded>
-					
-		
-		
-		<post-id xmlns="com-wordpress:feed-additions:1">10111944</post-id>	</item>
 	</channel>
 </rss>
