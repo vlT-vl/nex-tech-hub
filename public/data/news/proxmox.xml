@@ -4,124 +4,49 @@
     <language>en-US</language>
     <title>Proxmox Support Forum</title>
     <description>Proxmox Support Forum</description>
-    <pubDate>Tue, 08 Dec 2026 06:00:31 +0000</pubDate>
-    <lastBuildDate>Tue, 08 Dec 2026 06:00:31 +0000</lastBuildDate>
+    <pubDate>Tue, 08 Dec 2026 18:27:08 +0000</pubDate>
+    <lastBuildDate>Tue, 08 Dec 2026 18:27:08 +0000</lastBuildDate>
     <generator>Proxmox Support Forum</generator>
     <link>https://forum.proxmox.com/</link>
     <atom:link rel="self" type="application/rss+xml" href="https://forum.proxmox.com/forums/-/index.rss"/>
     <item>
-      <title>Proxmox VM's losing the .conf file and the VM stays running in memory</title>
-      <pubDate>Tue, 08 Dec 2026 05:59:46 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/proxmox-vms-losing-the-conf-file-and-the-vm-stays-running-in-memory.188010/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:188010</guid>
-      <author>invalid@example.com (user11655)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>user11655</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">Yeah,  I know it sounds unusual.<br />
-New 9.2.2 PVE install. All blades have been working without issue in ESXi 6.7u3.  <br />
+      <title>GC slows down more and more</title>
+      <pubDate>Tue, 08 Dec 2026 18:08:17 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/gc-slows-down-more-and-more.188028/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:188028</guid>
+      <author>invalid@example.com (paul477)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-backup-installation-and-configuration.24/"><![CDATA[Proxmox Backup: Installation and configuration]]></category>
+      <dc:creator>paul477</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">Hi,<br />
 <br />
-Backend storage is HPE 3par Fiber attached LUNs. small luns to segregate workload in different luns (workshop vm on workshop lun,etc.). <br />
+I run PBS for more than a year, with system on SSD and 4 10TB disks in a RAIDZ1. GC runs once per month.<br />
+The number of chunks increases moderately: 07/2026 3570, 09/2026 3882, 12/2026 now 3924.<br />
 <br />
-no multipath error and all paths report online and ok.<br />
+But after July the runtime has become much longer: almost 10hours in July, 13 h in August, 5 days 3h in September, 4d 11h October, 5d 18h November, 6d &gt;16h now in December, still running.<br />
+If I draw the growing percentage of phase 1 (which is the one that takes so long) over time, I get the...<br />
 <br />
- We are 90% of the way migrated from ESXi to PVE. what has been happening is that the VM&#039;s are starting to loose the .conf files so they disappear from the GUI and cannot be found from...<br />
-<br />
-<a href="https://forum.proxmox.com/threads/proxmox-vms-losing-the-conf-file-and-the-vm-stays-running-in-memory.188010/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>3</slash:comments>
-    </item>
-    <item>
-      <title>Custom Machine Types</title>
-      <pubDate>Tue, 08 Dec 2026 05:40:32 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/custom-machine-types.168637/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:168637</guid>
-      <author>invalid@example.com (i8degrees)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>i8degrees</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">Hi you guys,<br />
-<br />
-I am seeking advice on how I might best tackle an issue I have with my setup with Proxmox VE. I shall do my best here to keep my issue as brief and straight to the point as possible; I may omit details that may end up proving vital -- please ask and I will respond back accordingly.<br />
-<br />
-My main workstation -- **pve1.home** -- is a Proxmox `v8.3` node in a three node cluster (*non HA*). I have three operating systems that I maintain for the purpose of software development and the...<br />
-<br />
-<a href="https://forum.proxmox.com/threads/custom-machine-types.168637/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>7</slash:comments>
-    </item>
-    <item>
-      <title>configure virtual audio for q35 machine per vm</title>
-      <pubDate>Tue, 08 Dec 2026 05:32:52 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/configure-virtual-audio-for-q35-machine-per-vm.188013/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:188013</guid>
-      <author>invalid@example.com (chillbird)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>chillbird</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">Recently, i was trying to get board audio working with macOS Sonoma VM however it never worked and driver never loaded, spent a lot of time. recently when i checked in hackintool pcie, there is additional audio present when q35 machine is used. <br />
-<br />
-
-	
-	
-
-
-<div class="bbCodeBlock bbCodeBlock--screenLimited bbCodeBlock--code">
-	<div class="bbCodeBlock-title">
-		Code:
-	</div>
-	<div class="bbCodeBlock-content" dir="ltr">
-		<pre class="bbCodeCode" dir="ltr" data-xf-init="code-block" data-lang=""><code>Debug    Vendor    Device    Sub Vendor    Sub Device    ASPM    Vendor Name    Device Name    Class    Subclass    IOReg Name    IOReg IOName    Device Path    Kext
-00:1B.0    0x8086    0x293E    0x1AF4    0x1100    Disabled    Intel Corporation...</code></pre>
-	</div>
-</div><br />
-<a href="https://forum.proxmox.com/threads/configure-virtual-audio-for-q35-machine-per-vm.188013/" class="link link--internal">Read more</a></div>]]></content:encoded>
+<a href="https://forum.proxmox.com/threads/gc-slows-down-more-and-more.188028/" class="link link--internal">Read more</a></div>]]></content:encoded>
       <slash:comments>0</slash:comments>
     </item>
     <item>
-      <title>9.2 → 9.3 upgrade: "error: not a correct XFS inode" at grub rescue (legacy BIOS, LVM + XFS root) – workaround</title>
-      <pubDate>Tue, 08 Dec 2026 05:14:54 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/9-2-%E2%86%92-9-3-upgrade-error-not-a-correct-xfs-inode-at-grub-rescue-legacy-bios-lvm-xfs-root-%E2%80%93-workaround.188012/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:188012</guid>
-      <author>invalid@example.com (cathode)</author>
+      <title>Opt-in Linux 7.3 Kernel for Proxmox VE 9 available</title>
+      <pubDate>Tue, 08 Dec 2026 17:10:50 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/opt-in-linux-7-3-kernel-for-proxmox-ve-9-available.187665/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:187665</guid>
+      <author>invalid@example.com (t.lamprecht)</author>
       <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>cathode</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper"><b>The problem</b><br />
+      <dc:creator>t.lamprecht</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">We recently uploaded the 7.3 kernel to the test and no-subscription repositories of all our Debian Trixie-based releases. It will stay an opt-in kernel for these release series, while the 7.0-based kernel remains the default for them.<br />
 <br />
+Unlike our previous kernels, which were based on the Ubuntu kernel, the 7.3 kernel is based directly on the upstream stable branch from kernel.org. 7.3 is also likely to become this year&#039;s upstream longterm (LTS) kernel.<br />
+We have a long-standing and good...<br />
 <br />
-  Upgraded a node from 9.2 to 9.3, rebooted, and it dropped straight to this:<br />
-<br />
-<br />
-<br />
-<br />
-<br />
-  Welcome to GRUB!<br />
-<br />
-<br />
-  error: not a correct XFS inode.<br />
-<br />
-<br />
-  grub rescue&gt;<br />
-<br />
-<br />
-<br />
-<br />
-<br />
-  Old Supermicro boards, legacy BIOS only (no UEFI option), NVMe, LVM with an XFS root and no separate /boot. <br />
-<br />
-<br />
-  Installed years ago. I&#039;d done the same dist-upgrade on the other two nodes in the cluster but hadn&#039;t rebooted them <br />
-<br />
-<br />
-  yet, and it turned out they were in the same state.<br />
-<br />
-<br />
-<br />
-<br />
-<br />
-  <b>What it wasn&#039;t</b>...<br />
-<br />
-<a href="https://forum.proxmox.com/threads/9-2-%E2%86%92-9-3-upgrade-error-not-a-correct-xfs-inode-at-grub-rescue-legacy-bios-lvm-xfs-root-%E2%80%93-workaround.188012/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>0</slash:comments>
+<a href="https://forum.proxmox.com/threads/opt-in-linux-7-3-kernel-for-proxmox-ve-9-available.187665/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>78</slash:comments>
     </item>
     <item>
       <title>Eigenes Projekt: Nodvard Deck, ein Cockpit für Proxmox und Docker im Homelab</title>
-      <pubDate>Tue, 08 Dec 2026 04:27:47 +0000</pubDate>
+      <pubDate>Tue, 08 Dec 2026 17:07:47 +0000</pubDate>
       <link>https://forum.proxmox.com/threads/eigenes-projekt-nodvard-deck-ein-cockpit-f%C3%BCr-proxmox-und-docker-im-homelab.188000/</link>
       <guid isPermaLink="false">urn:xenforo:thread:188000</guid>
       <author>invalid@example.com (Nodvard)</author>
@@ -134,58 +59,102 @@ Ich bin der Entwickler von Nodvard Deck und stelle es hier kurz vor. Ich suche e
 Worum es geht: Deck ist eine selbst gehostete Weboberfläche, die Proxmox-Knoten, Gäste, Docker-Hosts, Linux-Updates und Sicherungen an einer Stelle zeigt. Auf den Servern läuft kein dauerhafter Agent: Deck verbindet sich per SSH (für sudo legt es auf Wunsch kleine Hilfsskripte ab) und mit Proxmox über einen API-Token. Zum Ansehen...<br />
 <br />
 <a href="https://forum.proxmox.com/threads/eigenes-projekt-nodvard-deck-ein-cockpit-f%C3%BCr-proxmox-und-docker-im-homelab.188000/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>3</slash:comments>
+      <slash:comments>8</slash:comments>
     </item>
     <item>
-      <title>Setting up Proxmox VE for the first time, what should I know before I start?</title>
-      <pubDate>Tue, 08 Dec 2026 04:00:31 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/setting-up-proxmox-ve-for-the-first-time-what-should-i-know-before-i-start.188009/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:188009</guid>
-      <author>invalid@example.com (marryanne)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>marryanne</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">Hey everyone, I&#039;m planning to install Proxmox VE on a spare machine at home to run a few VMs and containers. I&#039;ve gone through the docs, but I&#039;d like to hear from people who&#039;ve actually done it. Any mistakes to avoid during installation, like disk layout or network setup? My main use is a staging VM where I can test <a href="https://americandesignagencyllc.com/blog/web-design-trends/" target="_blank" class="link link--external" rel="nofollow ugc noopener">web design trends</a> before pushing them to my live site, so I want the setup to be stable and easy to back up. How did you configure your storage and backups, and what do you...<br />
+      <title>Proxmox mit swap</title>
+      <pubDate>Tue, 08 Dec 2026 16:48:06 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/proxmox-mit-swap.187996/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:187996</guid>
+      <author>invalid@example.com (oHenri)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-ve-deutsch-german.20/"><![CDATA[Proxmox VE (Deutsch/German)]]></category>
+      <dc:creator>oHenri</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">Ich bin neu auf Proxmox, habe momentan einen Server als Versuch mit Proxmox aufgesetzt, mit etwas knappem Memory - hatte grad nicht mehr passendes RAM zur Hand.<br />
 <br />
-<a href="https://forum.proxmox.com/threads/setting-up-proxmox-ve-for-the-first-time-what-should-i-know-before-i-start.188009/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>1</slash:comments>
+Nach dem letzten Update von Proxmox wird nun immer wieder einer der Gäste rausgeworfen. Wenn ich den wieder starte, kickt es einen anderen wieder raus.<br />
+Soweit ich das sehe, passiert das, weil das Memory überläuft - und vermutlich jetzt, weil nach dem Update das System selbst etwas mehr Memory braucht.<br />
+<br />
+Ich habe hier allenthalben...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/proxmox-mit-swap.187996/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>7</slash:comments>
     </item>
     <item>
-      <title>Proxmox host becomes partially unresponsive after random periods of uptime</title>
-      <pubDate>Tue, 08 Dec 2026 03:23:23 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/proxmox-host-becomes-partially-unresponsive-after-random-periods-of-uptime.185952/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:185952</guid>
-      <author>invalid@example.com (taerarenai)</author>
+      <title>PVE as timeserver</title>
+      <pubDate>Tue, 08 Dec 2026 15:44:18 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/pve-as-timeserver.188024/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:188024</guid>
+      <author>invalid@example.com (muekno)</author>
       <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>taerarenai</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper"><h3 class="bbHeading"><a class="u-anchorTarget" name="-full-disclosure-the-below-text-is-generated-by-ai-since-ive-spent-a-lot-of-hours-trying-to-troubleshoot-these-issues-with-chatgpt-gemini-and-no-luck-if-theres-any-other-information-that-i-can-provide-please-let-me-know-im-trying-to-gather-everything-i-can-after-the-reboot-since-its-totally-unreachable-right-now-and-get-back-to-the-thread-here-also-theres-no-monitor-available-for-me-to-access-the-console-physically-and-it-happens-in-the-worst-scenarios-ever-mostly-at-night"></a><br />
-Full disclosure - the below text is generated by AI since I&#039;ve spent a LOT of hours trying to troubleshoot these issues with chatgpt/gemini and no luck. If there&#039;s any other information that I can provide please let me know. I&#039;m trying to gather everything I can (after the reboot since its totally unreachable right now) and get back to the thread here. <br />
-<br />
-Also, there&#039;s no monitor available for me to access the console physically and it happens in the worst scenarios ever (mostly at night...&#8203;<a class="hoverLink" href="#-full-disclosure-the-below-text-is-generated-by-ai-since-ive-spent-a-lot-of-hours-trying-to-troubleshoot-these-issues-with-chatgpt-gemini-and-no-luck-if-theres-any-other-information-that-i-can-provide-please-let-me-know-im-trying-to-gather-everything-i-can-after-the-reboot-since-its-totally-unreachable-right-now-and-get-back-to-the-thread-here-also-theres-no-monitor-available-for-me-to-access-the-console-physically-and-it-happens-in-the-worst-scenarios-ever-mostly-at-night" title="Permanent link"></a></h3><br />
-<a href="https://forum.proxmox.com/threads/proxmox-host-becomes-partially-unresponsive-after-random-periods-of-uptime.185952/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>13</slash:comments>
+      <dc:creator>muekno</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">In my old flat I had a Fritzbox, providing a timeserver. In my new house the the provider provided router has no timeserver. <br />
+So I think what if I make the PVE a timserver.</div>]]></content:encoded>
+      <slash:comments>5</slash:comments>
     </item>
     <item>
-      <title>QEMU 11.1 available on pve-test and pve-no-subscription as of now</title>
-      <pubDate>Tue, 08 Dec 2026 03:04:36 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/qemu-11-1-available-on-pve-test-and-pve-no-subscription-as-of-now.186669/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:186669</guid>
-      <author>invalid@example.com (fiona)</author>
+      <title>Removing a node from a 2-node cluster (ZFS): can I snapshot the remaining node to roll back if it goes wrong?</title>
+      <pubDate>Tue, 08 Dec 2026 15:43:39 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/removing-a-node-from-a-2-node-cluster-zfs-can-i-snapshot-the-remaining-node-to-roll-back-if-it-goes-wrong.187946/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:187946</guid>
+      <author>invalid@example.com (admlvntv)</author>
       <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>fiona</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">There is a new QEMU 11.1 package available in the <code class="bbCodeInline">pve-test</code> and <code class="bbCodeInline">pve-no-subscription</code> repository for Proxmox VE 9.<br />
+      <dc:creator>admlvntv</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">Hi all,<br />
 <br />
-The package was tested internally for over two weeks and is now (2026-09-23) made available on the <code class="bbCodeInline">pve-test</code> repository. Edit: as of now (2026-11-02) it was also made available on the <code class="bbCodeInline">pve-no-subscription</code> repository.<br />
+I have a 2-node Proxmox VE cluster using ZFS, and I want to permanently remove one node. &quot;Node A&quot; is the node I&#039;m removing and &quot;node B&quot; is the node I&#039;m keeping.<br />
 <br />
-This QEMU version is planned to become the new default version for the next Proxmox VE point release later this year.<br />
+My understanding is that with one of two nodes off, the cluster loses quorum and management of VMs on the remaining node is blocked for safety. I want to plan for the case where the removal causes problems.<br />
 <br />
-Version <code class="bbCodeInline">11.1.1-1</code>...<br />
+My idea:<br />
+1. Take a snapshot of node B before making changes.<br />
+2. Shut down node A and remove it from the cluster.<br />
+3...<br />
 <br />
-<a href="https://forum.proxmox.com/threads/qemu-11-1-available-on-pve-test-and-pve-no-subscription-as-of-now.186669/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>2</slash:comments>
+<a href="https://forum.proxmox.com/threads/removing-a-node-from-a-2-node-cluster-zfs-can-i-snapshot-the-remaining-node-to-roll-back-if-it-goes-wrong.187946/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>5</slash:comments>
+    </item>
+    <item>
+      <title>cetrafs — Open-source shared-disk filesystem for Proxmox VE</title>
+      <pubDate>Tue, 08 Dec 2026 15:31:27 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/cetrafs-%E2%80%94-open-source-shared-disk-filesystem-for-proxmox-ve.187212/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:187212</guid>
+      <author>invalid@example.com (ctrix)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
+      <dc:creator>ctrix</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">Hi everyone,<br />
+<br />
+I&#039;ve been working on cetrafs, a GPL-licensed Linux clustered filesystem designed for shared VM datastores, somewhat similar to VMware&#039;s VMFS.<br />
+<br />
+The project actually started because I had some storage hardware originally purchased for another hypervisor vendor, which then decided to raise its prices outrageously. I wanted to keep using my existing infrastructure without being locked into that ecosystem, and needed a viable alternative.<br />
+<br />
+It lets multiple Proxmox nodes mount the...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/cetrafs-%E2%80%94-open-source-shared-disk-filesystem-for-proxmox-ve.187212/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>41</slash:comments>
+    </item>
+    <item>
+      <title>[Add-on] Per-guest CPU/RAM breakdown for the PVE node summary</title>
+      <pubDate>Tue, 08 Dec 2026 14:46:01 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/add-on-per-guest-cpu-ram-breakdown-for-the-pve-node-summary.188027/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:188027</guid>
+      <author>invalid@example.com (derMischka)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
+      <dc:creator>derMischka</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">Hi everyone,<br />
+<br />
+the node summary only shows CPU and memory usage for the host as a whole. I always wanted to see which VM or container is actually responsible for the load, so I built a small add-on for the web UI.<br />
+<br />
+It adds two stacked charts to the node summary, right below the built-in &quot;CPU Usage&quot; and &quot;Memory usage&quot; charts:<br />
+<br />
+- CPU share by VM/container: each guest&#039;s share of the host CPU, plus the remaining host load<br />
+- RAM usage by VM/container: memory per guest, ZFS ARC, plus the remaining...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/add-on-per-guest-cpu-ram-breakdown-for-the-pve-node-summary.188027/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>0</slash:comments>
     </item>
     <item>
       <title>Ceph 21.2 Umbrella Release Available as test preview and Ceph 19.2 Squid EOL</title>
-      <pubDate>Tue, 08 Dec 2026 02:41:27 +0000</pubDate>
+      <pubDate>Tue, 08 Dec 2026 14:45:15 +0000</pubDate>
       <link>https://forum.proxmox.com/threads/ceph-21-2-umbrella-release-available-as-test-preview-and-ceph-19-2-squid-eol.187436/</link>
       <guid isPermaLink="false">urn:xenforo:thread:187436</guid>
       <author>invalid@example.com (t.lamprecht)</author>
@@ -202,224 +171,11 @@ You can find the upgrade how-to here: <a href="https://pve.proxmox.com/wiki/Ceph
 Since <code class="bbCodeInline">pve-manager</code> 9.2.23, the Ceph installation wizard offers Umbrella as a technology preview. Select it together with the...<br />
 <br />
 <a href="https://forum.proxmox.com/threads/ceph-21-2-umbrella-release-available-as-test-preview-and-ceph-19-2-squid-eol.187436/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>6</slash:comments>
-    </item>
-    <item>
-      <title>useful optimizations to migration from vmware</title>
-      <pubDate>Tue, 08 Dec 2026 02:11:29 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/useful-optimizations-to-migration-from-vmware.187965/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:187965</guid>
-      <author>invalid@example.com (ffsapher2)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>ffsapher2</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">Hello<br />
-<br />
-I would really like to see the ability to search for VMs by their IP address (via the guest agent).<br />
-<br />
-Also, could the QEMU Guest Agent be enabled by default when exporting from ESX?<br />
-<br />
-And what about a heartbeat mechanism via FC (Fibre Channel) to the datastore, similar to how it works in VMware?<br />
-<br />
-It would also be great to be able to export custom fields and tags when importing from VMware.<br />
-<br />
-When importing from VMware, &quot;RAM ballooning&quot; is enabled by default, with the nominal and minimum...<br />
-<br />
-<a href="https://forum.proxmox.com/threads/useful-optimizations-to-migration-from-vmware.187965/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>4</slash:comments>
-    </item>
-    <item>
-      <title>Not able to connect to my Proxmox Server</title>
-      <pubDate>Tue, 08 Dec 2026 00:15:41 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/not-able-to-connect-to-my-proxmox-server.187948/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:187948</guid>
-      <author>invalid@example.com (benjohnson23)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>benjohnson23</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">Hello,<br />
-<br />
-When I enter the IP address of my Proxmox server into my web browser, I am getting an error saying, &quot;This site can&#039;t be reached/took too long to respond/timed out&quot;<br />
-<br />
-Here is my scenario and the steps I took; any help is greatly appreciated. I have never tried this before and am a complete beginner.<br />
-<br />
-1. I used a Windows PC to create a bootable USB with balenaEtcher<br />
-2. I booted the USB on an old iMac and ran through the prompts, creating an IP address (192.168.100.2)<br />
-3. On my Windows PC...<br />
-<br />
-<a href="https://forum.proxmox.com/threads/not-able-to-connect-to-my-proxmox-server.187948/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>7</slash:comments>
-    </item>
-    <item>
-      <title>Joint statement on transition to post-quantum cryptography</title>
-      <pubDate>Tue, 08 Dec 2026 00:03:47 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/joint-statement-on-transition-to-post-quantum-cryptography.187933/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:187933</guid>
-      <author>invalid@example.com (netanel.israelov)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>netanel.israelov</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">Hi Support Team,<br />
-<br />
-Following the recent industry joint statement and U.S. government guidance urging accelerated adoption of NIST Post-Quantum Cryptography (PQC) standards, we are reviewing our supply chain’s cryptographic readiness.<br />
-<br />
-Could you please share information regarding your current status and roadmap for PQC migration? Specifically:<br />
-<br />
-Do your products/services currently support NIST-standardized PQC algorithms?<br />
-<br />
-If not, what is your expected timeline for rolling out PQC support?<br />
-<br />
-Are...<br />
-<br />
-<a href="https://forum.proxmox.com/threads/joint-statement-on-transition-to-post-quantum-cryptography.187933/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>17</slash:comments>
-    </item>
-    <item>
-      <title>New maintenance mode HA settings on 9.3.1 not showing up</title>
-      <pubDate>Mon, 07 Dec 2026 21:47:21 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/new-maintenance-mode-ha-settings-on-9-3-1-not-showing-up.188005/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:188005</guid>
-      <author>invalid@example.com (mikefoley)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>mikefoley</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">You can see by the attached image that I&#039;m running 9.3.1 and I have HA armed. However, the addition button for maintenance mode settings, that I&#039;ve seen on a couple of blogs, isn&#039;t showing up. Any idea why? Thanks!<br />
-<br />
-<a href="https://forum.proxmox.com/attachments/2026-12-07_14-46-10-png.103009/"
-		target="_blank"><img src="https://forum.proxmox.com/data/attachments/102/102705-7d7f94705fd9129541b472078392b246.jpg?hash=sqYUvs_aCq"
-		srcset="https://forum.proxmox.com/data/attachments/102/2x/102705-7d7f94705fd9129541b472078392b246.jpg?hash=sqYUvs_aCq 2x"
-		class="bbImage "
-		style=""
-		alt="2026-12-07_14-46-10.png"
-		title="2026-12-07_14-46-10.png"
-		width="402" height="150" loading="lazy" /></a></div>]]></content:encoded>
-      <slash:comments>3</slash:comments>
-    </item>
-    <item>
-      <title>Problems installing Windows Server after creating the VM, it gives the error below</title>
-      <pubDate>Mon, 07 Dec 2026 21:45:56 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/problems-installing-windows-server-after-creating-the-vm-it-gives-the-error-below.188007/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:188007</guid>
-      <author>invalid@example.com (Elisio)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>Elisio</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">wtpm_setup: Not overwriting existing state file.<br />
-bridge &#039;eno3&#039; is neither a linux nor an OVS bridge!<br />
-kvm: -netdev type=tap,id=net0,ifname=tap100i0,script=/usr/libexec/qemu-server/pve-bridge,downscript=/usr/libexec/qemu-server/pve-bridgedown,vhost=on: network script /usr/libexec/qemu-server/pve-bridge failed with status 512<br />
-stopping swtpm instance (pid 225450) due to QEMU startup error<br />
-TASK ERROR: start failed: QEMU exited with code 1</div>]]></content:encoded>
-      <slash:comments>1</slash:comments>
-    </item>
-    <item>
-      <title>Proxmox mit swap</title>
-      <pubDate>Mon, 07 Dec 2026 21:13:08 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/proxmox-mit-swap.187996/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:187996</guid>
-      <author>invalid@example.com (oHenri)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-ve-deutsch-german.20/"><![CDATA[Proxmox VE (Deutsch/German)]]></category>
-      <dc:creator>oHenri</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">Ich bin neu auf Proxmox, habe momentan einen Server als Versuch mit Proxmox aufgesetzt, mit etwas knappem Memory - hatte grad nicht mehr passendes RAM zur Hand.<br />
-<br />
-Nach dem letzten Update von Proxmox wird nun immer wieder einer der Gäste rausgeworfen. Wenn ich den wieder starte, kickt es einen anderen wieder raus.<br />
-Soweit ich das sehe, passiert das, weil das Memory überläuft - und vermutlich jetzt, weil nach dem Update das System selbst etwas mehr Memory braucht.<br />
-<br />
-Ich habe hier allenthalben...<br />
-<br />
-<a href="https://forum.proxmox.com/threads/proxmox-mit-swap.187996/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>5</slash:comments>
-    </item>
-    <item>
-      <title>Problems installing Windows Server after creating the VM, it gives the error below</title>
-      <pubDate>Mon, 07 Dec 2026 20:31:33 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/problems-installing-windows-server-after-creating-the-vm-it-gives-the-error-below.188008/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:188008</guid>
-      <author>invalid@example.com (Elisio)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>Elisio</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">wtpm_setup: Not overwriting existing state file.<br />
-bridge &#039;eno3&#039; is neither a linux nor an OVS bridge!<br />
-kvm: -netdev type=tap,id=net0,ifname=tap100i0,script=/usr/libexec/qemu-server/pve-bridge,downscript=/usr/libexec/qemu-server/pve-bridgedown,vhost=on: network script /usr/libexec/qemu-server/pve-bridge failed with status 512<br />
-stopping swtpm instance (pid 225450) due to QEMU startup error<br />
-TASK ERROR: start failed: QEMU exited with code 1</div>]]></content:encoded>
-      <slash:comments>0</slash:comments>
-    </item>
-    <item>
-      <title>Migration Windows DCs von VMware zu Proxmox mit ESXi-Importer</title>
-      <pubDate>Mon, 07 Dec 2026 19:57:59 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/migration-windows-dcs-von-vmware-zu-proxmox-mit-esxi-importer.187970/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:187970</guid>
-      <author>invalid@example.com (d147)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-ve-deutsch-german.20/"><![CDATA[Proxmox VE (Deutsch/German)]]></category>
-      <dc:creator>d147</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">Hi Leute,<br />
-<br />
-mir ist klar, dass in solchen Fällen sehr oft empfohlen wird, die (in meinem Fall zwei) DCs auf Proxmox-Seite neu aufzubauen und dann die Rollen zu migrieren,<br />
-<br />
-Mich würde rein technisch trotzdem interessieren: Hat von Euch schon jemand in einem solchen Szenario Windows DCs über den Proxmox-ESXi-Importer quasi einfach wie jeden anderen Windows-Server migriert? Verlief das erfolgreich? Wenn nein: Was konkret was dabei schief gegangen?<br />
-<br />
-Wie gesagt: Ich wäre an praktischen Erfahrungen...<br />
-<br />
-<a href="https://forum.proxmox.com/threads/migration-windows-dcs-von-vmware-zu-proxmox-mit-esxi-importer.187970/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>5</slash:comments>
-    </item>
-    <item>
-      <title>IPAM DHCP address not picked up by client, new NIC gets an IP address</title>
-      <pubDate>Mon, 07 Dec 2026 19:52:24 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/ipam-dhcp-address-not-picked-up-by-client-new-nic-gets-an-ip-address.188006/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:188006</guid>
-      <author>invalid@example.com (improver)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>improver</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">Hello everybody,<br />
-<br />
-I&#039;m struggling with the DHCP functionality within a SDN simple zone.<br />
-<br />
-IPAM shows the MAC of a client and registers an IP address from VNets DHCP range.<br />
-The client does not pick up the IP address.<br />
-<br />
-After reading through the forum, I tried several fixes, but only one fixes the problem:<br />
-<br />
-After adding a second NIC to the vm, the client is picking up an address from IPAM on the new NIC.<br />
-<br />
-So one would guess that this is somehow MAC related, but after rolling back <br />
-to confirm that...<br />
-<br />
-<a href="https://forum.proxmox.com/threads/ipam-dhcp-address-not-picked-up-by-client-new-nic-gets-an-ip-address.188006/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>0</slash:comments>
-    </item>
-    <item>
-      <title>CPU 100% and VM Lockup replacing HDDs with SSDs</title>
-      <pubDate>Mon, 07 Dec 2026 19:11:33 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/cpu-100-and-vm-lockup-replacing-hdds-with-ssds.188004/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:188004</guid>
-      <author>invalid@example.com (DanielDDT)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>DanielDDT</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">Good day,<br />
-<br />
-I&#039;m troubleshooting an issue on a Proxmox cluster where one of my VMs intermittently spikes to <b>100% CPU usage</b>.<br />
-<br />
-The VM is running:<br />
-<br />
-<ul>
-<li data-xf-list-type="ul">Windows Server 2025</li>
-<li data-xf-list-type="ul">Emerson Ovation Green SCADA</li>
-<li data-xf-list-type="ul">Microsoft SQL Server</li>
-<li data-xf-list-type="ul">Cassandra historian database</li>
-</ul>Current VM configuration:<br />
-<br />
-<ul>
-<li data-xf-list-type="ul">VirtIO SCSI Single controller</li>
-<li data-xf-list-type="ul">IO Thread enabled</li>
-<li data-xf-list-type="ul">SSD emulation enabled</li>
-<li data-xf-list-type="ul">Cache mode: No Cache</li>
-<li data-xf-list-type="ul">SQL data stored on a dedicated virtual disk</li>
-<li data-xf-list-type="ul">16 vCPU</li>
-<li data-xf-list-type="ul">~196 GB RAM</li>
-</ul>Underlying...<br />
-<br />
-<a href="https://forum.proxmox.com/threads/cpu-100-and-vm-lockup-replacing-hdds-with-ssds.188004/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>1</slash:comments>
+      <slash:comments>8</slash:comments>
     </item>
     <item>
       <title>Nach zurückspielen der Mariadb-VM kein Zugriff auf DB</title>
-      <pubDate>Mon, 07 Dec 2026 18:19:18 +0000</pubDate>
+      <pubDate>Tue, 08 Dec 2026 14:13:07 +0000</pubDate>
       <link>https://forum.proxmox.com/threads/nach-zur%C3%BCckspielen-der-mariadb-vm-kein-zugriff-auf-db.187999/</link>
       <guid isPermaLink="false">urn:xenforo:thread:187999</guid>
       <author>invalid@example.com (chralt)</author>
@@ -434,7 +190,217 @@ Selbiges hat auch funktioniert. Ich habe Zugriff auf die VM mittels ssh, kann mi
 Was aber nicht funktioniert sind die Zugriffe mit anderen Programmen wie Libreoffice, Msql-Viewer (Android)...<br />
 <br />
 <a href="https://forum.proxmox.com/threads/nach-zur%C3%BCckspielen-der-mariadb-vm-kein-zugriff-auf-db.187999/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>4</slash:comments>
+      <slash:comments>10</slash:comments>
+    </item>
+    <item>
+      <title>smart is unknown</title>
+      <pubDate>Tue, 08 Dec 2026 14:11:19 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/smart-is-unknown.188026/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:188026</guid>
+      <author>invalid@example.com (ravdrak)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-backup-installation-and-configuration.24/"><![CDATA[Proxmox Backup: Installation and configuration]]></category>
+      <dc:creator>ravdrak</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">hi there gurus<br />
+<br />
+we have new server dell r750xs were using hardware raid1 for boot OS &quot;sda&quot; (BOSS-S1 Adapter) and raid5 for other storage &quot;sdb&quot; (PERC H330 Adapter) although the prox ve 9.3.1 installation went running smooth without any issues except this device lacks SMART capability. are these a hardware side firmware issues or is there otherway arounf to fix this? <br />
+<br />
+<br />
+root@fbpve:~# smartctl -a /dev/sda<br />
+smartctl 7.5 2025-04-30 r5714 [x86_64-linux-7.0.14-31-pve] (local build)<br />
+<br />
+=== START OF...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/smart-is-unknown.188026/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>0</slash:comments>
+    </item>
+    <item>
+      <title>passthrough GPUs (an AMD RX 9070xt</title>
+      <pubDate>Tue, 08 Dec 2026 13:54:24 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/passthrough-gpus-an-amd-rx-9070xt.187881/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:187881</guid>
+      <author>invalid@example.com (vigorianer)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
+      <dc:creator>vigorianer</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">I have been using two passthrough GPUs (an AMD RX 6600 and an RX 7900 XTX) for over a year; unfortunately, the 7900 has stopped working. I replaced it with an RX 7900 XT. All AMD drivers are up to date, yet I only see stripes (artifacts) on the passed-through 7900 XT.<br />
+How can I fix this?<br />
+Version 9.2.32</div>]]></content:encoded>
+      <slash:comments>5</slash:comments>
+    </item>
+    <item>
+      <title>e1000 driver hang</title>
+      <pubDate>Tue, 08 Dec 2026 13:25:23 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/e1000-driver-hang.58284/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:58284</guid>
+      <author>invalid@example.com (alatteri)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-ve-networking-and-firewall.17/"><![CDATA[Proxmox VE: Networking and Firewall]]></category>
+      <dc:creator>alatteri</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">In the past week we are seeing random e1000e 0000:00:1f.6 eno1: Detected Hardware Unit Hang failuresacross all our nodes, even different hardware hosts.  Must do a reset of the host.<br />
+<br />
+There are lots of references to this issue going back 5+ years.  Was there a driver change with the latest updates?  We&#039;ve run years with this hardware without issue.  Now just this week its popping up all over.<br />
+<br />
+Kernel Version Linux 5.0.21-2-pve #1 SMP PVE 5.0.21-3 (Thu, 05 Sep 2019 13:56:01 +0200)<br />
+PVE Manager...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/e1000-driver-hang.58284/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>427</slash:comments>
+    </item>
+    <item>
+      <title>VFIO: Firmware has requested this device have a 1:1 IOMMU mapping</title>
+      <pubDate>Tue, 08 Dec 2026 13:19:36 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/vfio-firmware-has-requested-this-device-have-a-1-1-iommu-mapping.184799/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:184799</guid>
+      <author>invalid@example.com (madskills)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
+      <dc:creator>madskills</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">Hi everyone,<br />
+<br />
+I&#039;m hoping someone can help me understand what appears to be a firmware/IOMMU issue affecting GPU passthrough over USB4.<br />
+<br />
+I&#039;ve spent several days troubleshooting this and have ruled out most of the common passthrough problems.<br />
+<br />
+Hardware<br />
+<br />
+Host<br />
+<br />
+Beelink SER10 MAX<br />
+AMD Ryzen AI 9 HX 470 (Strix Point)<br />
+64 GB RAM<br />
+BIOS: GPT.4xx.SERM1.V102.P8COM (2026-01-20)<br />
+<br />
+GPU<br />
+<br />
+NVIDIA GeForce RTX 3090<br />
+Connected through an ADT-Link UT3G USB4 eGPU enclosure<br />
+<br />
+Software<br />
+<br />
+Proxmox VE 9.1<br />
+QEMU 10.1.2<br />
+Tested...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/vfio-firmware-has-requested-this-device-have-a-1-1-iommu-mapping.184799/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>11</slash:comments>
+    </item>
+    <item>
+      <title>Warning : SQL VSS Writer is missing: databases will be backed up in crash-consistent state and transaction log processing will be</title>
+      <pubDate>Tue, 08 Dec 2026 12:33:19 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/warning-sql-vss-writer-is-missing-databases-will-be-backed-up-in-crash-consistent-state-and-transaction-log-processing-will-be.188016/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:188016</guid>
+      <author>invalid@example.com (StRe)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-backup-server-deutsch-german.25/"><![CDATA[Proxmox Backup Server (Deutsch/German)]]></category>
+      <dc:creator>StRe</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">Hallo zusammen,<br />
+<br />
+ich habe meine VMWare-Umgebung zu Proxmox migriert und habe in Veeam nun ein kleines Problem mit einem Backup-Job, welcher eine VM sichert. Seit die VM auf Proxmox ist, wirft mir der neu erstellte Backupjob eine Warnung aus:<br />
+<br />
+Warning : SQL VSS Writer is missing: databases will be backed up in crash-consistent state and transaction log processing will be skipped<br />
+Succeeded : Transaction logs backup will not be possible due to insufficient permissions to update backupset for...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/warning-sql-vss-writer-is-missing-databases-will-be-backed-up-in-crash-consistent-state-and-transaction-log-processing-will-be.188016/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>5</slash:comments>
+    </item>
+    <item>
+      <title>sync group vm failed: error trying to connect: error connecting - tcp connect error: deadline has elapsed</title>
+      <pubDate>Tue, 08 Dec 2026 12:31:05 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/sync-group-vm-failed-error-trying-to-connect-error-connecting-tcp-connect-error-deadline-has-elapsed.80388/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:80388</guid>
+      <author>invalid@example.com (Rainerle)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-backup-installation-and-configuration.24/"><![CDATA[Proxmox Backup: Installation and configuration]]></category>
+      <dc:creator>Rainerle</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">Hi,<br />
+<br />
+playing around with PBS v1.0-5 using a sync job against a remote second installation with the same version.<br />
+<br />
+Versions:<br />
+
+	
+	
+
+
+<div class="bbCodeBlock bbCodeBlock--screenLimited bbCodeBlock--code">
+	<div class="bbCodeBlock-title">
+		Code:
+	</div>
+	<div class="bbCodeBlock-content" dir="ltr">
+		<pre class="bbCodeCode" dir="ltr" data-xf-init="code-block" data-lang=""><code>proxmox-backup: 1.0-4 (running kernel: 5.4.78-1-pve)
+proxmox-backup-server: 1.0.5-1 (running version: 1.0.5)
+pve-kernel-5.4: 6.3-3
+pve-kernel-helper: 6.3-3
+pve-kernel-5.4.78-2-pve: 5.4.78-2
+pve-kernel-5.4.78-1-pve: 5.4.78-1
+pve-kernel-5.4.65-1-pve: 5.4.65-1
+ifupdown2: 3.0.0-1+pve3
+libjs-extjs: 6.0.1-10
+proxmox-backup-docs: 1.0.4-1
+proxmox-backup-client: 1.0.5-1...</code></pre>
+	</div>
+</div><br />
+<a href="https://forum.proxmox.com/threads/sync-group-vm-failed-error-trying-to-connect-error-connecting-tcp-connect-error-deadline-has-elapsed.80388/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>25</slash:comments>
+    </item>
+    <item>
+      <title>Setting up Proxmox VE for the first time, what should I know before I start?</title>
+      <pubDate>Tue, 08 Dec 2026 11:41:43 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/setting-up-proxmox-ve-for-the-first-time-what-should-i-know-before-i-start.188009/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:188009</guid>
+      <author>invalid@example.com (marryanne)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
+      <dc:creator>marryanne</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">Hey everyone, I&#039;m planning to install Proxmox VE on a spare machine at home to run a few VMs and containers. I&#039;ve gone through the docs, but I&#039;d like to hear from people who&#039;ve actually done it. Any mistakes to avoid during installation, like disk layout or network setup? My main use is a staging VM where I can test <a href="https://americandesignagencyllc.com/blog/web-design-trends/" target="_blank" class="link link--external" rel="nofollow ugc noopener">web design trends</a> before pushing them to my live site, so I want the setup to be stable and easy to back up. How did you configure your storage and backups, and what do you...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/setting-up-proxmox-ve-for-the-first-time-what-should-i-know-before-i-start.188009/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>3</slash:comments>
+    </item>
+    <item>
+      <title>Problems installing Windows Server after creating the VM, it gives the error below</title>
+      <pubDate>Tue, 08 Dec 2026 10:57:44 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/problems-installing-windows-server-after-creating-the-vm-it-gives-the-error-below.188008/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:188008</guid>
+      <author>invalid@example.com (Elisio)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
+      <dc:creator>Elisio</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">wtpm_setup: Not overwriting existing state file.<br />
+bridge &#039;eno3&#039; is neither a linux nor an OVS bridge!<br />
+kvm: -netdev type=tap,id=net0,ifname=tap100i0,script=/usr/libexec/qemu-server/pve-bridge,downscript=/usr/libexec/qemu-server/pve-bridgedown,vhost=on: network script /usr/libexec/qemu-server/pve-bridge failed with status 512<br />
+stopping swtpm instance (pid 225450) due to QEMU startup error<br />
+TASK ERROR: start failed: QEMU exited with code 1</div>]]></content:encoded>
+      <slash:comments>1</slash:comments>
+    </item>
+    <item>
+      <title>Croit have new nvme OSD for preview</title>
+      <pubDate>Tue, 08 Dec 2026 10:26:41 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/croit-have-new-nvme-osd-for-preview.187510/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:187510</guid>
+      <author>invalid@example.com (DamienDye)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
+      <dc:creator>DamienDye</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">Hi all,<br />
+<br />
+We’ve released a preview of FlashStore, croit’s Rust-based Ceph OSD for NVMe. It’s a drop-in replacement for the standard OSD. We think it could make a big difference to Ceph performance in hyper-converged Proxmox setups, so we’d really value feedback from Proxmox users.<br />
+<br />
+It’s packaged for several distributions, including Debian Trixie, which is what Proxmox VE 9 is based on. If you’re interested, please give it a try and let us know how you get on.<br />
+<br />
+Packages...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/croit-have-new-nvme-osd-for-preview.187510/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>6</slash:comments>
+    </item>
+    <item>
+      <title>Proxmox Datacenter Manager (PDM): Architectural question regarding direct client connections vs. proxying via PDM</title>
+      <pubDate>Tue, 08 Dec 2026 10:24:11 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/proxmox-datacenter-manager-pdm-architectural-question-regarding-direct-client-connections-vs-proxying-via-pdm.188022/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:188022</guid>
+      <author>invalid@example.com (devaux)</author>
+      <category domain="https://forum.proxmox.com/forums/datacenter-manager-installation-and-configuration.28/"><![CDATA[Datacenter Manager: Installation and configuration]]></category>
+      <dc:creator>devaux</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">Hello everyone,<br />
+<br />
+I have a question regarding the long-term architectural vision for the Proxmox Datacenter Manager (PDM), specifically concerning how connections <b>between the admin workstation, PDM, and the managed nodes (PVE/PBS) are handled.<br />
+<br />
+Our current setup: </b>We have deployed PDM so that it communicates with our PVE and PBS instances over a private VPN mesh network (NetBird). Our admin workstations, however, are <i>not</i> part of this mesh network. They only have access to the PDM...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/proxmox-datacenter-manager-pdm-architectural-question-regarding-direct-client-connections-vs-proxying-via-pdm.188022/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>0</slash:comments>
     </item>
   </channel>
 </rss>
