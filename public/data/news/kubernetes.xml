@@ -1,4 +1,73 @@
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Kubernetes Blog</title><link>https://kubernetes.io/</link><description>The Kubernetes blog is used by the project to communicate new features, community reports, and any news that might be relevant to the Kubernetes community.</description><generator>Hugo -- gohugo.io</generator><language>en</language><image><url>https://raw.githubusercontent.com/kubernetes/kubernetes/master/logo/logo.png</url><title>The Kubernetes project logo</title><link>https://kubernetes.io/</link></image><atom:link href="https://kubernetes.io/feed.xml" rel="self" type="application/rss+xml"/><item><title>Beyond CPU Utilization: Using PSI to Diagnose Kubernetes Resource Contention</title><link>https://kubernetes.io/blog/2026/12/01/using-psi-to-diagnose-kubernetes-resource-contention/</link><pubDate>Tue, 01 Dec 2026 10:00:00 -0800</pubDate><guid>https://kubernetes.io/blog/2026/12/01/using-psi-to-diagnose-kubernetes-resource-contention/</guid><description>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Kubernetes Blog</title><link>https://kubernetes.io/</link><description>The Kubernetes blog is used by the project to communicate new features, community reports, and any news that might be relevant to the Kubernetes community.</description><generator>Hugo -- gohugo.io</generator><language>en</language><image><url>https://raw.githubusercontent.com/kubernetes/kubernetes/master/logo/logo.png</url><title>The Kubernetes project logo</title><link>https://kubernetes.io/</link></image><atom:link href="https://kubernetes.io/feed.xml" rel="self" type="application/rss+xml"/><item><title>Kueue Now Works with Karpenter: Capacity-Aware Admission with CapacityBuffers</title><link>https://kubernetes.io/blog/2026/12/08/kueue-karpenter-capacitybuffers/</link><pubDate>Tue, 08 Dec 2026 10:00:00 -0800</pubDate><guid>https://kubernetes.io/blog/2026/12/08/kueue-karpenter-capacitybuffers/</guid><description>
+&lt;p>Many teams run batch and AI/ML workloads on clusters that grow and shrink with demand.
+&lt;a href="https://kueue.sigs.k8s.io/">Kueue&lt;/a> decides when those workloads can start,
+and an autoscaler such as &lt;a href="https://karpenter.sh/">Karpenter&lt;/a> adds the nodes they need.
+Until now, Kueue could admit a job before Karpenter had the nodes for it, because Kueue had no way to ask Karpenter for capacity and wait until it was ready.&lt;/p>
+&lt;p>Kueue v0.21 adds a &lt;a href="https://kueue.sigs.k8s.io/docs/concepts/admission_check/capacity_buffer/">CapacityBuffer admission check&lt;/a>, an alpha feature that closes this gap.
+Kueue now asks the autoscaler for capacity through the
+&lt;a href="https://github.com/kubernetes/autoscaler/tree/master/cluster-autoscaler/apis/capacitybuffer">CapacityBuffer&lt;/a> API,
+which Karpenter supports, and admits a workload only after Karpenter reports that it has room for it.&lt;/p>
+&lt;h2 id="quota-is-not-capacity">Quota is not capacity&lt;a class="td-heading-self-link" href="#quota-is-not-capacity" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>Kueue admits a workload when its ClusterQueue has enough quota for it.
+Quota is a budget: it says how much CPU, GPUs, or other resources a team may use, not how many nodes exist right now.
+On a cluster that scales with demand, the nodes for that quota may not exist yet.
+For example, a team can have quota for 16 GPUs while the cluster has no GPU nodes at all, because they are only added when needed.&lt;/p>
+&lt;p>When Kueue admits such a workload, the job starts and creates its Pods, but there is nowhere to run them yet.
+The Pods stay &lt;code>Pending&lt;/code> until the new nodes are ready, and while they wait, the workload holds quota that other workloads in the queue could have used.
+For a distributed training job, whose workers only make progress together, it is worse: the workers that start first sit idle on expensive accelerators until the nodes for the other workers are ready.&lt;/p>
+&lt;p>Kueue already solves this for &lt;a href="https://github.com/kubernetes/autoscaler/tree/master/cluster-autoscaler">Cluster Autoscaler&lt;/a>
+with the &lt;a href="https://kueue.sigs.k8s.io/docs/concepts/admission_check/provisioning_request/">ProvisioningRequest admission check&lt;/a>:
+Kueue asks Cluster Autoscaler for the capacity and admits the workload once it is provisioned.
+Karpenter does not implement ProvisioningRequest, so clusters that use Karpenter had no way to make Kueue wait for capacity.
+The CapacityBuffer admission check brings the same idea to Karpenter.&lt;/p>
+&lt;h2 id="how-it-works">How it works&lt;a class="td-heading-self-link" href="#how-it-works" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>A CapacityBuffer asks an autoscaler to keep room in the cluster for a number of Pods with a given shape.
+The CapacityBuffer admission check uses it to make Kueue wait for capacity:&lt;/p>
+&lt;ol>
+&lt;li>Kueue reserves quota for the workload, as usual.&lt;/li>
+&lt;li>Kueue creates a CapacityBuffer for the workload's Pods.&lt;/li>
+&lt;li>Karpenter sees the &lt;a href="https://karpenter.sh/docs/concepts/capacitybuffers/">CapacityBuffer&lt;/a> and tries to make room for the Pods, adding nodes if needed.&lt;/li>
+&lt;li>Once Karpenter reports that the buffer has room, Kueue admits the workload, and the job starts on that capacity.
+If the capacity does not arrive before the configured timeout, Kueue releases the quota so other workloads can use it,
+puts the workload back in the queue, and tries again later.&lt;/li>
+&lt;/ol>
+&lt;p>The &lt;a href="https://kueue.sigs.k8s.io/docs/concepts/admission_check/capacity_buffer/">CapacityBuffer admission check documentation&lt;/a> describes the details,
+such as which parts of a workload get a CapacityBuffer and the states the check goes through.&lt;/p>
+&lt;h2 id="getting-started">Getting started&lt;a class="td-heading-self-link" href="#getting-started" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>You need Kueue v0.21 or later, with the alpha APIs installed and the &lt;code>CapacityBufferACC&lt;/code> feature gate
+&lt;a href="https://kueue.sigs.k8s.io/docs/concepts/admission_check/capacity_buffer/#enable-the-capacitybuffer-admission-check">enabled&lt;/a>,
+and Karpenter v1.14 or later, with its alpha &lt;code>CapacityBuffer&lt;/code>
+&lt;a href="https://karpenter.sh/docs/reference/settings/#feature-gates">feature gate&lt;/a> enabled.&lt;/p>
+&lt;p>The setup is small. A CapacityBufferConfig says which resources need capacity first and how long to wait for it:&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-yaml" data-lang="yaml">&lt;span class="line">&lt;span class="cl">&lt;span class="nt">apiVersion&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">kueue.x-k8s.io/v1alpha1&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w">&lt;/span>&lt;span class="nt">kind&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">CapacityBufferConfig&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w">&lt;/span>&lt;span class="nt">metadata&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">name&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">capacity-buffer-config&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w">&lt;/span>&lt;span class="nt">spec&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">managedResources&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>- &lt;span class="l">nvidia.com/gpu&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">timeoutSeconds&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="m">600&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>&lt;code>timeoutSeconds&lt;/code> is optional. If it is unset, Kueue waits for the capacity without a limit.
+Set it long enough to cover how long new nodes take to start in your cluster.&lt;/p>
+&lt;p>An AdmissionCheck with the &lt;code>kueue.x-k8s.io/capacity-buffer&lt;/code> controller refers to it, and a ClusterQueue lists that AdmissionCheck.
+From then on, Kueue waits for Karpenter's capacity before it admits workloads that request GPUs from that ClusterQueue.
+The &lt;a href="https://kueue.sigs.k8s.io/docs/concepts/admission_check/capacity_buffer/">documentation&lt;/a> has the complete setup and an example Job.&lt;/p>
+&lt;h2 id="what-s-next">What's next&lt;a class="td-heading-self-link" href="#what-s-next" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>The CapacityBuffer admission check is alpha, and the &lt;a href="https://kueue.sigs.k8s.io/docs/concepts/admission_check/capacity_buffer/#limitations">documentation&lt;/a> lists its current limitations.
+Upstream work on CapacityBuffers would improve the integration:&lt;/p>
+&lt;ul>
+&lt;li>Today, Kueue deletes a workload's CapacityBuffer once the workload's Pods are created.
+&lt;a href="https://github.com/kubernetes/autoscaler/issues/9774">Capped CapacityBuffers&lt;/a> would let the autoscaler count the workload's own Pods against the buffer,
+so Kueue could keep the buffer for as long as the workload runs.&lt;/li>
+&lt;li>Each autoscaler currently reports CapacityBuffer status in its own way, and Karpenter's can say that a buffer has room while its new nodes are still starting.
+A common status condition across autoscalers would report capacity only on nodes that are ready to run Pods,
+so Kueue could read the same signal from any autoscaler that implements CapacityBuffers.&lt;/li>
+&lt;li>Karpenter does not yet report whether missing capacity is only temporarily unavailable or cannot be provisioned at all,
+so Kueue cannot decide whether a workload should keep waiting or be rejected, and waits until the timeout.
+A &lt;a href="https://github.com/kubernetes-sigs/karpenter/issues/3223">signal for capacity that cannot be provisioned&lt;/a> would let Kueue reject such workloads instead of waiting.&lt;/li>
+&lt;/ul>
+&lt;h2 id="get-involved">Get involved&lt;a class="td-heading-self-link" href="#get-involved" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>The design is described in &lt;a href="https://github.com/kubernetes-sigs/kueue/tree/main/keps/5133-capacity-buffer-support">KEP-5133&lt;/a>.
+If you try the feature, feedback is very welcome, whether it works well for you or you run into problems.
+You can share it in the &lt;a href="https://github.com/kubernetes-sigs/kueue/issues">Kueue&lt;/a>
+or &lt;a href="https://github.com/kubernetes-sigs/karpenter/issues">Karpenter&lt;/a> repositories,
+or in the &lt;a href="https://kubernetes.slack.com/messages/wg-batch">#wg-batch&lt;/a>
+or &lt;a href="https://kubernetes.slack.com/archives/C02SFFZSA2K">#karpenter&lt;/a> channels on Kubernetes Slack.&lt;/p></description></item><item><title>Beyond CPU Utilization: Using PSI to Diagnose Kubernetes Resource Contention</title><link>https://kubernetes.io/blog/2026/12/01/using-psi-to-diagnose-kubernetes-resource-contention/</link><pubDate>Tue, 01 Dec 2026 10:00:00 -0800</pubDate><guid>https://kubernetes.io/blog/2026/12/01/using-psi-to-diagnose-kubernetes-resource-contention/</guid><description>
 &lt;p>I work on latency-sensitive AI inference services, where understanding why
 requests slow down matters. CPU utilization is one of the first things I check
 when investigating performance issues. But it doesn't tell me whether workloads
@@ -7766,123 +7835,4 @@ alt="A line graph comparing the kubelet CPU usage rate over elapsed time with th
 &lt;li>Yati Padia (&lt;a href="https://github.com/yati1998">yati1998&lt;/a>)&lt;/li>
 &lt;/ul>
 &lt;p>For those interested in getting involved with the design and development of CSI or any part of the Kubernetes Storage system, join the &lt;a href="https://github.com/kubernetes/community/tree/master/sig-storage">Kubernetes Storage Special Interest Group&lt;/a> (SIG). We always welcome new contributors.&lt;/p>
-&lt;p>We also hold regular &lt;a href="https://github.com/kubernetes/community/tree/master/wg-data-protection">Data Protection Working Group meetings&lt;/a>. New attendees are welcome to join our discussions.&lt;/p></description></item><item><title>Kubernetes v1.36: More Drivers, New Features, and the Next Era of DRA</title><link>https://kubernetes.io/blog/2026/05/07/kubernetes-v1-36-dra-136-updates/</link><pubDate>Thu, 07 May 2026 10:35:00 -0800</pubDate><guid>https://kubernetes.io/blog/2026/05/07/kubernetes-v1-36-dra-136-updates/</guid><description>
-&lt;p>Dynamic Resource Allocation (DRA) has fundamentally changed how platform administrators handle hardware
-accelerators and specialized resources in Kubernetes. In the v1.36 release, DRA
-continues to mature, bringing a wave of feature graduations, critical usability
-improvements, and new capabilities that extend the flexibility of DRA to native
-resources like memory and CPU, and support for ResourceClaims in PodGroups.&lt;/p>
-&lt;p>Driver availability continues to expand. Beyond specialized compute accelerators,
-the ecosystem includes support for networking and other hardware types,
-reflecting a move toward a more robust, hardware-agnostic infrastructure.&lt;/p>
-&lt;p>Whether you are managing massive fleets of GPUs, need better handling of failures,
-or simply looking for better ways to define resource fallback options, the upgrades
-to DRA in 1.36 have something for you. Let's dive into the new features and graduations!&lt;/p>
-&lt;h2 id="feature-graduations">Feature graduations&lt;a class="td-heading-self-link" href="#feature-graduations" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>The community has been hard at work stabilizing core DRA concepts. In Kubernetes 1.36,
-several highly anticipated features have graduated to Beta and Stable.&lt;/p>
-&lt;h3 id="prioritized-list">Prioritized list (stable)&lt;a class="td-heading-self-link" href="#prioritized-list" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Hardware heterogeneity is a reality in most clusters. With the
-&lt;a href="https://kubernetes.io/docs/concepts/resource-management/dynamic-resource-allocation/dra-api/#prioritized-list">Prioritized list&lt;/a>
-feature, you can confidently define fallback preferences when requesting
-devices. Instead of hardcoding a request for a specific device model, you can specify an
-ordered list of preferences (e.g., &amp;quot;Give me an H100, but if none are available, fall back
-to an A100&amp;quot;). The scheduler will evaluate these requests in order, drastically improving
-scheduling flexibility and cluster utilization.&lt;/p>
-&lt;h3 id="extended-resource">Extended resource support (beta)&lt;a class="td-heading-self-link" href="#extended-resource" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>As DRA becomes the standard for resource allocation, bridging the gap with legacy systems
-is crucial. The DRA
-&lt;a href="https://kubernetes.io/docs/concepts/resource-management/dynamic-resource-allocation/dra-features/#extended-resource">Extended resource&lt;/a>
-feature allows users to request resources via traditional extended resources on a Pod.
-This allows for a gradual transition to DRA, meaning cluster operators can migrate clusters
-to DRA but let application developers adopt the ResourceClaim API on their own schedule.&lt;/p>
-&lt;h3 id="partitionable-devices">Partitionable devices (beta)&lt;a class="td-heading-self-link" href="#partitionable-devices" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Hardware accelerators are powerful, and sometimes a single workload doesn't need an
-entire device. The
-&lt;a href="https://kubernetes.io/docs/concepts/resource-management/dynamic-resource-allocation/dra-features/#partitionable-devices">Partitionable devices&lt;/a>
-feature, provides native DRA support for dynamically carving physical hardware into smaller,
-logical instances (such as Multi-Instance GPUs) based on workload demands. This allows
-administrators to safely and efficiently share expensive accelerators across multiple Pods.&lt;/p>
-&lt;h3 id="device-taints">Device taints (beta)&lt;a class="td-heading-self-link" href="#device-taints" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Just as you can taint a Kubernetes Node, you can apply taints directly to specific DRA
-devices.
-&lt;a href="https://kubernetes.io/docs/concepts/resource-management/dynamic-resource-allocation/device-taints/#device-taints-and-tolerations">Device taints and tolerations&lt;/a>
-empower cluster administrators to manage hardware more effectively. You can taint faulty
-devices to prevent them from being allocated to standard claims, or reserve specific hardware
-for dedicated teams, specialized workloads, and experiments. Ultimately, only Pods with
-matching tolerations are permitted to claim these tainted devices.&lt;/p>
-&lt;h3 id="device-binding-conditions">Device binding conditions (beta)&lt;a class="td-heading-self-link" href="#device-binding-conditions" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>To improve scheduling reliability, the Kubernetes scheduler can use the
-&lt;a href="https://kubernetes.io/docs/concepts/resource-management/dynamic-resource-allocation/how-dra-works/#device-binding-conditions">Binding conditions&lt;/a>
-feature to delay committing a Pod to a Node until its required external resources—such as attachable
-devices or FPGAs—are fully prepared. By explicitly modeling resource readiness, this
-prevents premature assignments that can lead to Pod failures, ensuring a much more robust
-and predictable deployment process.&lt;/p>
-&lt;h3 id="device-health-monitoring">Resource health status (beta)&lt;a class="td-heading-self-link" href="#device-health-monitoring" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Knowing when a device has failed or become unhealthy is critical for workloads running on
-specialized hardware. With
-&lt;a href="https://kubernetes.io/docs/concepts/resource-management/dynamic-resource-allocation/dra-observability/#device-health-monitoring">Resource health status&lt;/a>,
-Kubernetes expose device health information directly in the Pod status, giving users and
-controllers crucial visibility to quickly identify and react to hardware failures. The
-feature includes support for human-readable health status messages, making it
-significantly easier to diagnose issues without the need to dive into complex driver logs.&lt;/p>
-&lt;h2 id="new-features">New Features&lt;a class="td-heading-self-link" href="#new-features" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>Beyond stabilizing existing capabilities, v1.36 introduces foundational new features
-that expand what DRA can do. These are alpha features, so they are behind feature gates
-that are disabled by default.&lt;/p>
-&lt;h3 id="workload-resourceclaims">ResourceClaim support for workloads&lt;a class="td-heading-self-link" href="#workload-resourceclaims" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>To optimize large-scale AI/ML workloads that rely on strict topological scheduling, the
-&lt;a href="https://kubernetes.io/docs/concepts/resource-management/dynamic-resource-allocation/dra-api/#workload-resource-claims">ResourceClaim support for workloads&lt;/a>
-feature enables Kubernetes to seamlessly manage shared resources across massive sets
-of Pods. By associating ResourceClaims or ResourceClaimTemplates with PodGroups,
-this feature eliminates previous scaling bottlenecks, such as the limit on the
-number of pods that can share a claim, and removes the burden of manual claim
-management from specialized orchestrators.&lt;/p>
-&lt;h3 id="node-allocatable-resources">Node allocatable resources&lt;a class="td-heading-self-link" href="#node-allocatable-resources" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Why should DRA only be for external accelerators? In v1.36, we are introducing the first
-iteration of using the DRA APIs to manage &lt;em>node allocatable&lt;/em> infrastructure resources (like CPU and
-memory). By bringing CPU and memory allocation under the DRA umbrella with the DRA
-&lt;a href="https://kubernetes.io/docs/concepts/resource-management/dynamic-resource-allocation/how-dra-works/#node-allocatable-resources">Node allocatable resources&lt;/a>
-feature, users can leverage DRA's advanced placement, NUMA-awareness, and prioritization
-semantics for standard compute resources, paving the way for incredibly fine-grained
-performance tuning.&lt;/p>
-&lt;h3 id="resource-pool-status">DRA resource availability visibility&lt;a class="td-heading-self-link" href="#resource-pool-status" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>One of the most requested features from cluster administrators has been better visibility
-into hardware capacity. The new
-&lt;a href="https://kubernetes.io/docs/concepts/resource-management/dynamic-resource-allocation/dra-observability/#resource-pool-status">Resource pool status&lt;/a>
-feature allows you to query the availability of devices in DRA resource pools. By creating a
-&lt;code>ResourcePoolStatusRequest&lt;/code> object, you get a point-in-time snapshot of device counts
-— total, allocated, available, and unavailable — for each pool managed by a given
-driver. This enables better integration with dashboards and capacity planning tools.&lt;/p>
-&lt;h3 id="list-type-attributes">List types for attributes&lt;a class="td-heading-self-link" href="#list-type-attributes" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>ResourceClaim constraint evaluation has changed to work better with scalar
-and list values:
-&lt;code>matchAttribute&lt;/code> now checks for a non-empty intersection, and
-&lt;code>distinctAttribute&lt;/code> checks for pairwise disjoint values.&lt;/p>
-&lt;p>An &lt;code>includes()&lt;/code> function in CEL has also been introduced,
-that lets device selectors keep working more easily when an attribute
-changes between scalar and list representations.
-(The &lt;code>includes()&lt;/code> function is only available in DRA
-contexts for expression evaluation).&lt;/p>
-&lt;h3 id="deterministic-device-selection">Deterministic device selection&lt;a class="td-heading-self-link" href="#deterministic-device-selection" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>The Kubernetes scheduler has been updated to evaluate devices using lexicographical
-ordering based on resource pool and ResourceSlice names. This change empowers drivers
-to proactively influence the scheduling process, leading to improved throughput and
-more optimal scheduling decisions. The ResourceSlice controller toolkit automatically
-generates names that reflect the exact device ordering specified by the driver author.&lt;/p>
-&lt;h3 id="device-metadata">Discoverable device metadata in containers&lt;a class="td-heading-self-link" href="#device-metadata" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Workloads running on nodes with DRA devices often need to discover details about
-their allocated devices, such as PCI bus addresses or network
-interface configuration, without querying the Kubernetes API. With
-&lt;a href="https://kubernetes.io/docs/concepts/resource-management/dynamic-resource-allocation/dra-features/#device-metadata">Device metadata&lt;/a>,
-Kubernetes defines a standard protocol for how DRA drivers expose device
-attributes to containers as versioned JSON files at well-known paths. Drivers
-built with the
-&lt;a href="https://pkg.go.dev/k8s.io/dynamic-resource-allocation/kubeletplugin">DRA kubelet plugin library&lt;/a>
-get this behavior transparently; they just provide the metadata and the
-library handles file layout, CDI bind-mounts, versioning, and lifecycle. This
-gives applications a consistent, driver-independent way to discover and
-consume device metadata, eliminating the need for custom controllers or
-looking up ResourceSlice objects to get metadata via attributes.&lt;/p>
-&lt;h2 id="what-s-next">What’s next?&lt;a class="td-heading-self-link" href="#what-s-next" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>This release introduced a wealth of new Dynamic Resource Allocation (DRA) features,
-and the momentum is only building. As we look ahead, our roadmap focuses on maturing
-existing features toward beta and stable releases while hardening DRA’s performance,
-scalability, and reliability. A key priority over the coming cycles will be deep
-integration with &lt;em>workload aware&lt;/em> and &lt;em>topology aware scheduling&lt;/em>.&lt;/p>
-&lt;p>A big goal for us is to migrate users from Device Plugin to DRA, and we want
-you involved. Whether you are currently maintaining a driver or are just beginning
-to explore the possibilities, your input is vital. Partner with us to shape the next
-generation of resource management. Reach out today to collaborate on development,
-share feedback, or start building your first DRA driver.&lt;/p>
-&lt;h2 id="getting-involved">Getting involved&lt;a class="td-heading-self-link" href="#getting-involved" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>A good starting point is joining the WG Device Management
-&lt;a href="https://kubernetes.slack.com/archives/C0409NGC1TK">Slack channel&lt;/a> and
-&lt;a href="https://docs.google.com/document/d/1qxI87VqGtgN7EAJlqVfxx86HGKEAc2A3SKru8nJHNkQ/edit?tab=t.0#heading=h.tgg8gganowxq">meetings&lt;/a>,
-which happen at Americas/EMEA and EMEA/APAC friendly time slots.&lt;/p>
-&lt;p>Not all enhancement ideas are tracked as issues yet, so come talk to us if you want to help or have some ideas yourself!
-We have work to do at all levels, from difficult core changes to usability enhancements in kubectl, which could be picked up by newcomers.&lt;/p></description></item></channel></rss>
+&lt;p>We also hold regular &lt;a href="https://github.com/kubernetes/community/tree/master/wg-data-protection">Data Protection Working Group meetings&lt;/a>. New attendees are welcome to join our discussions.&lt;/p></description></item></channel></rss>
