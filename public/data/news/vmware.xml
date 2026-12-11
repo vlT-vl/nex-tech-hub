@@ -12,7 +12,7 @@
 	<atom:link href="https://blogs.vmware.com/feed" rel="self" type="application/rss+xml" />
 	<link>https://blogs.vmware.com/</link>
 	<description>VMware Blogs</description>
-	<lastBuildDate>Thu, 10 Dec 2026 09:07:52 +0000</lastBuildDate>
+	<lastBuildDate>Thu, 10 Dec 2026 21:07:21 +0000</lastBuildDate>
 	<language>en-US</language>
 	<sy:updatePeriod>
 	hourly	</sy:updatePeriod>
@@ -20,6 +20,1290 @@
 	1	</sy:updateFrequency>
 	<generator>https://wordpress.org/?v=6.8.13</generator>
 <site xmlns="com-wordpress:feed-additions:1">237817777</site>	<item>
+		<title>Navigating CVE-2026-142748 (“NemesIIS”): Putting Your VMware Cloud Foundation Toolkit to Work</title>
+		<link>https://blogs.vmware.com/cloud-foundation/2026/12/10/navigating-cve-2026-142748-nemesiis-putting-your-vmware-cloud-foundation-toolkit-to-work/</link>
+		
+		<dc:creator><![CDATA[john nicholson]]></dc:creator>
+		<pubDate>Thu, 10 Dec 2026 21:03:48 +0000</pubDate>
+				<category><![CDATA[Cloud Infrastructure]]></category>
+		<guid isPermaLink="false">https://blogs.vmware.com/?p=10115984</guid>
+
+					<description><![CDATA[<img width="1023" height="473" src="https://blogs.vmware.com/wp-content/uploads/2026/12/Ops-service-Discovery.png?w=1023" class="attachment-large size-large wp-post-image" alt="" decoding="async" fetchpriority="high" srcset="https://blogs.vmware.com/wp-content/uploads/2026/12/Ops-service-Discovery.png 1023w, https://blogs.vmware.com/wp-content/uploads/2026/12/Ops-service-Discovery.png?resize=320,148 320w, https://blogs.vmware.com/wp-content/uploads/2026/12/Ops-service-Discovery.png?resize=768,355 768w, https://blogs.vmware.com/wp-content/uploads/2026/12/Ops-service-Discovery.png?resize=600,277 600w" sizes="(max-width: 1023px) 100vw, 1023px" /><p>Work When a critical vulnerability like CVE-2026-142748 (&#8220;NemesIIS&#8221;) is disclosed, security and infrastructure teams immediately face the same checklist: Where is this running in our environment? How do we reduce exposure while we test and roll out updates? How do we make sure patching or investigating a suspicious host does not create a bigger outage? &#8230; <a href="https://blogs.vmware.com/cloud-foundation/2026/12/10/navigating-cve-2026-142748-nemesiis-putting-your-vmware-cloud-foundation-toolkit-to-work/">Continued</a></p>
+<p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/10/navigating-cve-2026-142748-nemesiis-putting-your-vmware-cloud-foundation-toolkit-to-work/">Navigating CVE-2026-142748 (“NemesIIS”): Putting Your VMware Cloud Foundation Toolkit to Work</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[<img width="1023" height="473" src="https://blogs.vmware.com/wp-content/uploads/2026/12/Ops-service-Discovery.png?w=1023" class="attachment-large size-large wp-post-image" alt="" decoding="async" srcset="https://blogs.vmware.com/wp-content/uploads/2026/12/Ops-service-Discovery.png 1023w, https://blogs.vmware.com/wp-content/uploads/2026/12/Ops-service-Discovery.png?resize=320,148 320w, https://blogs.vmware.com/wp-content/uploads/2026/12/Ops-service-Discovery.png?resize=768,355 768w, https://blogs.vmware.com/wp-content/uploads/2026/12/Ops-service-Discovery.png?resize=600,277 600w" sizes="(max-width: 1023px) 100vw, 1023px" /><p>Work</p>
+<p>When a critical vulnerability like <strong>CVE-2026-142748 (&#8220;NemesIIS&#8221;)</strong> is disclosed, security and infrastructure teams immediately face the same checklist:</p>
+<ul class="wp-block-list">
+<li><em>Where is this running in our environment?</em></li>
+<li><em>How do we reduce exposure while we test and roll out updates?</em></li>
+<li><em>How do we make sure patching or investigating a suspicious host does not create a bigger outage?</em><em><br /></em></li>
+</ul>
+<p>Microsoft released security updates on December 8 addressing this critical ASP.NET on .NET Framework vulnerability affecting IIS workloads, and patching followed by a restart remains the primary fix. The operational challenge in most enterprises is that IIS and ASP.NET power far more than public-facing websites: they often sit quietly behind internal portals, legacy line-of-business apps, and collaboration or remote access services.</p>
+<p>If you are running <strong>VMware Cloud Foundation<img decoding="async" src="https://s.w.org/images/core/emoji/16.0.1/72x72/2122.png" alt="&#x2122;" class="wp-smiley" style="height: 1em; max-height: 1em;" /> (VCF)</strong>, you don&#8217;t need to scramble for new point tools to manage that operational risk. VCF includes built-in capabilities like VCF Operations, VCF Operations for Networks, and vSAN<img decoding="async" src="https://s.w.org/images/core/emoji/16.0.1/72x72/2122.png" alt="&#x2122;" class="wp-smiley" style="height: 1em; max-height: 1em;" /> Data Protection, while additional advanced services such as vDefend<img decoding="async" src="https://s.w.org/images/core/emoji/16.0.1/72x72/2122.png" alt="&#x2122;" class="wp-smiley" style="height: 1em; max-height: 1em;" />, Avi Load Balancer<img decoding="async" src="https://s.w.org/images/core/emoji/16.0.1/72x72/2122.png" alt="&#x2122;" class="wp-smiley" style="height: 1em; max-height: 1em;" />, and VMware Live Recovery<img decoding="async" src="https://s.w.org/images/core/emoji/16.0.1/72x72/2122.png" alt="&#x2122;" class="wp-smiley" style="height: 1em; max-height: 1em;" /> (VLR) can be licensed separately to enhance your security, load balancing, and recovery capabilities. Here is a quick overview of the capabilities in your platform that you can use today.</p>
+<h3 class="wp-block-heading">1. Find Every IIS Workload</h3>
+<p>You can&#8217;t patch or protect what you don&#8217;t know you have. VCF gives you multiple ways to cross-check your inventory across compute, OS, and network layers:</p>
+<ul class="wp-block-list">
+<li><strong>VCF Operations Service and Application Discovery:</strong> IIS is supported out of the box in Service Discovery (alongside related workloads like SharePoint and Exchange). You can view and configure this under <strong>Operate → Administration → Configurations → Applications and Services → Service Discovery</strong> to get an immediate inventory of VMs running IIS across your clusters.</li>
+</ul>
+<figure class="wp-block-image size-large"><img fetchpriority="high" decoding="async" height="474" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/Ops-service-Discovery.png" alt="" class="wp-image-37677" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Ops-service-Discovery.png 2396w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Ops-service-Discovery.png?resize=300,139 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Ops-service-Discovery.png?resize=768,355 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Ops-service-Discovery.png?resize=1024,474 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Ops-service-Discovery.png?resize=1536,710 1536w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Ops-service-Discovery.png?resize=2048,947 2048w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Ops-service-Discovery.png?resize=600,277 600w" sizes="(max-width: 1024px) 100vw, 1024px" /></figure>
+<ul class="wp-block-list">
+<li><strong>VMware<img decoding="async" src="https://s.w.org/images/core/emoji/16.0.1/72x72/2122.png" alt="&#x2122;" class="wp-smiley" style="height: 1em; max-height: 1em;" /> Salt Security Automation:</strong> For VMs managed with Salt, you can query Windows guests directly to confirm where the IIS role is installed or list active sites and app pools, helping you separate actively serving web hosts from dormant installs. Some simple examples include:</li>
+</ul>
+<p>Check installed IIS role (and ASP.NET sub-features):</p>
+<p><code>salt -G 'osfinger:*Server*' win_servermanager.list_installed</code></p>
+<p>Check configured sites and app pools:</p>
+<p><code>salt -G 'osfinger:*Server*' win_iis.list_sites</code></p>
+<p><code>salt -G 'osfinger:*Server*' win_iis.list_apppools</code></p>
+<p>Check if the service is started:</p>
+<p><code>salt -G 'osfinger:*Server*' service.status W3SVC</code></p>
+<ul class="wp-block-list">
+<li><strong>VMware vDefend<img decoding="async" src="https://s.w.org/images/core/emoji/16.0.1/72x72/2122.png" alt="&#x2122;" class="wp-smiley" style="height: 1em; max-height: 1em;" /> Security Intelligence &amp; VCF Operations for Networks:</strong> Network flow visibility shows you which workloads are actively receiving HTTP/HTTPS traffic, and more importantly, which ones are reachable from the internet versus strictly internal, so you can prioritize patching by real exposure.</li>
+</ul>
+<h3 class="wp-block-heading">2. Buy Time and Detect Activity with Avi Load Balancer<img decoding="async" src="https://s.w.org/images/core/emoji/16.0.1/72x72/2122.png" alt="&#x2122;" class="wp-smiley" style="height: 1em; max-height: 1em;" /> and vDefend<img decoding="async" src="https://s.w.org/images/core/emoji/16.0.1/72x72/2122.png" alt="&#x2122;" class="wp-smiley" style="height: 1em; max-height: 1em;" /></h3>
+<p>Even with patches available, production change control and testing take time, especially for older ASP.NET applications. Your networking and security layers can help bridge that window:</p>
+<ul class="wp-block-list">
+<li><strong>Inspect and filter at the edge with VMware Avi Load Balancer<img decoding="async" src="https://s.w.org/images/core/emoji/16.0.1/72x72/2122.png" alt="&#x2122;" class="wp-smiley" style="height: 1em; max-height: 1em;" />:</strong> For web apps behind Avi, Web Application Firewall (WAF) policies and virtual patching rules can help block malformed HTTP and remote code execution attempts while teams schedule updates. Just as valuable operationally: Avi lets you drain and patch backend pool members one by one so users stay online during the required restarts.</li>
+<li><strong>Detect and contain with VMware vDefend<img decoding="async" src="https://s.w.org/images/core/emoji/16.0.1/72x72/2122.png" alt="&#x2122;" class="wp-smiley" style="height: 1em; max-height: 1em;" />:</strong> Enabling vDefend<img decoding="async" src="https://s.w.org/images/core/emoji/16.0.1/72x72/2122.png" alt="&#x2122;" class="wp-smiley" style="height: 1em; max-height: 1em;" /> Distributed IDS/IPS (with TLS inspection at the gateway where needed) adds network-level detection and blocking for exploit attempts. Meanwhile, <strong>VMware vDefend<img decoding="async" src="https://s.w.org/images/core/emoji/16.0.1/72x72/2122.png" alt="&#x2122;" class="wp-smiley" style="height: 1em; max-height: 1em;" /> Distributed Firewall</strong> micro-segmentation and strict egress filtering help ensure that even if an unpatched web server is probed or compromised, it cannot easily reach Active Directory, databases, management planes, or external command-and-control hosts.</li>
+</ul>
+<h3 class="wp-block-heading">3. De-Risk Patching (and Keep a Fast Rollback) with Snapshots and vSAN<img decoding="async" src="https://s.w.org/images/core/emoji/16.0.1/72x72/2122.png" alt="&#x2122;" class="wp-smiley" style="height: 1em; max-height: 1em;" /> Data Protection</h3>
+<p>The #1 reason legacy web servers stay unpatched is fear that an update will break a fragile application. Taking a proactive snapshot before patching removes that hesitation: you can patch confidently (or test the update on a clone first) knowing you have a clean rollback point, as well as a preserved state if you later suspect pre-patch compromise.</p>
+<p>If you are running <strong>vSAN<img decoding="async" src="https://s.w.org/images/core/emoji/16.0.1/72x72/2122.png" alt="&#x2122;" class="wp-smiley" style="height: 1em; max-height: 1em;" /> Express Storage Architecture (ESA)</strong>, <strong>vSAN<img decoding="async" src="https://s.w.org/images/core/emoji/16.0.1/72x72/2122.png" alt="&#x2122;" class="wp-smiley" style="height: 1em; max-height: 1em;" /> Data Protection</strong> takes this much further than traditional vSphere<img decoding="async" src="https://s.w.org/images/core/emoji/16.0.1/72x72/2122.png" alt="&#x2122;" class="wp-smiley" style="height: 1em; max-height: 1em;" /> snapshots:</p>
+<ul class="wp-block-list">
+<li>Snapshots occur natively at the metadata level per VM without stunning workloads or introducing the performance overhead associated with long-running legacy snapshot chains.</li>
+<li>You can automate snapshot schedules through Protection Groups, retain deeper histories (up to 200 snapshots per VM), and enable <strong>immutability</strong> so recovery points cannot be tampered with during an incident.</li>
+<li>You can also make rapid forked clones that could be used in an isolated network to test the patch.</li>
+</ul>
+<figure class="wp-block-image size-large"><a href="https://www.youtube.com/watch?v=uy81BnUDlG0&amp;feature=youtu.be"><img decoding="async" height="581" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/Snapshotdemo.png" alt="" class="wp-image-37675" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Snapshotdemo.png 3018w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Snapshotdemo.png?resize=300,170 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Snapshotdemo.png?resize=768,436 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Snapshotdemo.png?resize=1024,581 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Snapshotdemo.png?resize=1536,871 1536w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Snapshotdemo.png?resize=2048,1162 2048w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Snapshotdemo.png?resize=600,340 600w" sizes="(max-width: 1024px) 100vw, 1024px" /></a></figure>
+<h3 class="wp-block-heading" id="h-4-investigate-safely-in-a-clean-room-with-vmware-live-recovery">4. Investigate Safely in a Clean Room with VMware Live Recovery<img decoding="async" src="https://s.w.org/images/core/emoji/16.0.1/72x72/2122.png" alt="&#x2122;" class="wp-smiley" style="height: 1em; max-height: 1em;" /></h3>
+<p>Because active scanning and exploitation have already been observed for CVE-2026-142748, patching alone isn&#8217;t the end of the story if you suspect a server was exposed before updates landed.</p>
+<p><strong>VMware Live Recovery<img decoding="async" src="https://s.w.org/images/core/emoji/16.0.1/72x72/2122.png" alt="&#x2122;" class="wp-smiley" style="height: 1em; max-height: 1em;" /></strong> provides an <strong>Isolated Recovery Environment (IRE)</strong>, a dedicated, network-isolated clean room where you can power on a restored snapshot of a suspect IIS VM without risking lateral spread back into production. Inside the IRE, teams can leverage integrated behavioral analysis and threat inspection (such as Carbon Black Cloud<img decoding="async" src="https://s.w.org/images/core/emoji/16.0.1/72x72/2122.png" alt="&#x2122;" class="wp-smiley" style="height: 1em; max-height: 1em;" />) or configure routed network paths for existing endpoint security tools to hunt for web shells, validate clean restore points, and confirm a workload is trustworthy before returning it to service.</p>
+<h3 class="wp-block-heading">Putting It Together</h3>
+<p>Critical vulnerabilities are a recurring reality of running enterprise infrastructure. Patching remains the goal, but the built-in discovery, virtual patching, micro-segmentation, high-efficiency snapshots, and clean-room recovery inside VMware Cloud Foundation<img decoding="async" src="https://s.w.org/images/core/emoji/16.0.1/72x72/2122.png" alt="&#x2122;" class="wp-smiley" style="height: 1em; max-height: 1em;" /> exist specifically to establish a structured, repeatable response workflow. If you have not tried these features lately, this week is a good time to put them to work, or test them in hands-on labs. As always, stay secure and safe.</p>
+<p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/10/navigating-cve-2026-142748-nemesiis-putting-your-vmware-cloud-foundation-toolkit-to-work/">Navigating CVE-2026-142748 (&#8220;NemesIIS&#8221;): Putting Your VMware Cloud Foundation Toolkit to Work</a> appeared first on <a href="https://blogs.vmware.com/cloud-foundation">VMware Cloud Foundation (VCF) Blog</a>.</p><p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/10/navigating-cve-2026-142748-nemesiis-putting-your-vmware-cloud-foundation-toolkit-to-work/">Navigating CVE-2026-142748 (“NemesIIS”): Putting Your VMware Cloud Foundation Toolkit to Work</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
+]]></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">10115984</post-id>	</item>
+		<item>
+		<title>Run AI workloads on VMware vSphere Kubernetes Service with the GPU Operator Add-On</title>
+		<link>https://blogs.vmware.com/cloud-foundation/2026/12/10/run-ai-workloads-on-vmware-vsphere-kubernetes-service-with-the-gpu-operator-add-on/</link>
+		
+		<dc:creator><![CDATA[dhruv tyagi]]></dc:creator>
+		<pubDate>Thu, 10 Dec 2026 11:41:36 +0000</pubDate>
+				<category><![CDATA[Cloud Infrastructure]]></category>
+		<guid isPermaLink="false">https://blogs.vmware.com/?p=10115875</guid>
+
+					<description><![CDATA[<img width="299" height="168" src="https://blogs.vmware.com/wp-content/uploads/2026/12/VKS-GPU-Operator-Add-On-thumbnail.png?w=299" class="attachment-large size-large wp-post-image" alt="" decoding="async" loading="lazy" /><p>AI workloads need GPUs, and a GPU is usually the part of a cluster that you have the least of and don’t want to go unused. When a model-serving or AI application developer team asks the platform team for one, the questions start. Which GPU does the workload need? How does Kubernetes find one that &#8230; <a href="https://blogs.vmware.com/cloud-foundation/2026/12/10/run-ai-workloads-on-vmware-vsphere-kubernetes-service-with-the-gpu-operator-add-on/">Continued</a></p>
+<p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/10/run-ai-workloads-on-vmware-vsphere-kubernetes-service-with-the-gpu-operator-add-on/">Run AI workloads on VMware vSphere Kubernetes Service with the GPU Operator Add-On</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[<img width="299" height="168" src="https://blogs.vmware.com/wp-content/uploads/2026/12/VKS-GPU-Operator-Add-On-thumbnail.png?w=299" class="attachment-large size-large wp-post-image" alt="" decoding="async" loading="lazy" /><div><img width="300" height="169" src="https://blogs.vmware.com/wp-content/uploads/2026/12/VKS-GPU-Operator-Add-On-thumbnail.png" class="attachment-medium size-medium wp-post-image" alt="VKS GPU Operator Add-On thumbnail - Dhruv Tyagi" style="margin-bottom: 10px;" decoding="async" loading="lazy" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/VKS-GPU-Operator-Add-On-thumbnail.png 1920w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/VKS-GPU-Operator-Add-On-thumbnail.png?resize=300,169 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/VKS-GPU-Operator-Add-On-thumbnail.png?resize=768,432 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/VKS-GPU-Operator-Add-On-thumbnail.png?resize=1024,576 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/VKS-GPU-Operator-Add-On-thumbnail.png?resize=1536,864 1536w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/VKS-GPU-Operator-Add-On-thumbnail.png?resize=752,423 752w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/VKS-GPU-Operator-Add-On-thumbnail.png?resize=576,324 576w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/VKS-GPU-Operator-Add-On-thumbnail.png?resize=600,338 600w" sizes="auto, (max-width: 300px) 100vw, 300px" /></div>
+<p>AI workloads need GPUs, and a GPU is usually the part of a cluster that you have the least of and don’t want to go unused. When a model-serving or AI application developer team asks the platform team for one, the questions start. Which GPU does the workload need? How does Kubernetes find one that fits? And how does the platform team hand it over without custom node labels and taints for every request?</p>
+<p>Kubernetes has long answered with a <a href="https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/device-plugins/">device plugin</a>. A pod asks for nvidia.com/gpu: 1 and gets whatever GPU the node has. That works for simple cases. It gives the pod no way to describe the device it needs, beyond a count.</p>
+<p><a href="https://kubernetes.io/docs/concepts/scheduling-eviction/dynamic-resource-allocation/" target="_blank" rel="noreferrer noopener">Dynamic Resource Allocation</a> (DRA) changes the question. A pod references a <a href="https://kubernetes.io/docs/concepts/resource-management/dynamic-resource-allocation/dra-api/#:~:text=specific%20device%20attributes.-,ResourceClaim,-Describes%20a%20request" target="_blank" rel="noreferrer noopener">ResourceClaim</a> that describes the device it needs, and a <a href="https://dra-driver-nvidia-gpu.sigs.k8s.io/docs/" target="_blank" rel="noreferrer noopener">DRA driver</a> finds a matching one and hands it over. Each replica gets its own claim, so scaling out gives every replica its own GPU.</p>
+<p>The <strong>NEW</strong> <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-service-administration-and-development/9-1/release-notes/vks-addons-release-notes.html#GUID-114c2488-eccc-45c0-9289-5d2f28dab1d8-en_vks-add-ons-v3-8-0-20261118:~:text=1%2Dvks.2-,GPU%20Operator%20%F0%9F%86%95,-26.3.3%2Bvmware.1" target="_blank" rel="noreferrer noopener">GPU Operator add-on</a> released with VMware vSphere Kubernetes Service (VKS) 3.8.1 brings DRA to VKS clusters. This post walks through <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-consumption/latest/installing-addons-on-vks-clusters/installing-standard-packages-on-tkg-service-clusters-installing-standard-packages-on-tkg-cluster-using-tkr-for-vsphere-8-x-install-gpu-operator.html" target="_blank" rel="noreferrer noopener">installing the add-on</a>, confirming that the cluster publishes its GPUs, claiming one for an inference server, and testing the result from a chat interface.</p>
+<p>Watch the demo: </p>
+<figure class="wp-block-embed aligncenter is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio">
+<div class="wp-block-embed__wrapper">
+<div class="embed embed-responsive embed-responsive-16by9"><script ot_flaged="1">appendContentOneTrust("4:1","<iframe loading="lazy" title="GPU Operator Add-On: Enable GPU Workloads on VMware vSphere Kubernetes Service" width="500" height="281" src="https://www.youtube.com/embed/dnHV-ym8kRY?feature=oembed" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen ot_flaged="1"></iframe>","content");</script></div>
+</div>
+</figure>
+<p>Get the sample files: <a href="https://github.com/vmware/vks-samples/tree/main/add-ons/gpu-operator" target="_blank" rel="noreferrer noopener">vmware/vks-samples, add-ons/gpu-operator</a></p>
+<p>The <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-service-administration-and-development/9-1/release-notes/vks-addons-release-notes.html" target="_blank" rel="noreferrer noopener">VKS add-ons release notes</a> list it under the Ecosystem support tier: Broadcom supports packaging, install, and upgrade, and runtime issues go to the upstream project.</p>
+<div class="wp-block-image">
+<figure data-wp-context="{&quot;imageId&quot;:&quot;6b1aa3a6f41b0&quot;}" data-wp-interactive="core/image" class="aligncenter size-large wp-lightbox-container"><img loading="lazy" decoding="async" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" height="576" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_532d53.png" alt="" class="wp-image-37638" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_532d53.png 1920w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_532d53.png?resize=300,169 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_532d53.png?resize=768,432 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_532d53.png?resize=1024,576 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_532d53.png?resize=1536,864 1536w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_532d53.png?resize=752,423 752w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_532d53.png?resize=576,324 576w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_532d53.png?resize=600,338 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /><button class="lightbox-trigger" type="button" aria-haspopup="dialog" aria-label="Enlarge" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop"><br />
+			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewbox="0 0 12 12">
+				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
+			</svg><br />
+		</button></figure>
+</div>
+<div style="height:10px" aria-hidden="true" class="wp-block-spacer"></div>
+<p class="has-text-align-center has-small-font-size"><em>GPUs on VKS using DRA and GPU Operator add-on </em></p>
+<div style="height:20px" aria-hidden="true" class="wp-block-spacer"></div>
+<h2 class="wp-block-heading" id="h-prerequisites"><strong>Prerequisites</strong></h2>
+<ul class="wp-block-list">
+<li>VKS 3.8.1 or later, with a vSphere Kubernetes release 1.35 or later. The add-on is supported on that combination.</li>
+<li>A VKS cluster with Ubuntu 22.04 or 24.04 workers and a Kubernetes release that serves resource.k8s.io/v1. </li>
+<li>GPU worker nodes from a VM class with an NVIDIA GPU. The demo uses a vGPU profile. But passthrough is supported as well. </li>
+<li>A containerd volume of 100 GiB or more on the GPU workers, mounted at /var/lib/containerd. The default worker disk is small, and the driver, operator, and vLLM images plus the model fill it.</li>
+<li>For vGPU only, bring your own: the NVIDIA vGPU guest driver image (its version must match your ESX host driver branch), an <a href="https://docs.nvidia.com/license-system/latest/" target="_blank" rel="noreferrer noopener">NVIDIA License System</a> (NLS) license server with a client configuration token, and registry credentials. None of these ship with the add-on.</li>
+<li>Pods that can reach DockerHub, because an init container downloads the model. DockerHub can be replaced with a local Harbor registry as well.</li>
+<li>One free GPU per vLLM replica. </li>
+</ul>
+<div class="wp-block-image">
+<figure data-wp-context="{&quot;imageId&quot;:&quot;6b1aa3a70032a&quot;}" data-wp-interactive="core/image" class="aligncenter size-large wp-lightbox-container"><img loading="lazy" decoding="async" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" height="576" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_64ec6f.png" alt="" class="wp-image-37639" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_64ec6f.png 1920w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_64ec6f.png?resize=300,169 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_64ec6f.png?resize=768,432 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_64ec6f.png?resize=1024,576 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_64ec6f.png?resize=1536,864 1536w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_64ec6f.png?resize=752,423 752w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_64ec6f.png?resize=576,324 576w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_64ec6f.png?resize=600,338 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /><button class="lightbox-trigger" type="button" aria-haspopup="dialog" aria-label="Enlarge" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop"><br />
+			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewbox="0 0 12 12">
+				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
+			</svg><br />
+		</button></figure>
+</div>
+<div style="height:10px" aria-hidden="true" class="wp-block-spacer"></div>
+<p class="has-text-align-center has-small-font-size"><em>VKS Cluster in Ready state.</em></p>
+<div style="height:20px" aria-hidden="true" class="wp-block-spacer"></div>
+<div class="wp-block-image">
+<figure data-wp-context="{&quot;imageId&quot;:&quot;6b1aa3a7005a6&quot;}" data-wp-interactive="core/image" class="aligncenter size-large wp-lightbox-container"><img loading="lazy" decoding="async" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" height="352" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_508504.png" alt="" class="wp-image-37636" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_508504.png 1280w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_508504.png?resize=300,103 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_508504.png?resize=768,264 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_508504.png?resize=1024,352 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_508504.png?resize=600,206 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /><button class="lightbox-trigger" type="button" aria-haspopup="dialog" aria-label="Enlarge" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop"><br />
+			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewbox="0 0 12 12">
+				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
+			</svg><br />
+		</button></figure>
+</div>
+<div style="height:10px" aria-hidden="true" class="wp-block-spacer"></div>
+<p class="has-text-align-center has-small-font-size"><em>Worker node pool uses a vGPU VM class.</em></p>
+<div style="height:20px" aria-hidden="true" class="wp-block-spacer"></div>
+<h2 class="wp-block-heading" id="h-step-1-prepare-the-cluster"><strong>Step 1: Prepare the cluster</strong></h2>
+<p>Check the starting state of the VKS cluster. Both worker nodes are Ready, and the cluster has no DeviceClasses and no ResourceSlices yet. These will be populated once the GPU Operator add-on is installed.</p>
+<div class="code-card">
+  <button class="copy-btn" type="button" aria-label="Copy code" title="Copy"><br />
+    <svg aria-hidden="true" viewbox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+      <rect x="2" y="2" width="13" height="13" rx="2"></rect>
+    </svg><br />
+    <span class="sr-only">Copy</span><br />
+  </button></p>
+<p>  <textarea class="code-textarea" readonly wrap="off"><br />
+kubectl get nodes<br />
+kubectl get deviceclass<br />
+kubectl get resourceslices<br />
+  </textarea>
+</div>
+<style>
+  .code-card{
+    position:relative;
+    background:#2b2b2b;
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 4px 12px rgba(0,0,0,.15);
+    max-width:100%;
+  }
+  .code-textarea{
+    width:100%;
+    display:block;
+    background:transparent;
+    color:#fff;
+    border:none;
+    resize:none;                 /* user can't stretch it */
+    padding:14px 48px 14px 14px; /* space for the copy btn */
+    line-height:1.45;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
+    font-size:14px;
+    white-space:pre;
+    overflow:auto;               /* scrolls only if needed */
+    outline:none;
+    box-sizing:border-box;       /* include padding in height calc */
+    scrollbar-width:thin; scrollbar-color:#6b6b6b #2b2b2b;
+  }
+  .code-textarea::-webkit-scrollbar{ height:6px; width:8px; }
+  .code-textarea::-webkit-scrollbar-thumb{ background:#6b6b6b; border-radius:4px; }
+  .code-textarea::-webkit-scrollbar-track{ background:#2b2b2b; }</p>
+<p>  .copy-btn{
+    position:absolute; top:8px; right:8px;
+    width:32px; height:32px;
+    display:inline-flex; align-items:center; justify-content:center;
+    background:#3b3b3b; color:#fff;
+    border:1px solid #4a4a4a; border-radius:6px;
+    cursor:pointer; transition:background .15s ease, transform .05s ease;
+  }
+  .copy-btn:hover{ background:#4a4a4a; }
+  .copy-btn:active{ transform:translateY(1px); }
+  .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+</style>
+<p><script>
+(function(){
+  // Auto-size all code textareas to fit content exactly
+  function autosize(ta){
+    ta.style.height = '0px';               // reset first
+    ta.style.height = ta.scrollHeight + 'px';
+  }
+  function initCard(card){
+    const ta = card.querySelector('.code-textarea');
+    autosize(ta);
+    // Recompute on resize (responsive layout/font metrics)
+    window.addEventListener('resize', function(){ autosize(ta); });
+    // Some themes load fonts late—recheck once after paint
+    setTimeout(function(){ autosize(ta); }, 0);
+  }
+  document.querySelectorAll('.code-card').forEach(initCard);</p>
+<p>  // Copy handler (icon turns to a check briefly)
+  document.addEventListener('click', function(e){
+    const btn = e.target.closest('.code-card .copy-btn');
+    if(!btn) return;
+    const ta = btn.closest('.code-card').querySelector('.code-textarea');
+    const original = btn.innerHTML;
+    const tick = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';</p>
+<p>    function done(){ btn.innerHTML = tick; setTimeout(()=>btn.innerHTML = original, 1200); }
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(ta.value).then(done).catch(function(){ ta.select(); document.execCommand('copy'); done(); });
+    }else{
+      ta.select(); document.execCommand('copy'); done();
+    }
+    window.getSelection().removeAllRanges();
+  });
+})();
+</script></p>
+<div style="height:10px" aria-hidden="true" class="wp-block-spacer"></div>
+<div class="wp-block-image">
+<figure data-wp-context="{&quot;imageId&quot;:&quot;6b1aa3a700865&quot;}" data-wp-interactive="core/image" class="aligncenter size-large wp-lightbox-container"><img loading="lazy" decoding="async" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" height="296" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_cb9381.png" alt="" class="wp-image-37648" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_cb9381.png 1710w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_cb9381.png?resize=300,87 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_cb9381.png?resize=768,222 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_cb9381.png?resize=1024,296 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_cb9381.png?resize=1536,445 1536w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_cb9381.png?resize=600,174 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /><button class="lightbox-trigger" type="button" aria-haspopup="dialog" aria-label="Enlarge" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop"><br />
+			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewbox="0 0 12 12">
+				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
+			</svg><br />
+		</button></figure>
+</div>
+<div style="height:10px" aria-hidden="true" class="wp-block-spacer"></div>
+<p class="has-text-align-center has-small-font-size"><em>Before install, commands return no output.</em></p>
+<div style="height:20px" aria-hidden="true" class="wp-block-spacer"></div>
+<p>Run these commands against the workload VKS cluster. The NVIDIA operands need privileged access to the node, so the add-on creates its deployment namespace with privileged Pod Security Admission labels. Do not run other workloads in that namespace. For vGPU, the guest driver also needs two secrets in that namespace before the install, so the commands below create the namespace up front. The sample applies the same labels to the aiml namespace, where the demo workloads run.</p>
+<div class="code-card">
+  <button class="copy-btn" type="button" aria-label="Copy code" title="Copy"><br />
+    <svg aria-hidden="true" viewbox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+      <rect x="2" y="2" width="13" height="13" rx="2"></rect>
+    </svg><br />
+    <span class="sr-only">Copy</span><br />
+  </button></p>
+<p>  <textarea class="code-textarea" readonly wrap="off"><br />
+kubectl create namespace vmware-vks-gpu-operator    #namespace for gpu operator installation<br />
+kubectl create namespace aiml                       #application namespace</p>
+<p>for ns in vmware-vks-gpu-operator aiml; do<br />
+  kubectl label namespace $ns<br />
+    pod-security.kubernetes.io/enforce=privileged<br />
+    pod-security.kubernetes.io/audit=privileged<br />
+    pod-security.kubernetes.io/warn=privileged<br />
+done<br />
+  </textarea>
+</div>
+<style>
+  .code-card{
+    position:relative;
+    background:#2b2b2b;
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 4px 12px rgba(0,0,0,.15);
+    max-width:100%;
+  }
+  .code-textarea{
+    width:100%;
+    display:block;
+    background:transparent;
+    color:#fff;
+    border:none;
+    resize:none;                 /* user can't stretch it */
+    padding:14px 48px 14px 14px; /* space for the copy btn */
+    line-height:1.45;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
+    font-size:14px;
+    white-space:pre;
+    overflow:auto;               /* scrolls only if needed */
+    outline:none;
+    box-sizing:border-box;       /* include padding in height calc */
+    scrollbar-width:thin; scrollbar-color:#6b6b6b #2b2b2b;
+  }
+  .code-textarea::-webkit-scrollbar{ height:6px; width:8px; }
+  .code-textarea::-webkit-scrollbar-thumb{ background:#6b6b6b; border-radius:4px; }
+  .code-textarea::-webkit-scrollbar-track{ background:#2b2b2b; }</p>
+<p>  .copy-btn{
+    position:absolute; top:8px; right:8px;
+    width:32px; height:32px;
+    display:inline-flex; align-items:center; justify-content:center;
+    background:#3b3b3b; color:#fff;
+    border:1px solid #4a4a4a; border-radius:6px;
+    cursor:pointer; transition:background .15s ease, transform .05s ease;
+  }
+  .copy-btn:hover{ background:#4a4a4a; }
+  .copy-btn:active{ transform:translateY(1px); }
+  .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+</style>
+<p><script>
+(function(){
+  // Auto-size all code textareas to fit content exactly
+  function autosize(ta){
+    ta.style.height = '0px';               // reset first
+    ta.style.height = ta.scrollHeight + 'px';
+  }
+  function initCard(card){
+    const ta = card.querySelector('.code-textarea');
+    autosize(ta);
+    // Recompute on resize (responsive layout/font metrics)
+    window.addEventListener('resize', function(){ autosize(ta); });
+    // Some themes load fonts late—recheck once after paint
+    setTimeout(function(){ autosize(ta); }, 0);
+  }
+  document.querySelectorAll('.code-card').forEach(initCard);</p>
+<p>  // Copy handler (icon turns to a check briefly)
+  document.addEventListener('click', function(e){
+    const btn = e.target.closest('.code-card .copy-btn');
+    if(!btn) return;
+    const ta = btn.closest('.code-card').querySelector('.code-textarea');
+    const original = btn.innerHTML;
+    const tick = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';</p>
+<p>    function done(){ btn.innerHTML = tick; setTimeout(()=>btn.innerHTML = original, 1200); }
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(ta.value).then(done).catch(function(){ ta.select(); document.execCommand('copy'); done(); });
+    }else{
+      ta.select(); document.execCommand('copy'); done();
+    }
+    window.getSelection().removeAllRanges();
+  });
+})();
+</script></p>
+<div style="height:10px" aria-hidden="true" class="wp-block-spacer"></div>
+<p>For enabling vGPU, create the licensing-config secret from your NLS client configuration token and a gridd.conf file, and create the ngc-secret pull secret for your driver registry. Generate the client configuration token in the NVIDIA Licensing Portal. The steps are in the <a href="https://docs.nvidia.com/license-system/latest/nvidia-license-system-quick-start-guide/index.html#configuring-nls-licensed-client" target="_blank" rel="noreferrer noopener">NVIDIA License System documentation</a>.</p>
+<h2 class="wp-block-heading" id="h-step-2-install-the-gpu-operator-add-on"><strong>Step 2: Install the GPU Operator add-on</strong></h2>
+<p>For complete details, refer to the <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-consumption/latest/installing-addons-on-vks-clusters/installing-standard-packages-on-tkg-service-clusters-installing-standard-packages-on-tkg-cluster-using-tkr-for-vsphere-8-x-install-gpu-operator.html">official GPU Operator add-on install documentation</a>.</p>
+<p>1. Edit <a href="https://github.com/vmware/vks-samples/blob/main/add-ons/gpu-operator/10-gpu-operator-add-on-overlay.yaml" target="_blank" rel="noreferrer noopener">10-gpu-operator-add-on-overlay.yaml</a> and set driver.repository, image, and version to your vGPU guest driver.</p>
+<p>2. In VMware Cloud Foundation Automation, navigate to Manage &amp; Govern &gt; Kubernetes Management, select the cluster, and open Add-ons.</p>
+<div class="wp-block-image">
+<figure data-wp-context="{&quot;imageId&quot;:&quot;6b1aa3a700b3f&quot;}" data-wp-interactive="core/image" class="aligncenter size-large wp-lightbox-container"><img loading="lazy" decoding="async" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" height="576" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_5f4a42.png" alt="" class="wp-image-37645" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_5f4a42.png 1920w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_5f4a42.png?resize=300,169 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_5f4a42.png?resize=768,432 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_5f4a42.png?resize=1024,576 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_5f4a42.png?resize=1536,864 1536w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_5f4a42.png?resize=752,423 752w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_5f4a42.png?resize=576,324 576w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_5f4a42.png?resize=600,338 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /><button class="lightbox-trigger" type="button" aria-haspopup="dialog" aria-label="Enlarge" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop"><br />
+			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewbox="0 0 12 12">
+				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
+			</svg><br />
+		</button></figure>
+</div>
+<div style="height:10px" aria-hidden="true" class="wp-block-spacer"></div>
+<p class="has-text-align-center has-small-font-size"><em>Multi Cluster Management UI in VCF Automation.</em></p>
+<div style="height:20px" aria-hidden="true" class="wp-block-spacer"></div>
+<p>3. Select Available Add-ons, find gpu-operator, and select Install Add-on.</p>
+<div class="wp-block-image">
+<figure data-wp-context="{&quot;imageId&quot;:&quot;6b1aa3a700de7&quot;}" data-wp-interactive="core/image" class="aligncenter size-large wp-lightbox-container"><img loading="lazy" decoding="async" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" height="576" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_eb6cdd.png" alt="" class="wp-image-37643" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_eb6cdd.png 1920w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_eb6cdd.png?resize=300,169 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_eb6cdd.png?resize=768,432 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_eb6cdd.png?resize=1024,576 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_eb6cdd.png?resize=1536,864 1536w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_eb6cdd.png?resize=752,423 752w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_eb6cdd.png?resize=576,324 576w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_eb6cdd.png?resize=600,338 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /><button class="lightbox-trigger" type="button" aria-haspopup="dialog" aria-label="Enlarge" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop"><br />
+			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewbox="0 0 12 12">
+				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
+			</svg><br />
+		</button></figure>
+</div>
+<div style="height:10px" aria-hidden="true" class="wp-block-spacer"></div>
+<p class="has-text-align-center has-small-font-size"><em>Available VKS Add-ons list.</em></p>
+<div style="height:20px" aria-hidden="true" class="wp-block-spacer"></div>
+<p>4. Paste the contents of the overlay file from 1. into the Overlay YAML tab.</p>
+<div class="wp-block-image">
+<figure data-wp-context="{&quot;imageId&quot;:&quot;6b1aa3a701019&quot;}" data-wp-interactive="core/image" class="aligncenter size-large wp-lightbox-container"><img loading="lazy" decoding="async" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" height="576" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_1f90b0.png" alt="" class="wp-image-37642" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_1f90b0.png 1920w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_1f90b0.png?resize=300,169 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_1f90b0.png?resize=768,432 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_1f90b0.png?resize=1024,576 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_1f90b0.png?resize=1536,864 1536w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_1f90b0.png?resize=752,423 752w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_1f90b0.png?resize=576,324 576w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_1f90b0.png?resize=600,338 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /><button class="lightbox-trigger" type="button" aria-haspopup="dialog" aria-label="Enlarge" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop"><br />
+			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewbox="0 0 12 12">
+				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
+			</svg><br />
+		</button></figure>
+</div>
+<div style="height:10px" aria-hidden="true" class="wp-block-spacer"></div>
+<p class="has-text-align-center has-small-font-size"><em>Overlay YAML tab in add-on install form. </em></p>
+<div style="height:20px" aria-hidden="true" class="wp-block-spacer"></div>
+<p>The overlay makes three important choices. It turns on the <a href="https://github.com/cncf-tags/container-device-interface" target="_blank" rel="noreferrer noopener">Container Device Interface</a> (CDI), turns on the DRA driver, and turns off the legacy device plugin.</p>
+<div class="code-card">
+  <button class="copy-btn" type="button" aria-label="Copy code" title="Copy"><br />
+    <svg aria-hidden="true" viewbox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+      <rect x="2" y="2" width="13" height="13" rx="2"></rect>
+    </svg><br />
+    <span class="sr-only">Copy</span><br />
+  </button></p>
+<p>  <textarea class="code-textarea" readonly wrap="off"><br />
+helmValues:<br />
+  cdi:<br />
+    enabled: true<br />
+  devicePlugin:<br />
+    enabled: false<br />
+  draDriver:<br />
+    enabled: true<br />
+  # &#8230;vGPU guest driver and licensing values follow in the sample file<br />
+  </textarea>
+</div>
+<style>
+  .code-card{
+    position:relative;
+    background:#2b2b2b;
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 4px 12px rgba(0,0,0,.15);
+    max-width:100%;
+  }
+  .code-textarea{
+    width:100%;
+    display:block;
+    background:transparent;
+    color:#fff;
+    border:none;
+    resize:none;                 /* user can't stretch it */
+    padding:14px 48px 14px 14px; /* space for the copy btn */
+    line-height:1.45;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
+    font-size:14px;
+    white-space:pre;
+    overflow:auto;               /* scrolls only if needed */
+    outline:none;
+    box-sizing:border-box;       /* include padding in height calc */
+    scrollbar-width:thin; scrollbar-color:#6b6b6b #2b2b2b;
+  }
+  .code-textarea::-webkit-scrollbar{ height:6px; width:8px; }
+  .code-textarea::-webkit-scrollbar-thumb{ background:#6b6b6b; border-radius:4px; }
+  .code-textarea::-webkit-scrollbar-track{ background:#2b2b2b; }</p>
+<p>  .copy-btn{
+    position:absolute; top:8px; right:8px;
+    width:32px; height:32px;
+    display:inline-flex; align-items:center; justify-content:center;
+    background:#3b3b3b; color:#fff;
+    border:1px solid #4a4a4a; border-radius:6px;
+    cursor:pointer; transition:background .15s ease, transform .05s ease;
+  }
+  .copy-btn:hover{ background:#4a4a4a; }
+  .copy-btn:active{ transform:translateY(1px); }
+  .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+</style>
+<p><script>
+(function(){
+  // Auto-size all code textareas to fit content exactly
+  function autosize(ta){
+    ta.style.height = '0px';               // reset first
+    ta.style.height = ta.scrollHeight + 'px';
+  }
+  function initCard(card){
+    const ta = card.querySelector('.code-textarea');
+    autosize(ta);
+    // Recompute on resize (responsive layout/font metrics)
+    window.addEventListener('resize', function(){ autosize(ta); });
+    // Some themes load fonts late—recheck once after paint
+    setTimeout(function(){ autosize(ta); }, 0);
+  }
+  document.querySelectorAll('.code-card').forEach(initCard);</p>
+<p>  // Copy handler (icon turns to a check briefly)
+  document.addEventListener('click', function(e){
+    const btn = e.target.closest('.code-card .copy-btn');
+    if(!btn) return;
+    const ta = btn.closest('.code-card').querySelector('.code-textarea');
+    const original = btn.innerHTML;
+    const tick = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';</p>
+<p>    function done(){ btn.innerHTML = tick; setTimeout(()=>btn.innerHTML = original, 1200); }
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(ta.value).then(done).catch(function(){ ta.select(); document.execCommand('copy'); done(); });
+    }else{
+      ta.select(); document.execCommand('copy'); done();
+    }
+    window.getSelection().removeAllRanges();
+  });
+})();
+</script></p>
+<div style="height:10px" aria-hidden="true" class="wp-block-spacer"></div>
+<p>5. Select Install Add-on.</p>
+<h2 class="wp-block-heading" id="h-step-3-verify-the-install"><strong>Step 3: Verify the install</strong></h2>
+<p>The add-on card shows a reconciling state while the install runs, then turns healthy.</p>
+<div class="wp-block-image">
+<figure data-wp-context="{&quot;imageId&quot;:&quot;6b1aa3a7012ca&quot;}" data-wp-interactive="core/image" class="aligncenter size-large wp-lightbox-container"><img loading="lazy" decoding="async" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" height="549" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_37dc68.png" alt="" class="wp-image-37646" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_37dc68.png 1120w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_37dc68.png?resize=300,161 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_37dc68.png?resize=768,411 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_37dc68.png?resize=1024,549 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_37dc68.png?resize=600,321 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /><button class="lightbox-trigger" type="button" aria-haspopup="dialog" aria-label="Enlarge" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop"><br />
+			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewbox="0 0 12 12">
+				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
+			</svg><br />
+		</button></figure>
+</div>
+<div style="height:10px" aria-hidden="true" class="wp-block-spacer"></div>
+<p class="has-text-align-center has-small-font-size"><em>gpu-operator card shows healthy status.</em></p>
+<div style="height:20px" aria-hidden="true" class="wp-block-spacer"></div>
+<p>From the terminal, check that all pods are Running or Completed. You should be able to see the GPU Operator and NVIDIA DRA Driver related pods show up.</p>
+<div class="code-card">
+  <button class="copy-btn" type="button" aria-label="Copy code" title="Copy"><br />
+    <svg aria-hidden="true" viewbox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+      <rect x="2" y="2" width="13" height="13" rx="2"></rect>
+    </svg><br />
+    <span class="sr-only">Copy</span><br />
+  </button></p>
+<p>  <textarea class="code-textarea" readonly wrap="off"><br />
+watch kubectl get pods -n vmware-vks-gpu-operator<br />
+  </textarea>
+</div>
+<style>
+  .code-card{
+    position:relative;
+    background:#2b2b2b;
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 4px 12px rgba(0,0,0,.15);
+    max-width:100%;
+  }
+  .code-textarea{
+    width:100%;
+    display:block;
+    background:transparent;
+    color:#fff;
+    border:none;
+    resize:none;                 /* user can't stretch it */
+    padding:14px 48px 14px 14px; /* space for the copy btn */
+    line-height:1.45;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
+    font-size:14px;
+    white-space:pre;
+    overflow:auto;               /* scrolls only if needed */
+    outline:none;
+    box-sizing:border-box;       /* include padding in height calc */
+    scrollbar-width:thin; scrollbar-color:#6b6b6b #2b2b2b;
+  }
+  .code-textarea::-webkit-scrollbar{ height:6px; width:8px; }
+  .code-textarea::-webkit-scrollbar-thumb{ background:#6b6b6b; border-radius:4px; }
+  .code-textarea::-webkit-scrollbar-track{ background:#2b2b2b; }</p>
+<p>  .copy-btn{
+    position:absolute; top:8px; right:8px;
+    width:32px; height:32px;
+    display:inline-flex; align-items:center; justify-content:center;
+    background:#3b3b3b; color:#fff;
+    border:1px solid #4a4a4a; border-radius:6px;
+    cursor:pointer; transition:background .15s ease, transform .05s ease;
+  }
+  .copy-btn:hover{ background:#4a4a4a; }
+  .copy-btn:active{ transform:translateY(1px); }
+  .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+</style>
+<p><script>
+(function(){
+  // Auto-size all code textareas to fit content exactly
+  function autosize(ta){
+    ta.style.height = '0px';               // reset first
+    ta.style.height = ta.scrollHeight + 'px';
+  }
+  function initCard(card){
+    const ta = card.querySelector('.code-textarea');
+    autosize(ta);
+    // Recompute on resize (responsive layout/font metrics)
+    window.addEventListener('resize', function(){ autosize(ta); });
+    // Some themes load fonts late—recheck once after paint
+    setTimeout(function(){ autosize(ta); }, 0);
+  }
+  document.querySelectorAll('.code-card').forEach(initCard);</p>
+<p>  // Copy handler (icon turns to a check briefly)
+  document.addEventListener('click', function(e){
+    const btn = e.target.closest('.code-card .copy-btn');
+    if(!btn) return;
+    const ta = btn.closest('.code-card').querySelector('.code-textarea');
+    const original = btn.innerHTML;
+    const tick = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';</p>
+<p>    function done(){ btn.innerHTML = tick; setTimeout(()=>btn.innerHTML = original, 1200); }
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(ta.value).then(done).catch(function(){ ta.select(); document.execCommand('copy'); done(); });
+    }else{
+      ta.select(); document.execCommand('copy'); done();
+    }
+    window.getSelection().removeAllRanges();
+  });
+})();
+</script></p>
+<div style="height:10px" aria-hidden="true" class="wp-block-spacer"></div>
+<div class="wp-block-image">
+<figure data-wp-context="{&quot;imageId&quot;:&quot;6b1aa3a70151f&quot;}" data-wp-interactive="core/image" class="aligncenter size-full wp-lightbox-container"><img loading="lazy" decoding="async" width="940" height="480" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_075e3a.png" alt="" class="wp-image-37649" srcset="https://blogs.vmware.com/wp-content/uploads/2026/12/image_075e3a.png 940w, https://blogs.vmware.com/wp-content/uploads/2026/12/image_075e3a.png?resize=300,153 300w, https://blogs.vmware.com/wp-content/uploads/2026/12/image_075e3a.png?resize=768,392 768w, https://blogs.vmware.com/wp-content/uploads/2026/12/image_075e3a.png?resize=600,306 600w" sizes="auto, (max-width: 940px) 100vw, 940px" /><button class="lightbox-trigger" type="button" aria-haspopup="dialog" aria-label="Enlarge" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop"><br />
+			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewbox="0 0 12 12">
+				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
+			</svg><br />
+		</button></figure>
+</div>
+<div style="height:10px" aria-hidden="true" class="wp-block-spacer"></div>
+<p class="has-text-align-center has-small-font-size"><em>pods installed as part of GPU operator add-on</em></p>
+<div style="height:20px" aria-hidden="true" class="wp-block-spacer"></div>
+<p>Then list the resource slices. Each GPU node now publishes slices for the gpu.nvidia.com driver. The output also lists slices for compute-domain.nvidia.com, which this demo does not use.</p>
+<div class="code-card">
+  <button class="copy-btn" type="button" aria-label="Copy code" title="Copy"><br />
+    <svg aria-hidden="true" viewbox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+      <rect x="2" y="2" width="13" height="13" rx="2"></rect>
+    </svg><br />
+    <span class="sr-only">Copy</span><br />
+  </button></p>
+<p>  <textarea class="code-textarea" readonly wrap="off"><br />
+kubectl get resourceslices<br />
+  </textarea>
+</div>
+<style>
+  .code-card{
+    position:relative;
+    background:#2b2b2b;
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 4px 12px rgba(0,0,0,.15);
+    max-width:100%;
+  }
+  .code-textarea{
+    width:100%;
+    display:block;
+    background:transparent;
+    color:#fff;
+    border:none;
+    resize:none;                 /* user can't stretch it */
+    padding:14px 48px 14px 14px; /* space for the copy btn */
+    line-height:1.45;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
+    font-size:14px;
+    white-space:pre;
+    overflow:auto;               /* scrolls only if needed */
+    outline:none;
+    box-sizing:border-box;       /* include padding in height calc */
+    scrollbar-width:thin; scrollbar-color:#6b6b6b #2b2b2b;
+  }
+  .code-textarea::-webkit-scrollbar{ height:6px; width:8px; }
+  .code-textarea::-webkit-scrollbar-thumb{ background:#6b6b6b; border-radius:4px; }
+  .code-textarea::-webkit-scrollbar-track{ background:#2b2b2b; }</p>
+<p>  .copy-btn{
+    position:absolute; top:8px; right:8px;
+    width:32px; height:32px;
+    display:inline-flex; align-items:center; justify-content:center;
+    background:#3b3b3b; color:#fff;
+    border:1px solid #4a4a4a; border-radius:6px;
+    cursor:pointer; transition:background .15s ease, transform .05s ease;
+  }
+  .copy-btn:hover{ background:#4a4a4a; }
+  .copy-btn:active{ transform:translateY(1px); }
+  .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+</style>
+<p><script>
+(function(){
+  // Auto-size all code textareas to fit content exactly
+  function autosize(ta){
+    ta.style.height = '0px';               // reset first
+    ta.style.height = ta.scrollHeight + 'px';
+  }
+  function initCard(card){
+    const ta = card.querySelector('.code-textarea');
+    autosize(ta);
+    // Recompute on resize (responsive layout/font metrics)
+    window.addEventListener('resize', function(){ autosize(ta); });
+    // Some themes load fonts late—recheck once after paint
+    setTimeout(function(){ autosize(ta); }, 0);
+  }
+  document.querySelectorAll('.code-card').forEach(initCard);</p>
+<p>  // Copy handler (icon turns to a check briefly)
+  document.addEventListener('click', function(e){
+    const btn = e.target.closest('.code-card .copy-btn');
+    if(!btn) return;
+    const ta = btn.closest('.code-card').querySelector('.code-textarea');
+    const original = btn.innerHTML;
+    const tick = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';</p>
+<p>    function done(){ btn.innerHTML = tick; setTimeout(()=>btn.innerHTML = original, 1200); }
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(ta.value).then(done).catch(function(){ ta.select(); document.execCommand('copy'); done(); });
+    }else{
+      ta.select(); document.execCommand('copy'); done();
+    }
+    window.getSelection().removeAllRanges();
+  });
+})();
+</script></p>
+<div style="height:10px" aria-hidden="true" class="wp-block-spacer"></div>
+<div class="wp-block-image">
+<figure data-wp-context="{&quot;imageId&quot;:&quot;6b1aa3a7017be&quot;}" data-wp-interactive="core/image" class="aligncenter size-large wp-lightbox-container"><img loading="lazy" decoding="async" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" height="173" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_72b754.png" alt="" class="wp-image-37641" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_72b754.png 1270w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_72b754.png?resize=300,51 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_72b754.png?resize=768,130 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_72b754.png?resize=1024,173 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_72b754.png?resize=600,102 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /><button class="lightbox-trigger" type="button" aria-haspopup="dialog" aria-label="Enlarge" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop"><br />
+			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewbox="0 0 12 12">
+				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
+			</svg><br />
+		</button></figure>
+</div>
+<div style="height:10px" aria-hidden="true" class="wp-block-spacer"></div>
+<p class="has-text-align-center has-small-font-size"><em>Each worker node publishes ResourceSlices. </em></p>
+<div style="height:20px" aria-hidden="true" class="wp-block-spacer"></div>
+<p>An empty ResourceSlice list means the add-on is not installed or not ready yet.</p>
+<h2 class="wp-block-heading" id="h-step-4-describe-the-gpu-you-need"><strong>Step 4: Describe the GPU you need</strong></h2>
+<p>A ResourceClaimTemplate works as a blueprint. Kubernetes creates one ResourceClaim from it for each replica, so scaling out gives every replica its own GPU. This request names the gpu.nvidia.com device class and sets no selector, so any device from that class can satisfy it. However, you can easily add selectors to specify the GPU type you require, for example one with 8 GB of memory.</p>
+<div class="code-card">
+  <button class="copy-btn" type="button" aria-label="Copy code" title="Copy"><br />
+    <svg aria-hidden="true" viewbox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+      <rect x="2" y="2" width="13" height="13" rx="2"></rect>
+    </svg><br />
+    <span class="sr-only">Copy</span><br />
+  </button></p>
+<p>  <textarea class="code-textarea" readonly wrap="off"><br />
+apiVersion: resource.k8s.io/v1<br />
+kind: ResourceClaimTemplate<br />
+metadata:<br />
+  name: single-gpu<br />
+  namespace: aiml<br />
+spec:<br />
+  spec:<br />
+    devices:<br />
+      requests:<br />
+        &#8211; name: gpu<br />
+          exactly:<br />
+            deviceClassName: gpu.nvidia.com  </textarea>
+</div>
+<style>
+  .code-card{
+    position:relative;
+    background:#2b2b2b;
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 4px 12px rgba(0,0,0,.15);
+    max-width:100%;
+  }
+  .code-textarea{
+    width:100%;
+    display:block;
+    background:transparent;
+    color:#fff;
+    border:none;
+    resize:none;                 /* user can't stretch it */
+    padding:14px 48px 14px 14px; /* space for the copy btn */
+    line-height:1.45;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
+    font-size:14px;
+    white-space:pre;
+    overflow:auto;               /* scrolls only if needed */
+    outline:none;
+    box-sizing:border-box;       /* include padding in height calc */
+    scrollbar-width:thin; scrollbar-color:#6b6b6b #2b2b2b;
+  }
+  .code-textarea::-webkit-scrollbar{ height:6px; width:8px; }
+  .code-textarea::-webkit-scrollbar-thumb{ background:#6b6b6b; border-radius:4px; }
+  .code-textarea::-webkit-scrollbar-track{ background:#2b2b2b; }</p>
+<p>  .copy-btn{
+    position:absolute; top:8px; right:8px;
+    width:32px; height:32px;
+    display:inline-flex; align-items:center; justify-content:center;
+    background:#3b3b3b; color:#fff;
+    border:1px solid #4a4a4a; border-radius:6px;
+    cursor:pointer; transition:background .15s ease, transform .05s ease;
+  }
+  .copy-btn:hover{ background:#4a4a4a; }
+  .copy-btn:active{ transform:translateY(1px); }
+  .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+</style>
+<p><script>
+(function(){
+  // Auto-size all code textareas to fit content exactly
+  function autosize(ta){
+    ta.style.height = '0px';               // reset first
+    ta.style.height = ta.scrollHeight + 'px';
+  }
+  function initCard(card){
+    const ta = card.querySelector('.code-textarea');
+    autosize(ta);
+    // Recompute on resize (responsive layout/font metrics)
+    window.addEventListener('resize', function(){ autosize(ta); });
+    // Some themes load fonts late—recheck once after paint
+    setTimeout(function(){ autosize(ta); }, 0);
+  }
+  document.querySelectorAll('.code-card').forEach(initCard);</p>
+<p>  // Copy handler (icon turns to a check briefly)
+  document.addEventListener('click', function(e){
+    const btn = e.target.closest('.code-card .copy-btn');
+    if(!btn) return;
+    const ta = btn.closest('.code-card').querySelector('.code-textarea');
+    const original = btn.innerHTML;
+    const tick = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';</p>
+<p>    function done(){ btn.innerHTML = tick; setTimeout(()=>btn.innerHTML = original, 1200); }
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(ta.value).then(done).catch(function(){ ta.select(); document.execCommand('copy'); done(); });
+    }else{
+      ta.select(); document.execCommand('copy'); done();
+    }
+    window.getSelection().removeAllRanges();
+  });
+})();
+</script></p>
+<div style="height:10px" aria-hidden="true" class="wp-block-spacer"></div>
+<p>The <a href="https://github.com/vmware/vks-samples/blob/main/add-ons/gpu-operator/20-gpu-claim.yaml" target="_blank" rel="noreferrer noopener">sample file</a> also includes a commented-out CEL selector, for example one that requires at least 3 GiB of device memory. The repo marks that selector as untested. Check the attribute names that your devices publish with kubectl get resourceslices -o yaml before you use one.</p>
+<h2 class="wp-block-heading" id="h-step-5-deploy-vllm-and-claim-a-gpu"><strong>Step 5: Deploy vLLM and claim a GPU</strong></h2>
+<p><a href="https://docs.vllm.ai/en/stable/" target="_blank" rel="noreferrer noopener">vLLM</a> is an inference server for large language models (LLMs). At the pod level, resourceClaims points to the template. Inside the container, resources.claims names the claim.</p>
+<div class="code-card">
+  <button class="copy-btn" type="button" aria-label="Copy code" title="Copy"><br />
+    <svg aria-hidden="true" viewbox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+      <rect x="2" y="2" width="13" height="13" rx="2"></rect>
+    </svg><br />
+    <span class="sr-only">Copy</span><br />
+  </button></p>
+<p>  <textarea class="code-textarea" readonly wrap="off"><br />
+spec:<br />
+  resourceClaims:<br />
+    &#8211; name: gpu<br />
+      resourceClaimTemplateName: single-gpu<br />
+  containers:<br />
+    &#8211; name: vllm<br />
+      resources:<br />
+        claims:<br />
+          &#8211; name: gpu<br />
+  </textarea>
+</div>
+<style>
+  .code-card{
+    position:relative;
+    background:#2b2b2b;
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 4px 12px rgba(0,0,0,.15);
+    max-width:100%;
+  }
+  .code-textarea{
+    width:100%;
+    display:block;
+    background:transparent;
+    color:#fff;
+    border:none;
+    resize:none;                 /* user can't stretch it */
+    padding:14px 48px 14px 14px; /* space for the copy btn */
+    line-height:1.45;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
+    font-size:14px;
+    white-space:pre;
+    overflow:auto;               /* scrolls only if needed */
+    outline:none;
+    box-sizing:border-box;       /* include padding in height calc */
+    scrollbar-width:thin; scrollbar-color:#6b6b6b #2b2b2b;
+  }
+  .code-textarea::-webkit-scrollbar{ height:6px; width:8px; }
+  .code-textarea::-webkit-scrollbar-thumb{ background:#6b6b6b; border-radius:4px; }
+  .code-textarea::-webkit-scrollbar-track{ background:#2b2b2b; }</p>
+<p>  .copy-btn{
+    position:absolute; top:8px; right:8px;
+    width:32px; height:32px;
+    display:inline-flex; align-items:center; justify-content:center;
+    background:#3b3b3b; color:#fff;
+    border:1px solid #4a4a4a; border-radius:6px;
+    cursor:pointer; transition:background .15s ease, transform .05s ease;
+  }
+  .copy-btn:hover{ background:#4a4a4a; }
+  .copy-btn:active{ transform:translateY(1px); }
+  .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+</style>
+<p><script>
+(function(){
+  // Auto-size all code textareas to fit content exactly
+  function autosize(ta){
+    ta.style.height = '0px';               // reset first
+    ta.style.height = ta.scrollHeight + 'px';
+  }
+  function initCard(card){
+    const ta = card.querySelector('.code-textarea');
+    autosize(ta);
+    // Recompute on resize (responsive layout/font metrics)
+    window.addEventListener('resize', function(){ autosize(ta); });
+    // Some themes load fonts late—recheck once after paint
+    setTimeout(function(){ autosize(ta); }, 0);
+  }
+  document.querySelectorAll('.code-card').forEach(initCard);</p>
+<p>  // Copy handler (icon turns to a check briefly)
+  document.addEventListener('click', function(e){
+    const btn = e.target.closest('.code-card .copy-btn');
+    if(!btn) return;
+    const ta = btn.closest('.code-card').querySelector('.code-textarea');
+    const original = btn.innerHTML;
+    const tick = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';</p>
+<p>    function done(){ btn.innerHTML = tick; setTimeout(()=>btn.innerHTML = original, 1200); }
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(ta.value).then(done).catch(function(){ ta.select(); document.execCommand('copy'); done(); });
+    }else{
+      ta.select(); document.execCommand('copy'); done();
+    }
+    window.getSelection().removeAllRanges();
+  });
+})();
+</script></p>
+<div style="height:10px" aria-hidden="true" class="wp-block-spacer"></div>
+<p>An init container downloads the model first, so the pod passes through Init before it reaches Running. Apply the manifests, then check the claim and the pod.</p>
+<div class="code-card">
+  <button class="copy-btn" type="button" aria-label="Copy code" title="Copy"><br />
+    <svg aria-hidden="true" viewbox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+      <rect x="2" y="2" width="13" height="13" rx="2"></rect>
+    </svg><br />
+    <span class="sr-only">Copy</span><br />
+  </button></p>
+<p>  <textarea class="code-textarea" readonly wrap="off"><br />
+kubectl apply -f 20-gpu-claim.yaml<br />
+kubectl apply -f 30-vllm.yaml<br />
+kubectl get pods -n aiml -w<br />
+kubectl get resourceclaims -n aiml<br />
+  </textarea>
+</div>
+<style>
+  .code-card{
+    position:relative;
+    background:#2b2b2b;
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 4px 12px rgba(0,0,0,.15);
+    max-width:100%;
+  }
+  .code-textarea{
+    width:100%;
+    display:block;
+    background:transparent;
+    color:#fff;
+    border:none;
+    resize:none;                 /* user can't stretch it */
+    padding:14px 48px 14px 14px; /* space for the copy btn */
+    line-height:1.45;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
+    font-size:14px;
+    white-space:pre;
+    overflow:auto;               /* scrolls only if needed */
+    outline:none;
+    box-sizing:border-box;       /* include padding in height calc */
+    scrollbar-width:thin; scrollbar-color:#6b6b6b #2b2b2b;
+  }
+  .code-textarea::-webkit-scrollbar{ height:6px; width:8px; }
+  .code-textarea::-webkit-scrollbar-thumb{ background:#6b6b6b; border-radius:4px; }
+  .code-textarea::-webkit-scrollbar-track{ background:#2b2b2b; }</p>
+<p>  .copy-btn{
+    position:absolute; top:8px; right:8px;
+    width:32px; height:32px;
+    display:inline-flex; align-items:center; justify-content:center;
+    background:#3b3b3b; color:#fff;
+    border:1px solid #4a4a4a; border-radius:6px;
+    cursor:pointer; transition:background .15s ease, transform .05s ease;
+  }
+  .copy-btn:hover{ background:#4a4a4a; }
+  .copy-btn:active{ transform:translateY(1px); }
+  .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+</style>
+<p><script>
+(function(){
+  // Auto-size all code textareas to fit content exactly
+  function autosize(ta){
+    ta.style.height = '0px';               // reset first
+    ta.style.height = ta.scrollHeight + 'px';
+  }
+  function initCard(card){
+    const ta = card.querySelector('.code-textarea');
+    autosize(ta);
+    // Recompute on resize (responsive layout/font metrics)
+    window.addEventListener('resize', function(){ autosize(ta); });
+    // Some themes load fonts late—recheck once after paint
+    setTimeout(function(){ autosize(ta); }, 0);
+  }
+  document.querySelectorAll('.code-card').forEach(initCard);</p>
+<p>  // Copy handler (icon turns to a check briefly)
+  document.addEventListener('click', function(e){
+    const btn = e.target.closest('.code-card .copy-btn');
+    if(!btn) return;
+    const ta = btn.closest('.code-card').querySelector('.code-textarea');
+    const original = btn.innerHTML;
+    const tick = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';</p>
+<p>    function done(){ btn.innerHTML = tick; setTimeout(()=>btn.innerHTML = original, 1200); }
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(ta.value).then(done).catch(function(){ ta.select(); document.execCommand('copy'); done(); });
+    }else{
+      ta.select(); document.execCommand('copy'); done();
+    }
+    window.getSelection().removeAllRanges();
+  });
+})();
+</script></p>
+<div style="height:10px" aria-hidden="true" class="wp-block-spacer"></div>
+<div class="wp-block-image">
+<figure data-wp-context="{&quot;imageId&quot;:&quot;6b1aa3a701abd&quot;}" data-wp-interactive="core/image" class="aligncenter size-large wp-lightbox-container"><img loading="lazy" decoding="async" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" height="185" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_163d1b.png" alt="" class="wp-image-37637" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_163d1b.png 1440w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_163d1b.png?resize=300,54 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_163d1b.png?resize=768,139 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_163d1b.png?resize=1024,185 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_163d1b.png?resize=600,108 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /><button class="lightbox-trigger" type="button" aria-haspopup="dialog" aria-label="Enlarge" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop"><br />
+			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewbox="0 0 12 12">
+				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
+			</svg><br />
+		</button></figure>
+</div>
+<div style="height:10px" aria-hidden="true" class="wp-block-spacer"></div>
+<p class="has-text-align-center has-small-font-size"><em>DRA allocated claim and reserved device for pod.</em></p>
+<div style="height:20px" aria-hidden="true" class="wp-block-spacer"></div>
+<p>This result confirms that DRA works on our cluster. The vLLM pod did not ask for a GPU with a resource limit such as nvidia.com/gpu: 1. It referenced a claim, and DRA found a matching device, allocated it to the claim, and reserved it for the pod. The state allocated,reserved confirms that the DRA driver from the GPU Operator add-on matched the claim to a GPU that the cluster published as a ResourceSlice.&nbsp;</p>
+<h2 class="wp-block-heading" id="h-step-6-verify-the-gpu-inside-the-container"><strong>Step 6: Verify the GPU inside the container</strong></h2>
+<div class="code-card">
+  <button class="copy-btn" type="button" aria-label="Copy code" title="Copy"><br />
+    <svg aria-hidden="true" viewbox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+      <rect x="2" y="2" width="13" height="13" rx="2"></rect>
+    </svg><br />
+    <span class="sr-only">Copy</span><br />
+  </button></p>
+<p>  <textarea class="code-textarea" readonly wrap="off"><br />
+kubectl exec -n aiml deploy/vllm -c vllm &#8212; nvidia-smi<br />
+  </textarea>
+</div>
+<style>
+  .code-card{
+    position:relative;
+    background:#2b2b2b;
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 4px 12px rgba(0,0,0,.15);
+    max-width:100%;
+  }
+  .code-textarea{
+    width:100%;
+    display:block;
+    background:transparent;
+    color:#fff;
+    border:none;
+    resize:none;                 /* user can't stretch it */
+    padding:14px 48px 14px 14px; /* space for the copy btn */
+    line-height:1.45;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
+    font-size:14px;
+    white-space:pre;
+    overflow:auto;               /* scrolls only if needed */
+    outline:none;
+    box-sizing:border-box;       /* include padding in height calc */
+    scrollbar-width:thin; scrollbar-color:#6b6b6b #2b2b2b;
+  }
+  .code-textarea::-webkit-scrollbar{ height:6px; width:8px; }
+  .code-textarea::-webkit-scrollbar-thumb{ background:#6b6b6b; border-radius:4px; }
+  .code-textarea::-webkit-scrollbar-track{ background:#2b2b2b; }</p>
+<p>  .copy-btn{
+    position:absolute; top:8px; right:8px;
+    width:32px; height:32px;
+    display:inline-flex; align-items:center; justify-content:center;
+    background:#3b3b3b; color:#fff;
+    border:1px solid #4a4a4a; border-radius:6px;
+    cursor:pointer; transition:background .15s ease, transform .05s ease;
+  }
+  .copy-btn:hover{ background:#4a4a4a; }
+  .copy-btn:active{ transform:translateY(1px); }
+  .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+</style>
+<p><script>
+(function(){
+  // Auto-size all code textareas to fit content exactly
+  function autosize(ta){
+    ta.style.height = '0px';               // reset first
+    ta.style.height = ta.scrollHeight + 'px';
+  }
+  function initCard(card){
+    const ta = card.querySelector('.code-textarea');
+    autosize(ta);
+    // Recompute on resize (responsive layout/font metrics)
+    window.addEventListener('resize', function(){ autosize(ta); });
+    // Some themes load fonts late—recheck once after paint
+    setTimeout(function(){ autosize(ta); }, 0);
+  }
+  document.querySelectorAll('.code-card').forEach(initCard);</p>
+<p>  // Copy handler (icon turns to a check briefly)
+  document.addEventListener('click', function(e){
+    const btn = e.target.closest('.code-card .copy-btn');
+    if(!btn) return;
+    const ta = btn.closest('.code-card').querySelector('.code-textarea');
+    const original = btn.innerHTML;
+    const tick = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';</p>
+<p>    function done(){ btn.innerHTML = tick; setTimeout(()=>btn.innerHTML = original, 1200); }
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(ta.value).then(done).catch(function(){ ta.select(); document.execCommand('copy'); done(); });
+    }else{
+      ta.select(); document.execCommand('copy'); done();
+    }
+    window.getSelection().removeAllRanges();
+  });
+})();
+</script></p>
+<div style="height:10px" aria-hidden="true" class="wp-block-spacer"></div>
+<p>The output lists a GRID T4-4Q vGPU with 4,096 MiB of memory inside the pod. The claim delivered a real device. This confirms that the GPU that was available on the hardware, made it through the ESX host (via the installed VIB) to the VKS Cluster node VM (via the vGPU-enabled VM Class) to the pod (via NVIDIA DRA driver installed using the GPU Operator add-on).</p>
+<div class="wp-block-image">
+<figure data-wp-context="{&quot;imageId&quot;:&quot;6b1aa3a701d63&quot;}" data-wp-interactive="core/image" class="aligncenter size-large wp-lightbox-container"><img loading="lazy" decoding="async" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" height="368" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_775bba.png" alt="" class="wp-image-37647" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_775bba.png 1390w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_775bba.png?resize=300,108 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_775bba.png?resize=768,276 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_775bba.png?resize=1024,368 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_775bba.png?resize=600,216 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /><button class="lightbox-trigger" type="button" aria-haspopup="dialog" aria-label="Enlarge" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop"><br />
+			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewbox="0 0 12 12">
+				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
+			</svg><br />
+		</button></figure>
+</div>
+<div style="height:10px" aria-hidden="true" class="wp-block-spacer"></div>
+<p class="has-text-align-center has-small-font-size"><em>vLLM container shows vGPU details.</em></p>
+<div style="height:20px" aria-hidden="true" class="wp-block-spacer"></div>
+<h2 class="wp-block-heading" id="h-step-7-test-the-model-from-a-chat-interface"><strong>Step 7: Test the model from a chat interface</strong></h2>
+<p>The last piece is a front end. The sample deploys <a href="https://docs.openwebui.com/" target="_blank" rel="noreferrer noopener">Open WebUI</a>, which points to the vLLM service, and exposes it through a LoadBalancer service. VKS assigns the service an external IP address.</p>
+<div class="code-card">
+  <button class="copy-btn" type="button" aria-label="Copy code" title="Copy"><br />
+    <svg aria-hidden="true" viewbox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+      <rect x="2" y="2" width="13" height="13" rx="2"></rect>
+    </svg><br />
+    <span class="sr-only">Copy</span><br />
+  </button></p>
+<p>  <textarea class="code-textarea" readonly wrap="off"><br />
+kubectl apply -f 40-chat.yaml<br />
+kubectl get svc chat -n aiml<br />
+  </textarea>
+</div>
+<style>
+  .code-card{
+    position:relative;
+    background:#2b2b2b;
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 4px 12px rgba(0,0,0,.15);
+    max-width:100%;
+  }
+  .code-textarea{
+    width:100%;
+    display:block;
+    background:transparent;
+    color:#fff;
+    border:none;
+    resize:none;                 /* user can't stretch it */
+    padding:14px 48px 14px 14px; /* space for the copy btn */
+    line-height:1.45;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
+    font-size:14px;
+    white-space:pre;
+    overflow:auto;               /* scrolls only if needed */
+    outline:none;
+    box-sizing:border-box;       /* include padding in height calc */
+    scrollbar-width:thin; scrollbar-color:#6b6b6b #2b2b2b;
+  }
+  .code-textarea::-webkit-scrollbar{ height:6px; width:8px; }
+  .code-textarea::-webkit-scrollbar-thumb{ background:#6b6b6b; border-radius:4px; }
+  .code-textarea::-webkit-scrollbar-track{ background:#2b2b2b; }</p>
+<p>  .copy-btn{
+    position:absolute; top:8px; right:8px;
+    width:32px; height:32px;
+    display:inline-flex; align-items:center; justify-content:center;
+    background:#3b3b3b; color:#fff;
+    border:1px solid #4a4a4a; border-radius:6px;
+    cursor:pointer; transition:background .15s ease, transform .05s ease;
+  }
+  .copy-btn:hover{ background:#4a4a4a; }
+  .copy-btn:active{ transform:translateY(1px); }
+  .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+</style>
+<p><script>
+(function(){
+  // Auto-size all code textareas to fit content exactly
+  function autosize(ta){
+    ta.style.height = '0px';               // reset first
+    ta.style.height = ta.scrollHeight + 'px';
+  }
+  function initCard(card){
+    const ta = card.querySelector('.code-textarea');
+    autosize(ta);
+    // Recompute on resize (responsive layout/font metrics)
+    window.addEventListener('resize', function(){ autosize(ta); });
+    // Some themes load fonts late—recheck once after paint
+    setTimeout(function(){ autosize(ta); }, 0);
+  }
+  document.querySelectorAll('.code-card').forEach(initCard);</p>
+<p>  // Copy handler (icon turns to a check briefly)
+  document.addEventListener('click', function(e){
+    const btn = e.target.closest('.code-card .copy-btn');
+    if(!btn) return;
+    const ta = btn.closest('.code-card').querySelector('.code-textarea');
+    const original = btn.innerHTML;
+    const tick = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';</p>
+<p>    function done(){ btn.innerHTML = tick; setTimeout(()=>btn.innerHTML = original, 1200); }
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(ta.value).then(done).catch(function(){ ta.select(); document.execCommand('copy'); done(); });
+    }else{
+      ta.select(); document.execCommand('copy'); done();
+    }
+    window.getSelection().removeAllRanges();
+  });
+})();
+</script></p>
+<div style="height:10px" aria-hidden="true" class="wp-block-spacer"></div>
+<div class="wp-block-image">
+<figure data-wp-context="{&quot;imageId&quot;:&quot;6b1aa3a702009&quot;}" data-wp-interactive="core/image" class="aligncenter size-large wp-lightbox-container"><img loading="lazy" decoding="async" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" height="228" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_ab951e.png" alt="" class="wp-image-37640" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ab951e.png 1440w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ab951e.png?resize=300,67 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ab951e.png?resize=768,171 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ab951e.png?resize=1024,228 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ab951e.png?resize=600,133 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /><button class="lightbox-trigger" type="button" aria-haspopup="dialog" aria-label="Enlarge" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop"><br />
+			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewbox="0 0 12 12">
+				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
+			</svg><br />
+		</button></figure>
+</div>
+<div style="height:10px" aria-hidden="true" class="wp-block-spacer"></div>
+<p class="has-text-align-center has-small-font-size"><em>The chat service receives an external IP address.</em></p>
+<div style="height:20px" aria-hidden="true" class="wp-block-spacer"></div>
+<p>Open that address in a browser, select the assistant model, and ask a question. In the demo, the prompt is &#8220;What is a GPU?&#8221; The answer streams back from the model that runs on the claimed vGPU.</p>
+<div class="wp-block-image">
+<figure data-wp-context="{&quot;imageId&quot;:&quot;6b1aa3a70226b&quot;}" data-wp-interactive="core/image" class="aligncenter size-large wp-lightbox-container"><img loading="lazy" decoding="async" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" height="718" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_ac5bbc.png" alt="" class="wp-image-37644" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ac5bbc.png 1290w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ac5bbc.png?resize=300,210 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ac5bbc.png?resize=768,539 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ac5bbc.png?resize=1024,718 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ac5bbc.png?resize=600,421 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /><button class="lightbox-trigger" type="button" aria-haspopup="dialog" aria-label="Enlarge" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop"><br />
+			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewbox="0 0 12 12">
+				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
+			</svg><br />
+		</button></figure>
+</div>
+<div style="height:10px" aria-hidden="true" class="wp-block-spacer"></div>
+<p class="has-text-align-center has-small-font-size"><em>Open WebUI response using model running on vGPU.</em></p>
+<div style="height:20px" aria-hidden="true" class="wp-block-spacer"></div>
+<h2 class="wp-block-heading" id="h-scale-out-and-clean-up"><strong>Scale out and clean up</strong></h2>
+<p>To see one claim per replica, scale the deployment. Each replica gets its own claim and its own GPU, and you need a free GPU for each one.</p>
+<div class="code-card">
+  <button class="copy-btn" type="button" aria-label="Copy code" title="Copy"><br />
+    <svg aria-hidden="true" viewbox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+      <rect x="2" y="2" width="13" height="13" rx="2"></rect>
+    </svg><br />
+    <span class="sr-only">Copy</span><br />
+  </button></p>
+<p>  <textarea class="code-textarea" readonly wrap="off"><br />
+kubectl scale deployment vllm -n aiml &#8211;replicas=2<br />
+kubectl get resourceclaims -n aiml<br />
+  </textarea>
+</div>
+<style>
+  .code-card{
+    position:relative;
+    background:#2b2b2b;
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 4px 12px rgba(0,0,0,.15);
+    max-width:100%;
+  }
+  .code-textarea{
+    width:100%;
+    display:block;
+    background:transparent;
+    color:#fff;
+    border:none;
+    resize:none;                 /* user can't stretch it */
+    padding:14px 48px 14px 14px; /* space for the copy btn */
+    line-height:1.45;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
+    font-size:14px;
+    white-space:pre;
+    overflow:auto;               /* scrolls only if needed */
+    outline:none;
+    box-sizing:border-box;       /* include padding in height calc */
+    scrollbar-width:thin; scrollbar-color:#6b6b6b #2b2b2b;
+  }
+  .code-textarea::-webkit-scrollbar{ height:6px; width:8px; }
+  .code-textarea::-webkit-scrollbar-thumb{ background:#6b6b6b; border-radius:4px; }
+  .code-textarea::-webkit-scrollbar-track{ background:#2b2b2b; }</p>
+<p>  .copy-btn{
+    position:absolute; top:8px; right:8px;
+    width:32px; height:32px;
+    display:inline-flex; align-items:center; justify-content:center;
+    background:#3b3b3b; color:#fff;
+    border:1px solid #4a4a4a; border-radius:6px;
+    cursor:pointer; transition:background .15s ease, transform .05s ease;
+  }
+  .copy-btn:hover{ background:#4a4a4a; }
+  .copy-btn:active{ transform:translateY(1px); }
+  .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+</style>
+<p><script>
+(function(){
+  // Auto-size all code textareas to fit content exactly
+  function autosize(ta){
+    ta.style.height = '0px';               // reset first
+    ta.style.height = ta.scrollHeight + 'px';
+  }
+  function initCard(card){
+    const ta = card.querySelector('.code-textarea');
+    autosize(ta);
+    // Recompute on resize (responsive layout/font metrics)
+    window.addEventListener('resize', function(){ autosize(ta); });
+    // Some themes load fonts late—recheck once after paint
+    setTimeout(function(){ autosize(ta); }, 0);
+  }
+  document.querySelectorAll('.code-card').forEach(initCard);</p>
+<p>  // Copy handler (icon turns to a check briefly)
+  document.addEventListener('click', function(e){
+    const btn = e.target.closest('.code-card .copy-btn');
+    if(!btn) return;
+    const ta = btn.closest('.code-card').querySelector('.code-textarea');
+    const original = btn.innerHTML;
+    const tick = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';</p>
+<p>    function done(){ btn.innerHTML = tick; setTimeout(()=>btn.innerHTML = original, 1200); }
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(ta.value).then(done).catch(function(){ ta.select(); document.execCommand('copy'); done(); });
+    }else{
+      ta.select(); document.execCommand('copy'); done();
+    }
+    window.getSelection().removeAllRanges();
+  });
+})();
+</script></p>
+<h2 class="wp-block-heading"><strong>Conclusion</strong></h2>
+<p>The GPU Operator add-on brings Dynamic Resource Allocation to VMware vSphere Kubernetes Service, giving platform teams a standardized way to share and schedule GPU resources across modern AI workloads. By removing the need for custom node labels and taints, DRA simplifies cluster administration while ensuring workloads get precisely the GPU capacity they require. Try out the add-on in your VKS clusters today to streamline your AI/ML deployment workflows.</p>
+<h2 class="wp-block-heading" id="h-next-steps"><strong>Next steps</strong></h2>
+<ul class="wp-block-list">
+<li>Watch the <a href="https://www.youtube.com/watch?v=dnHV-ym8kRY" target="_blank" rel="noreferrer noopener">demo video</a>.</li>
+<li>Read the <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-consumption/latest/installing-addons-on-vks-clusters/installing-standard-packages-on-tkg-service-clusters-installing-standard-packages-on-tkg-cluster-using-tkr-for-vsphere-8-x-install-gpu-operator.html" target="_blank" rel="noreferrer noopener">official documentation</a> for the GPU Operator VKS add-on.</li>
+<li>Get the scripts and the full README: <a href="https://github.com/vmware/vks-samples/tree/main/add-ons/gpu-operator" target="_blank" rel="noreferrer noopener">vmware/vks-samples, add-ons/gpu-operator</a></li>
+<li>Read the blog: <a href="https://blogs.vmware.com/cloud-foundation/2026/11/02/vks-3-8-advancing-ai-modern-workloads-private-cloud/" target="_blank" rel="noreferrer noopener">VMware vSphere Kubernetes Service 3.8: Advancing AI and Modern Workloads in Private Cloud</a></li>
+<li>Read the blog: <a href="https://blogs.vmware.com/cloud-foundation/2026/11/24/announcing-general-availability-of-vmware-cloud-foundation-9-1-2/" target="_blank" rel="noreferrer noopener">Announcing General Availability of VMware Cloud Foundation 9.1.2</a></li>
+<li>Read the <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-service-administration-and-development/9-1/release-notes/vks-addons-release-notes.html" target="_blank" rel="noreferrer noopener">VKS add-ons release notes</a>.</li>
+</ul>
+<p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/10/run-ai-workloads-on-vmware-vsphere-kubernetes-service-with-the-gpu-operator-add-on/">Run AI workloads on VMware vSphere Kubernetes Service with the GPU Operator Add-On</a> appeared first on <a href="https://blogs.vmware.com/cloud-foundation">VMware Cloud Foundation (VCF) Blog</a>.</p><p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/10/run-ai-workloads-on-vmware-vsphere-kubernetes-service-with-the-gpu-operator-add-on/">Run AI workloads on VMware vSphere Kubernetes Service with the GPU Operator Add-On</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
+]]></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">10115875</post-id>	</item>
+		<item>
 		<title>Seeing Inside the VCF Virtual Network: The Datapath Troubleshooting Agent</title>
 		<link>https://blogs.vmware.com/cloud-foundation/2026/12/10/seeing-inside-the-vcf-virtual-network-the-datapath-troubleshooting-agent/</link>
 		
@@ -28,7 +1312,7 @@
 				<category><![CDATA[Cloud Infrastructure]]></category>
 		<guid isPermaLink="false">https://blogs.vmware.com/?p=10115823</guid>
 
-					<description><![CDATA[<img width="298" height="185" src="https://blogs.vmware.com/wp-content/uploads/2026/12/AI-hub_intro_screen.png?w=298" class="attachment-large size-large wp-post-image" alt="" decoding="async" fetchpriority="high" /><p>Related VCF Networking Posts: Agentic AI for Enhanced Network Operations in VMware Cloud Foundation Why we built it In a private cloud built on VMware Cloud Foundation (VCF), VCF Networking (NSX) runs much of the network as software inside the ESX hosts: virtual switches, distributed routers, firewalls, and tunnels. One benefit of that design is &#8230; <a href="https://blogs.vmware.com/cloud-foundation/2026/12/10/seeing-inside-the-vcf-virtual-network-the-datapath-troubleshooting-agent/">Continued</a></p>
+					<description><![CDATA[<img width="298" height="185" src="https://blogs.vmware.com/wp-content/uploads/2026/12/AI-hub_intro_screen.png?w=298" class="attachment-large size-large wp-post-image" alt="" decoding="async" loading="lazy" /><p>Related VCF Networking Posts: Agentic AI for Enhanced Network Operations in VMware Cloud Foundation Why we built it In a private cloud built on VMware Cloud Foundation (VCF), VCF Networking (NSX) runs much of the network as software inside the ESX hosts: virtual switches, distributed routers, firewalls, and tunnels. One benefit of that design is &#8230; <a href="https://blogs.vmware.com/cloud-foundation/2026/12/10/seeing-inside-the-vcf-virtual-network-the-datapath-troubleshooting-agent/">Continued</a></p>
 <p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/10/seeing-inside-the-vcf-virtual-network-the-datapath-troubleshooting-agent/">Seeing Inside the VCF Virtual Network: The Datapath Troubleshooting Agent</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
 ]]></description>
 										<content:encoded><![CDATA[<img width="298" height="185" src="https://blogs.vmware.com/wp-content/uploads/2026/12/AI-hub_intro_screen.png?w=298" class="attachment-large size-large wp-post-image" alt="" decoding="async" loading="lazy" /><div><img width="300" height="186" src="https://blogs.vmware.com/wp-content/uploads/2026/12/AI-hub_intro_screen.png" class="attachment-medium size-medium wp-post-image" alt="" style="margin-bottom: 10px;" decoding="async" loading="lazy" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/AI-hub_intro_screen.png 1557w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/AI-hub_intro_screen.png?resize=300,186 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/AI-hub_intro_screen.png?resize=768,476 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/AI-hub_intro_screen.png?resize=1024,635 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/AI-hub_intro_screen.png?resize=1536,952 1536w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/AI-hub_intro_screen.png?resize=600,372 600w" sizes="auto, (max-width: 300px) 100vw, 300px" /></div>
@@ -52,12 +1336,12 @@
 <h2 class="wp-block-heading" id="h-how-it-works-a-real-example"><strong>How it works: a real example</strong></h2>
 <p>Here&#8217;s a session from our lab. A VM, vsphere_vm_1, couldn&#8217;t reach the address 192.168.50.50, which sits outside NSX on the physical network. The cause could have been anywhere along the way: the VM&#8217;s port, the gateways on the host, the tunnel to the Edge, the Tier-0 uplink or the physical network beyond it.</p>
 <p>Figure 1 summarizes how the DTA worked it out. It shows the path from the VM through the virtual network to the Tier-0 uplink, the point where the traffic stopped, and the evidence that placed the fault on the physical side. The steps below walk through it one screen at a time.</p>
-<figure class="wp-block-image size-large"><img decoding="async" height="1024" width="945" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_d0072f.png" alt="" class="wp-image-37623" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_d0072f.png 1889w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_d0072f.png?resize=277,300 277w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_d0072f.png?resize=768,832 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_d0072f.png?resize=945,1024 945w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_d0072f.png?resize=1418,1536 1418w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_d0072f.png?resize=600,650 600w" sizes="(max-width: 945px) 100vw, 945px" /></figure>
+<figure class="wp-block-image size-large"><img loading="lazy" decoding="async" height="1024" width="945" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_d0072f.png" alt="" class="wp-image-37623" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_d0072f.png 1889w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_d0072f.png?resize=277,300 277w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_d0072f.png?resize=768,832 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_d0072f.png?resize=945,1024 945w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_d0072f.png?resize=1418,1536 1418w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_d0072f.png?resize=600,650 600w" sizes="auto, (max-width: 945px) 100vw, 945px" /></figure>
 <p><em>Figure 1: Summary of root cause analysis by DTA</em></p>
 <h3 class="wp-block-heading" id="h-step-1-ask-the-question"><strong>Step 1: Ask the question</strong></h3>
 <p>I told the DTA: <em>&#8220;troubleshoot the connectivity issue between vsphere_vm_1 and 192.168.50.50&#8221;.</em></p>
 <p>Our lab has several NSX Managers registered, so the DTA asked which one to use before running anything. I picked number 5.</p>
-<figure class="wp-block-image size-large"><img decoding="async" height="451" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_4ab8af.png" alt="" class="wp-image-37625" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_4ab8af.png 1165w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_4ab8af.png?resize=300,132 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_4ab8af.png?resize=768,338 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_4ab8af.png?resize=1024,451 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_4ab8af.png?resize=600,264 600w" sizes="(max-width: 1024px) 100vw, 1024px" /></figure>
+<figure class="wp-block-image size-large"><img loading="lazy" decoding="async" height="451" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_4ab8af.png" alt="" class="wp-image-37625" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_4ab8af.png 1165w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_4ab8af.png?resize=300,132 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_4ab8af.png?resize=768,338 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_4ab8af.png?resize=1024,451 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_4ab8af.png?resize=600,264 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /></figure>
 <p><em>Screenshot 1: The question and the NSX Manager selection</em></p>
 <h3 class="wp-block-heading" id="h-step-2-the-first-answer-the-packet-stops-at-the-uplink"><strong>Step 2: The first answer – the packet stops at the uplink</strong></h3>
 <p>A few minutes later, the DTA reported back:</p>
@@ -660,45 +1944,5 @@
 		
 		
 		<post-id xmlns="com-wordpress:feed-additions:1">10115262</post-id>	</item>
-		<item>
-		<title>パブリッククラウドを超えて：セルフサービス型プライベートクラウドの現実解としてネイティブ S3 オブジェクトストレージを提供</title>
-		<link>https://blogs.vmware.com/vmware-japan/2026/12/beyond-the-public-cloud-delivering-native-s3-object-storage-as-a-self-service-private-cloud-reality.html</link>
-		
-		<dc:creator><![CDATA[vmware japan blog]]></dc:creator>
-		<pubDate>Tue, 08 Dec 2026 04:59:44 +0000</pubDate>
-				<category><![CDATA[International]]></category>
-		<guid isPermaLink="false">https://blogs.vmware.com/?p=10115190</guid>
-
-					<description><![CDATA[<img width="300" height="116" src="https://blogs.vmware.com/wp-content/uploads/2026/12/ADVANCED-SEARCH-Getty-2155202796.jpg?w=300" class="attachment-large size-large wp-post-image" alt="" decoding="async" loading="lazy" /><p>現代のエンタープライズインフラストラクチャにおいて、主な焦点は単なるコンピュートの仮想化から「非構造化データの習得（活用）」へと移行しています。IDC の予測によると、世界のストレージ容量は 2030 年までに 700 ゼタバイトを超え、その約 80% を非構造化データが占めるとされています（外部サイト）。こうした中、企業のプラットフォームチームは持続不可能なジレンマに直面しています。開発者や AI モデルはパブリッククラウドのような弾力的で API ファーストな利用体験を求めている一方で、データガバナンス、低レイテンシ、予測可能性、そして主権データレジデンシー（データの国内・自社管理要件）の観点からはプライベートインフラが不可欠だからです。 Broadcom は、VMware Cloud Foundation（VCF）9.1.2 のリリースによってこのギャップを埋めます。ストレージエンジン自体は VMware vSAN によってネイティブに駆動されますが、クラウドアーキテクトやプラットフォームエンジニアにとっての真の画期的な進歩は「運用方法」にあります。つまり、一元化されたサービス管理（Service Management）を通じてネイティブ S3 互換オブジェクトストレージが提供され、VCF Automation を介して利用できるようになった点です。 VCF 9.1.2 における一元化されたサービス管理とエンタープライズ GitOps を解説したブログ「Powering VMware Private AI Cloud: Centralized Service Management and Enterprise GitOps in VMware Cloud Foundation 9.1.2（英文）」の内容に直接引き継がれるこのマイルストーンは、オンプレミスのデータアーキテクチャを「運用負荷の重いストレージのサイロ」から「アジャイルで開発者ファーストのクラウドサービス」へと変革します。 オブジェクトストレージの基本：オブジェクト、バケット、そして普遍的な S3 API プライベートクラウドにおけるネイティブ S3 がなぜ重要なのかを理解するには、従来のストレージの限界を考える必要があります。ブロックボリューム（SAN）や階層型ファイルツリー（NAS）は、数十億もの整理されていないデータ要素へとスケールさせる際に限界を迎えます。オブジェクトストレージは、硬直したディレクトリ階層を、次の 3 つの核となる柱に基づいたフラットで無限に拡張可能な名前空間へと置き換えます。 オブジェクト（Object）： 生のバイナリデータ、カスタマイズ可能な豊富なメタデータ、そしてグローバルに一意の識別子（ID）で構成される独立した自己完結型の単位。 &#8230; <a href="https://blogs.vmware.com/vmware-japan/2026/12/beyond-the-public-cloud-delivering-native-s3-object-storage-as-a-self-service-private-cloud-reality.html">Continued</a></p>
-<p>The post <a href="https://blogs.vmware.com/vmware-japan/2026/12/beyond-the-public-cloud-delivering-native-s3-object-storage-as-a-self-service-private-cloud-reality.html">パブリッククラウドを超えて：セルフサービス型プライベートクラウドの現実解としてネイティブ S3 オブジェクトストレージを提供</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
-]]></description>
-										<content:encoded><![CDATA[<img width="300" height="116" src="https://blogs.vmware.com/wp-content/uploads/2026/12/ADVANCED-SEARCH-Getty-2155202796.jpg?w=300" class="attachment-large size-large wp-post-image" alt="" decoding="async" loading="lazy" /><div><img loading="lazy" width="300" height="116" src="https://blogs.vmware.com/wp-content/uploads/2026/12/ADVANCED-SEARCH-Getty-2155202796.jpg" class="attachment-medium size-medium wp-post-image" alt="" style="margin-bottom: 10px;" decoding="async" srcset="https://blogs.vmware.com/vmware-japan/wp-content/uploads/sites/132/2026/12/ADVANCED-SEARCH-Getty-2155202796.jpg 5500w, https://blogs.vmware.com/vmware-japan/wp-content/uploads/sites/132/2026/12/ADVANCED-SEARCH-Getty-2155202796.jpg?resize=300,116 300w, https://blogs.vmware.com/vmware-japan/wp-content/uploads/sites/132/2026/12/ADVANCED-SEARCH-Getty-2155202796.jpg?resize=768,298 768w, https://blogs.vmware.com/vmware-japan/wp-content/uploads/sites/132/2026/12/ADVANCED-SEARCH-Getty-2155202796.jpg?resize=1024,397 1024w, https://blogs.vmware.com/vmware-japan/wp-content/uploads/sites/132/2026/12/ADVANCED-SEARCH-Getty-2155202796.jpg?resize=1536,596 1536w, https://blogs.vmware.com/vmware-japan/wp-content/uploads/sites/132/2026/12/ADVANCED-SEARCH-Getty-2155202796.jpg?resize=2048,795 2048w, https://blogs.vmware.com/vmware-japan/wp-content/uploads/sites/132/2026/12/ADVANCED-SEARCH-Getty-2155202796.jpg?resize=600,233 600w" sizes="auto, (max-width: 300px) 100vw, 300px" /></div>
-<p>現代のエンタープライズインフラストラクチャにおいて、主な焦点は単なるコンピュートの仮想化から「非構造化データの習得（活用）」へと移行しています。IDC の予測によると、世界のストレージ容量は 2030 年までに 700 ゼタバイトを超え、その約 80% を非構造化データが占めるとされています（外部サイト）。こうした中、企業のプラットフォームチームは持続不可能なジレンマに直面しています。開発者や AI モデルはパブリッククラウドのような弾力的で API ファーストな利用体験を求めている一方で、データガバナンス、低レイテンシ、予測可能性、そして主権データレジデンシー（データの国内・自社管理要件）の観点からはプライベートインフラが不可欠だからです。 Broadcom は、VMware Cloud Foundation（VCF）9.1.2 のリリースによってこのギャップを埋めます。ストレージエンジン自体は VMware vSAN によってネイティブに駆動されますが、クラウドアーキテクトやプラットフォームエンジニアにとっての真の画期的な進歩は「運用方法」にあります。つまり、一元化されたサービス管理（Service Management）を通じてネイティブ S3 互換オブジェクトストレージが提供され、VCF Automation を介して利用できるようになった点です。 VCF 9.1.2 における一元化されたサービス管理とエンタープライズ GitOps を解説したブログ「Powering VMware Private AI Cloud: Centralized Service Management and Enterprise GitOps in VMware Cloud Foundation 9.1.2（英文）」の内容に直接引き継がれるこのマイルストーンは、オンプレミスのデータアーキテクチャを「運用負荷の重いストレージのサイロ」から「アジャイルで開発者ファーストのクラウドサービス」へと変革します。 オブジェクトストレージの基本：オブジェクト、バケット、そして普遍的な S3 API プライベートクラウドにおけるネイティブ S3 がなぜ重要なのかを理解するには、従来のストレージの限界を考える必要があります。ブロックボリューム（SAN）や階層型ファイルツリー（NAS）は、数十億もの整理されていないデータ要素へとスケールさせる際に限界を迎えます。オブジェクトストレージは、硬直したディレクトリ階層を、次の 3 つの核となる柱に基づいたフラットで無限に拡張可能な名前空間へと置き換えます。 オブジェクト（Object）： 生のバイナリデータ、カスタマイズ可能な豊富なメタデータ、そしてグローバルに一意の識別子（ID）で構成される独立した自己完結型の単位。 &#8230; <a href="https://blogs.vmware.com/vmware-japan/2026/12/beyond-the-public-cloud-delivering-native-s3-object-storage-as-a-self-service-private-cloud-reality.html">Continued</a></p>
-<p>The post <a href="https://blogs.vmware.com/vmware-japan/2026/12/beyond-the-public-cloud-delivering-native-s3-object-storage-as-a-self-service-private-cloud-reality.html">パブリッククラウドを超えて：セルフサービス型プライベートクラウドの現実解としてネイティブ S3 オブジェクトストレージを提供</a> appeared first on <a href="https://blogs.vmware.com/vmware-japan">VMware Japan Blog</a>.</p><p>The post <a href="https://blogs.vmware.com/vmware-japan/2026/12/beyond-the-public-cloud-delivering-native-s3-object-storage-as-a-self-service-private-cloud-reality.html">パブリッククラウドを超えて：セルフサービス型プライベートクラウドの現実解としてネイティブ S3 オブジェクトストレージを提供</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
-]]></content:encoded>
-					
-		
-		
-		<post-id xmlns="com-wordpress:feed-additions:1">10115190</post-id>	</item>
-		<item>
-		<title>12/16: Open Source Data Under Pressure – Maintainers, Security, and the AI Effect</title>
-		<link>https://blogs.vmware.com/tanzu/12-16-open-source-data-under-pressure-maintainers-security-and-the-ai-effect/</link>
-		
-		<dc:creator><![CDATA[vmware tanzu team]]></dc:creator>
-		<pubDate>Mon, 07 Dec 2026 18:34:57 +0000</pubDate>
-				<category><![CDATA[Modern Apps]]></category>
-		<guid isPermaLink="false">https://blogs.vmware.com/?p=10115111</guid>
-
-					<description><![CDATA[<p>Open Source Data Under Pressure: Maintainers, Security, and the AI EffectDecember 16, 2026 @ 1:00 pm ESTRegister Now Artificial intelligence is changing how vulnerabilities are discovered, reported, and fixed, raising fundamental questions for the people maintaining open source data infrastructure. When an AI tool can generate a credible report in minutes, it creates substantial downstream &#8230; <a href="https://blogs.vmware.com/tanzu/12-16-open-source-data-under-pressure-maintainers-security-and-the-ai-effect/">Continued</a></p>
-<p>The post <a href="https://blogs.vmware.com/tanzu/12-16-open-source-data-under-pressure-maintainers-security-and-the-ai-effect/">12/16: Open Source Data Under Pressure – Maintainers, Security, and the AI Effect</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
-]]></description>
-										<content:encoded><![CDATA[<div><img width="300" height="169" src="https://blogs.vmware.com/wp-content/uploads/2026/12/TS-by-broadcom-resized.png" class="attachment-medium size-medium wp-post-image" alt="" style="margin-bottom: 10px;" decoding="async" fetchpriority="high" srcset="https://blogs.vmware.com/tanzu/wp-content/uploads/sites/154/2026/12/TS-by-broadcom-resized.png 960w, https://blogs.vmware.com/tanzu/wp-content/uploads/sites/154/2026/12/TS-by-broadcom-resized.png?resize=300,169 300w, https://blogs.vmware.com/tanzu/wp-content/uploads/sites/154/2026/12/TS-by-broadcom-resized.png?resize=768,432 768w, https://blogs.vmware.com/tanzu/wp-content/uploads/sites/154/2026/12/TS-by-broadcom-resized.png?resize=752,423 752w, https://blogs.vmware.com/tanzu/wp-content/uploads/sites/154/2026/12/TS-by-broadcom-resized.png?resize=576,324 576w, https://blogs.vmware.com/tanzu/wp-content/uploads/sites/154/2026/12/TS-by-broadcom-resized.png?resize=600,338 600w" sizes="(max-width: 300px) 100vw, 300px" /></div>
-<p>Open Source Data Under Pressure: Maintainers, Security, and the AI EffectDecember 16, 2026 @ 1:00 pm ESTRegister Now Artificial intelligence is changing how vulnerabilities are discovered, reported, and fixed, raising fundamental questions for the people maintaining open source data infrastructure. When an AI tool can generate a credible report in minutes, it creates substantial downstream &#8230; <a href="https://blogs.vmware.com/tanzu/12-16-open-source-data-under-pressure-maintainers-security-and-the-ai-effect/">Continued</a></p>
-<p>The post <a href="https://blogs.vmware.com/tanzu/12-16-open-source-data-under-pressure-maintainers-security-and-the-ai-effect/">12/16: Open Source Data Under Pressure &#8211; Maintainers, Security, and the AI Effect</a> appeared first on <a href="https://blogs.vmware.com/tanzu">Tanzu</a>.</p><p>The post <a href="https://blogs.vmware.com/tanzu/12-16-open-source-data-under-pressure-maintainers-security-and-the-ai-effect/">12/16: Open Source Data Under Pressure – Maintainers, Security, and the AI Effect</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
-]]></content:encoded>
-					
-		
-		
-		<post-id xmlns="com-wordpress:feed-additions:1">10115111</post-id>	</item>
 	</channel>
 </rss>
