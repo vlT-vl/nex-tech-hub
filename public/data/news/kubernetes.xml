@@ -1,4 +1,494 @@
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Kubernetes Blog</title><link>https://kubernetes.io/</link><description>The Kubernetes blog is used by the project to communicate new features, community reports, and any news that might be relevant to the Kubernetes community.</description><generator>Hugo -- gohugo.io</generator><language>en</language><image><url>https://raw.githubusercontent.com/kubernetes/kubernetes/master/logo/logo.png</url><title>The Kubernetes project logo</title><link>https://kubernetes.io/</link></image><atom:link href="https://kubernetes.io/feed.xml" rel="self" type="application/rss+xml"/><item><title>Joint Statement on sorona.xyz and Vulnerability Disclosures</title><link>https://kubernetes.io/blog/2026/12/15/sorona-statement/</link><pubDate>Tue, 15 Dec 2026 00:00:00 +0000</pubDate><guid>https://kubernetes.io/blog/2026/12/15/sorona-statement/</guid><description>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Kubernetes Blog</title><link>https://kubernetes.io/</link><description>The Kubernetes blog is used by the project to communicate new features, community reports, and any news that might be relevant to the Kubernetes community.</description><generator>Hugo -- gohugo.io</generator><language>en</language><image><url>https://raw.githubusercontent.com/kubernetes/kubernetes/master/logo/logo.png</url><title>The Kubernetes project logo</title><link>https://kubernetes.io/</link></image><atom:link href="https://kubernetes.io/feed.xml" rel="self" type="application/rss+xml"/><item><title>Kubernetes v1.38: The Lotus of the Heart</title><link>https://kubernetes.io/blog/2026/12/16/kubernetes-v1-38-release/</link><pubDate>Wed, 16 Dec 2026 00:00:00 +0000</pubDate><guid>https://kubernetes.io/blog/2026/12/16/kubernetes-v1-38-release/</guid><description>
+&lt;p>&lt;strong>Editors:&lt;/strong> Aaron Braundmeier, Arsh Sharma, Kirti Goyal, Omar Nasser, Sayan Chowdhury, Urvashi
+Choubey&lt;/p>
+&lt;p>Similar to previous releases, the release of &lt;a href="https://kubernetes.io/releases/1.38/">Kubernetes v1.38&lt;/a> introduces new
+Stable, Beta, and Alpha features. The consistent delivery of high-quality releases underscores the
+strength of our development cycle and the vibrant support from our community.&lt;/p>
+&lt;p>This release consists of 69 enhancements. Of those enhancements, 12 have graduated to Stable, 28
+have graduated to Beta, and 29 are entering Alpha.&lt;/p>
+&lt;h2 id="release-theme-and-logo">Release theme and logo&lt;a class="td-heading-self-link" href="#release-theme-and-logo" aria-label="Heading self-link">&lt;/a>&lt;/h2>
+&lt;figure class="release-logo ">
+&lt;img src="https://kubernetes.io/blog/2026/12/16/kubernetes-v1-38-release/k8s-v1.38.svg"
+alt="Kubernetes v1.38 &amp;lt;release theme&amp;gt; logo"/>
+&lt;/figure>
+&lt;p>2026 dawned under the clear spring skies of ハル (Haru) (v1.36) and wound its way up the Himalayan trails of Garhwal (v1.37). Now, as the year comes to a close, we come down from the peaks to still water, where the Hridaya Kamalam, the Lotus of the Heart, blooms.&lt;/p>
+&lt;p>Inspired by the South Indian tradition of &lt;a href="https://en.wikipedia.org/wiki/Kolam">Kolam&lt;/a>&lt;sup>1&lt;/sup>, the geometric art drawn at the doorsteps of homes, the Lotus of the Heart reimagines the Kubernetes logo we all know and love. The Hridaya Kamalam kolam is drawn in a single unbroken line that loops around every dot and closes back where it began, much like our community, which carries each release straight into the next without ever breaking the streak.&lt;/p>
+&lt;p>Kubernetes v1.38 also arrives on the first day of Margazhi (மார்கழி), the winter month of the Tamil calendar&lt;sup>2&lt;/sup>. For the next thirty days, people across South India will wake before dawn to draw their biggest, most elaborate kolams of the year, with each house greeting the sunrise with a pattern at its door. We think that's a fitting season for a release to bloom.&lt;/p>
+&lt;p>Kubernetes v1.38 is our Margazhi kolam. One unbroken line drawn by thousands of hands that keep the community going. Thank you to everyone who helped draw it!&lt;/p>
+&lt;p>&lt;sub>1. Kolam (கோலம்) in Tamil is also called Kolam (കോലം) in Malayalam, Muggu (ముగ్గు) in Telugu, and Rangoli (ರಂಗೋಲಿ) in Kannada.&lt;/sub>&lt;br>
+&lt;sub>2. Also called Dhanu (ധനു) in Malayalam, Dhanurmasam (ధనుర్మాసం) in Telugu, and Dhanurmasa (ಧನುರ್ಮಾಸ) in Kannada.&lt;/sub>&lt;/p>
+&lt;h2 id="spotlight-on-key-updates">Spotlight on key updates&lt;a class="td-heading-self-link" href="#spotlight-on-key-updates" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>Kubernetes v1.38 is packed with new features and improvements. Here are a few select updates the
+&lt;a href="https://github.com/kubernetes/sig-release/blob/master/releases/release-1.38/release-team.md">Release Team&lt;/a>
+would like to highlight!&lt;/p>
+&lt;h3 id="stable-pod-level-resources-and-in-place-pod-level-resize">Stable: Pod-level resources and in-place Pod-level resize&lt;a class="td-heading-self-link" href="#stable-pod-level-resources-and-in-place-pod-level-resize" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Instead of specifying resource requests and limits for every container in a Pod, you can now define
+a shared budget for CPU, memory and hugepages using &lt;code>spec.resources&lt;/code>. Containers within the Pod can
+even share these resources. If the resource requirements of your workload change you can also adjust
+the Pod's CPU and memory requests and limits without recreating it.&lt;/p>
+&lt;p>Both Pod-level resources and in-place Pod-level resize graduate to Stable in Kubernetes v1.38 and
+are enabled by default on Linux nodes. If your nodes use &lt;code>LimitedSwap&lt;/code>, make sure to read about the
+&lt;a href="#pod-level-resources-swap">change in swap behavior&lt;/a> before upgrading.&lt;/p>
+&lt;p>This work was done as part of &lt;a href="https://www.kubernetes.dev/resources/keps/2837/">KEP #2837&lt;/a> and
+&lt;a href="https://www.kubernetes.dev/resources/keps/5419/">KEP #5419&lt;/a>, led by
+&lt;a href="https://www.kubernetes.dev/community/community-groups/sigs/node/">SIG Node&lt;/a>.&lt;/p>
+&lt;h3 id="stable-dra-partitionable-devices">Stable: DRA partitionable devices&lt;a class="td-heading-self-link" href="#stable-dra-partitionable-devices" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>A lot of the times a workload needs a GPU but it doesn't really need the entire GPU. With support
+for partitionable devices in Dynamic Resource Allocation (DRA), device drivers can advertise
+different ways of partitioning a physical device. Workloads can request a whole device or a smaller
+partition and the scheduler ensures that conflicting partitions are not allocated at the same time.&lt;/p>
+&lt;p>This feature graduates to Stable in Kubernetes v1.38, and the &lt;code>DRAPartitionableDevices&lt;/code> feature gate
+is now locked on.&lt;/p>
+&lt;p>This work was done as part of &lt;a href="https://www.kubernetes.dev/resources/keps/4815/">KEP #4815&lt;/a>, led by
+&lt;a href="https://www.kubernetes.dev/community/community-groups/sigs/scheduling/">SIG Scheduling&lt;/a>.&lt;/p>
+&lt;h3 id="stable-websocket-streaming-in-kubectl">Stable: WebSocket streaming in kubectl&lt;a class="td-heading-self-link" href="#stable-websocket-streaming-in-kubectl" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Commands like &lt;code>kubectl exec&lt;/code>, &lt;code>attach&lt;/code>, &lt;code>cp&lt;/code> and &lt;code>port-forward&lt;/code> stream data between the client and a
+Pod. Kubernetes has been moving these connections from SPDY to WebSockets to improve compatibility
+with modern proxies and load balancers.&lt;/p>
+&lt;p>&lt;code>kubectl&lt;/code> has preferred WebSockets over SPDY by default for &lt;code>exec&lt;/code>, &lt;code>attach&lt;/code> and &lt;code>cp&lt;/code> since v1.30,
+and for &lt;code>port-forward&lt;/code> since v1.31. With the feature graduating to Stable in v1.38, the
+corresponding API server and kubelet feature gates can no longer be disabled.&lt;/p>
+&lt;p>This work was done as part of &lt;a href="https://www.kubernetes.dev/resources/keps/4006/">KEP #4006&lt;/a>, led by
+&lt;a href="https://www.kubernetes.dev/community/community-groups/sigs/api-machinery/">SIG API Machinery&lt;/a>.&lt;/p>
+&lt;h3 id="beta-workload-aware-scheduling">Beta: Workload-aware scheduling&lt;a class="td-heading-self-link" href="#beta-workload-aware-scheduling" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Scheduling Pods independently isn't always sufficient for distributed workloads such as machine
+learning training jobs. This is because a workload might need a minimum number of Pods to be
+scheduled together or it might need those Pods to run within the same network topology domain to
+reduce communication latency.&lt;/p>
+&lt;p>Workload-aware scheduling (WAS) lets Kubernetes take these requirements into account when making
+scheduling and preemption decisions.&lt;/p>
+&lt;p>Gang scheduling and workload-aware preemption graduated to Beta in v1.37. This release builds on
+that work by graduating topology-aware scheduling, the CompositePodGroup API, reusable scheduling
+APIs for workload controllers, and Job integration to Beta. You can now express scheduling
+requirements for a Job directly through its &lt;code>spec.scheduling&lt;/code> field.&lt;/p>
+&lt;p>Workload-aware scheduling remains opt-in in v1.38.&lt;/p>
+&lt;p>This work was done as part of several KEPs, including
+&lt;a href="https://www.kubernetes.dev/resources/keps/4671/">KEP #4671&lt;/a>,
+&lt;a href="https://www.kubernetes.dev/resources/keps/5710/">KEP #5710&lt;/a>,
+&lt;a href="https://www.kubernetes.dev/resources/keps/5732/">KEP #5732&lt;/a>,
+&lt;a href="https://www.kubernetes.dev/resources/keps/6012/">KEP #6012&lt;/a>,
+&lt;a href="https://www.kubernetes.dev/resources/keps/6089/">KEP #6089&lt;/a> and
+&lt;a href="https://www.kubernetes.dev/resources/keps/5547/">KEP #5547&lt;/a>, led by
+&lt;a href="https://www.kubernetes.dev/community/community-groups/sigs/scheduling/">SIG Scheduling&lt;/a> and
+&lt;a href="https://www.kubernetes.dev/community/community-groups/sigs/apps/">SIG Apps&lt;/a>.&lt;/p>
+&lt;h3 id="alpha-dynamic-pods">Alpha: Dynamic Pods&lt;a class="td-heading-self-link" href="#alpha-dynamic-pods" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Once a Pod is created most of its spec can't change. This can be limiting for workloads such as AI
+agents that frequently need to start new containers for short-lived tasks. Rather than creating and
+initializing a new Pod for every task, these workloads could benefit from reusing an existing Pod.&lt;/p>
+&lt;p>Kubernetes v1.38 introduces two Alpha features that make this possible through the new
+&lt;code>pods/dynamic&lt;/code> subresource.&lt;/p>
+&lt;p>In clusters with the &lt;code>DynamicContainers&lt;/code> feature gate enabled, Kubernetes allows you to add and
+remove regular containers in eligible running Linux Pods. The &lt;code>DynamicNodeLocalEphemeralVolumes&lt;/code>
+feature gate extends this functionality to node-local ephemeral volumes such as &lt;code>emptyDir&lt;/code>,
+&lt;code>configMap&lt;/code> and &lt;code>secret&lt;/code>.&lt;/p>
+&lt;p>This work was done as part of &lt;a href="https://www.kubernetes.dev/resources/keps/5972/">KEP #5972&lt;/a> and
+&lt;a href="https://www.kubernetes.dev/resources/keps/6395/">KEP #6395&lt;/a>, led by
+&lt;a href="https://www.kubernetes.dev/community/community-groups/sigs/node/">SIG Node&lt;/a> and
+&lt;a href="https://www.kubernetes.dev/community/community-groups/sigs/storage/">SIG Storage&lt;/a>.&lt;/p>
+&lt;h2 id="features-graduating-to-stable">Features graduating to Stable&lt;a class="td-heading-self-link" href="#features-graduating-to-stable" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>Here are some of the enhancements that graduated to Stable (also known as &lt;em>General Availability&lt;/em>).
+This release includes a total of &lt;em>12 enhancements&lt;/em> promoted to Stable. For a full list, see the
+&lt;a href="#graduations-to-stable">Graduations to Stable&lt;/a>.&lt;/p>
+&lt;h3 id="streaming-list-for-informers">Streaming list for informers&lt;a class="td-heading-self-link" href="#streaming-list-for-informers" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Listing a large collection has long been a good way to push kube-apiserver into using a lot of
+memory. In big clusters, a handful of &lt;strong>list&lt;/strong> requests is enough to cause trouble. With this
+feature, informers no longer page through the data from etcd. They open a &lt;strong>watch&lt;/strong> that is
+fulfilled from the API server's watch cache and receive the existing objects as a stream. The stream
+ends with a bookmark event, which tells the informer it is in sync.&lt;/p>
+&lt;p>Introduced as Alpha in v1.27 and Beta in v1.32, it graduates to Stable in v1.38. The &lt;code>WatchList&lt;/code> and
+&lt;code>WatchListClient&lt;/code> feature gates are now locked on. In a 5000-node scale test with compression
+enabled, the P99 latency of the streamed pod list dropped from 60 seconds (the highest value the
+histogram can record) to about 30 seconds.&lt;/p>
+&lt;p>This work was done as part of &lt;a href="https://www.kubernetes.dev/resources/keps/3157/">KEP #3157&lt;/a> led by
+&lt;a href="https://www.kubernetes.dev/community/community-groups/sigs/api-machinery/">SIG API Machinery&lt;/a>.&lt;/p>
+&lt;h3 id="transition-from-spdy-to-websockets">Transition from SPDY to WebSockets&lt;a class="td-heading-self-link" href="#transition-from-spdy-to-websockets" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>&lt;code>kubectl exec&lt;/code>, &lt;code>attach&lt;/code>, &lt;code>cp&lt;/code> and &lt;code>port-forward&lt;/code> need a connection that streams data in both
+directions, and for years that has meant SPDY/3.1. SPDY has been deprecated since 2015, and many
+proxies and load balancers don't support it. These commands now try a WebSocket connection first and
+fall back to SPDY when the server can't handle it. The API server translates or tunnels the stream,
+using the new &lt;code>v5.channel.k8s.io&lt;/code> and &lt;code>v2.portforward.k8s.io&lt;/code> subprotocols.&lt;/p>
+&lt;p>Introduced as Alpha in v1.29, with remote command streaming reaching Beta in v1.30 and port-forward
+in v1.31, the feature graduates to Stable in v1.38. The API server and kubelet feature gates are
+locked on, and the two &lt;code>kubectl&lt;/code> environment variables that let users opt out of WebSockets are
+removed.&lt;/p>
+&lt;p>This work was done as part of &lt;a href="https://www.kubernetes.dev/resources/keps/4006/">KEP #4006&lt;/a> led by
+&lt;a href="https://www.kubernetes.dev/community/community-groups/sigs/api-machinery/">SIG API Machinery&lt;/a>.&lt;/p>
+&lt;h3 id="kuberc-is-now-stable">kuberc is now Stable&lt;a class="td-heading-self-link" href="#kuberc-is-now-stable" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Your kubeconfig holds cluster addresses and credentials, which is not the best place for personal
+habits. The optional &lt;code>kuberc&lt;/code> file keeps user preferences separate. It lets you define your own
+command aliases and default flag values. Flags typed on the command line still take precedence over
+the defaults. It also lets you set a policy for which credential plugins kubectl may run, including
+an allowlist. The &lt;code>kubectl kuberc&lt;/code> command can view and edit the file.&lt;/p>
+&lt;p>Introduced as Alpha in v1.33 and Beta in v1.34, kuberc graduates to Stable in v1.38. Stable kuberc
+files use the &lt;code>kubectl.config.k8s.io/v1&lt;/code> API version. kubectl still reads files that use &lt;code>v1alpha1&lt;/code>
+or &lt;code>v1beta1&lt;/code>, but those versions are deprecated.&lt;/p>
+&lt;p>This work was done as part of &lt;a href="https://www.kubernetes.dev/resources/keps/3104/">KEP #3104&lt;/a> led by
+&lt;a href="https://www.kubernetes.dev/community/community-groups/sigs/cli/">SIG CLI&lt;/a>.&lt;/p>
+&lt;h3 id="pod-level-resources-and-in-place-resize">Pod-level resources and in-place resize&lt;a class="td-heading-self-link" href="#pod-level-resources-and-in-place-resize" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Pod-level resources and in-place resizing of those values, covered in the
+&lt;a href="#stable-pod-level-resources-and-in-place-pod-level-resize">spotlight&lt;/a> above, both graduate to
+Stable in v1.38. Pod-level resources was introduced as Alpha in v1.32 and reached Beta in v1.34, and
+in-place resize was introduced as Alpha in v1.35 and reached Beta in v1.36. Resizing needs a
+container runtime that implements &lt;code>UpdatePodSandboxResources&lt;/code>, which containerd and CRI-O do.&lt;/p>
+&lt;p>This work was done as part of &lt;a href="https://www.kubernetes.dev/resources/keps/2837/">KEP #2837&lt;/a> and
+&lt;a href="https://www.kubernetes.dev/resources/keps/5419/">KEP #5419&lt;/a> led by
+&lt;a href="https://www.kubernetes.dev/community/community-groups/sigs/node/">SIG Node&lt;/a>.&lt;/p>
+&lt;h3 id="dra-features-graduating-to-stable">DRA features graduating to Stable&lt;a class="td-heading-self-link" href="#dra-features-graduating-to-stable" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;h4 id="dra-partitionable-devices">DRA: partitionable devices&lt;a class="td-heading-self-link" href="#dra-partitionable-devices" aria-label="Heading self-link">&lt;/a>&lt;/h4>&lt;p>&lt;em>Partitionable devices&lt;/em>, covered in the &lt;a href="#stable-dra-partitionable-devices">spotlight&lt;/a> above, lets a
+DRA driver advertise a device together with its possible partitions, even when those partitions
+overlap, and the scheduler makes sure it never hands out two that conflict. The KEP's two main use
+cases are creating NVIDIA MIG partitions on demand and scheduling multi-host TPUs.&lt;/p>
+&lt;p>Introduced as Alpha in v1.33 and Beta in v1.36, it graduates to Stable in v1.38.&lt;/p>
+&lt;p>This work was done as part of &lt;a href="https://www.kubernetes.dev/resources/keps/4815/">KEP #4815&lt;/a> led by
+&lt;a href="https://www.kubernetes.dev/community/community-groups/sigs/scheduling/">SIG Scheduling&lt;/a>.&lt;/p>
+&lt;h4 id="dra-consumable-capacity">DRA: consumable capacity&lt;a class="td-heading-self-link" href="#dra-consumable-capacity" aria-label="Heading self-link">&lt;/a>&lt;/h4>&lt;p>&lt;em>Consumable capacity&lt;/em> lets independent ResourceClaims, even from unrelated Pods or different
+namespaces, each take a share of the same device. Before, sharing meant several Pods referencing one
+claim that already held the allocation. A claim now states how much capacity it needs. The scheduler
+keeps the total across claims within what the device offers and applies any &lt;code>requestPolicy&lt;/code> the
+driver defines, such as a minimum amount per claim. A distinct attribute constraint stops a single
+claim from getting the same shareable device twice when that isn't wanted.&lt;/p>
+&lt;p>Introduced as Alpha in v1.34 and Beta in v1.36, it graduates to Stable in v1.38.&lt;/p>
+&lt;p>This work was done as part of &lt;a href="https://www.kubernetes.dev/resources/keps/5075/">KEP #5075&lt;/a> led by
+&lt;a href="https://www.kubernetes.dev/community/community-groups/sigs/scheduling/">SIG Scheduling&lt;/a>.&lt;/p>
+&lt;h4 id="dra-device-binding-conditions">DRA: device binding conditions&lt;a class="td-heading-self-link" href="#dra-device-binding-conditions" aria-label="Heading self-link">&lt;/a>&lt;/h4>&lt;p>&lt;em>Device binding conditions&lt;/em> lets the scheduler hold off binding a Pod until an external
+infrastructure resource reports that it is ready. This helps with devices that need time to prepare,
+such as fabric-attached GPUs or FPGAs that must be reprogrammed. Devices declare &lt;code>BindingConditions&lt;/code>
+and &lt;code>BindingFailureConditions&lt;/code>, and the scheduler checks them in the PreBind phase. If preparation
+fails, the allocation can be cleared and the Pod scheduled again.&lt;/p>
+&lt;p>Introduced as Alpha in v1.34 and Beta in v1.36, it graduates to Stable in v1.38.&lt;/p>
+&lt;p>This work was done as part of &lt;a href="https://www.kubernetes.dev/resources/keps/5007/">KEP #5007&lt;/a> led by
+&lt;a href="https://www.kubernetes.dev/community/community-groups/sigs/scheduling/">SIG Scheduling&lt;/a>.&lt;/p>
+&lt;h2 id="features-graduating-to-beta">Features graduating to Beta&lt;a class="td-heading-self-link" href="#features-graduating-to-beta" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;h3 id="support-for-tls-credentials-in-grpc-probes">Support for TLS credentials in gRPC probes&lt;a class="td-heading-self-link" href="#support-for-tls-credentials-in-grpc-probes" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>The gRPC health probe in Kubernetes supported sending health probes to gRPC in plaintext. When users
+wanted to use TLS, they needed workarounds. This feature introduces the support for TLS connection
+mode to the gRPC probe to use TLS without certificate verification. You can configure this behavior
+by setting &lt;code>mode: TLS&lt;/code> in your probe's &lt;code>grpc&lt;/code> configuration alongside &lt;code>port&lt;/code> and &lt;code>service&lt;/code>.&lt;/p>
+&lt;p>In v1.38, this feature graduates from Alpha to Beta.&lt;/p>
+&lt;p>This work was done as part of &lt;a href="https://www.kubernetes.dev/resources/keps/4939/">KEP #4939&lt;/a>, led by
+&lt;a href="https://www.kubernetes.dev/community/community-groups/sigs/node/">SIG Node&lt;/a>.&lt;/p>
+&lt;h3 id="cri-list-streaming">CRI &lt;code>List&lt;/code> streaming&lt;a class="td-heading-self-link" href="#cri-list-streaming" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>CRI's List* RPCs return results in a single response. On nodes running a very large pool of
+containers and pods, responses can exceed the gRPC message limit. This feature adds new streaming
+RPCs (such as StreamContainers and StreamPodSandboxes) that stream results one item at a time to
+avoid hitting the gRPC message size limits while maintaining backward compatibility.&lt;/p>
+&lt;p>In v1.38, this feature graduates from Alpha to Beta.&lt;/p>
+&lt;p>This work was done as part of &lt;a href="https://www.kubernetes.dev/resources/keps/5825/">KEP #5825&lt;/a>, led by
+&lt;a href="https://www.kubernetes.dev/community/community-groups/sigs/node/">SIG Node&lt;/a>.&lt;/p>
+&lt;h3 id="container-stop-signals">Container Stop Signals&lt;a class="td-heading-self-link" href="#container-stop-signals" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Before this feature, you could only define STOPSIGNAL in container image files, which your container
+runtime uses to stop your container. This comes with a limitation for pre-built images where you
+can't define or introduce a change to it. This feature adds support for setting a custom stop signal
+for containers in the Pod specification.&lt;/p>
+&lt;p>In v1.38, this feature graduates from Alpha to Beta.&lt;/p>
+&lt;p>This work was done as part of &lt;a href="https://www.kubernetes.dev/resources/keps/4960/">KEP #4960&lt;/a>, led by
+&lt;a href="https://www.kubernetes.dev/community/community-groups/sigs/node/">SIG Node&lt;/a>.&lt;/p>
+&lt;h3 id="windows-cpu-and-memory-affinity">Windows CPU and memory affinity&lt;a class="td-heading-self-link" href="#windows-cpu-and-memory-affinity" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Kubernetes v1.38 brings CPU, Memory and Topology Manager support for Windows nodes to Beta. This
+allows Windows workloads to make use of CPU and memory affinity, particularly when multiple
+workloads are sharing a node.&lt;/p>
+&lt;p>With this enhancement, kubelet can assign CPU affinity to Windows containers and use it to influence
+memory locality. The Topology Manager coordinates these allocations based on node’s hardware
+topology. Memory locality is best effort, since Windows does not guarantee NUMA-local memory
+allocation.&lt;/p>
+&lt;p>The &lt;code>WindowsCPUAndMemoryAffinity&lt;/code> feature gate is enabled by default in v1.38. CPU and memory
+affinity are applied only when administrators configure the corresponding manager policies.&lt;/p>
+&lt;p>This work was done as part of &lt;a href="https://www.kubernetes.dev/resources/keps/4885/">KEP #4885&lt;/a>, led by
+&lt;a href="https://www.kubernetes.dev/community/community-groups/sigs/windows/">SIG Windows&lt;/a>.&lt;/p>
+&lt;h3 id="api-server-write-throughput-improvements">API server write throughput improvements&lt;a class="td-heading-self-link" href="#api-server-write-throughput-improvements" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Kubernetes v1.38 includes newly Beta changes to improve API server write throughput, with the
+&lt;code>ConsistentGetFromCache&lt;/code> feature gate enabled by default.&lt;/p>
+&lt;p>The enhancement reduces memory allocations in kube-apiserver when handling write requests.
+Consistent &lt;strong>get&lt;/strong> requests and retries after transaction conflicts can be served from the watch
+cache instead of fetching objects directly from etcd. This means kube-apiserver can reuse objects
+that are already decoded in memory, instead of fetching and decoding them again.&lt;/p>
+&lt;p>These changes help reduce the work kube-apiserver and etcd need to do when handling write traffic,
+especially during traffic spikes or disruptions.&lt;/p>
+&lt;p>This work was done as part of &lt;a href="https://www.kubernetes.dev/resources/keps/6404/">KEP #6404&lt;/a>, led by
+&lt;a href="https://www.kubernetes.dev/community/community-groups/sigs/api-machinery/">SIG API Machinery&lt;/a>.&lt;/p>
+&lt;h2 id="new-features-in-alpha">New features in Alpha&lt;a class="td-heading-self-link" href="#new-features-in-alpha" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;h3 id="per-container-ulimits-configuration">Per-container ulimits configuration&lt;a class="td-heading-self-link" href="#per-container-ulimits-configuration" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Ulimits are inherited from the container runtime, which in turn inherits them from the host
+operating system or systemd configuration, so users cannot configure them for individual containers.&lt;/p>
+&lt;p>Workloads with specific resource requirements often need finer control. For instance,
+high-concurrency servers may require higher limits for open files or processes than the runtime
+defaults. Without native support, users rely on workarounds that lack portability, security, and
+scalability in multi-tenant clusters.&lt;/p>
+&lt;p>Kubernetes v1.38 adds a &lt;code>ulimits&lt;/code> field to the Container SecurityContext, letting users set POSIX
+resource limits (rlimits) such as &lt;code>nofile&lt;/code> (open files), &lt;code>nproc&lt;/code> (process count), and &lt;code>memlock&lt;/code> per
+container.&lt;/p>
+&lt;p>This work was done as part of &lt;a href="https://www.kubernetes.dev/resources/keps/5758/">KEP #5758&lt;/a> led by
+&lt;a href="https://www.kubernetes.dev/community/community-groups/sigs/node/">SIG Node&lt;/a>.&lt;/p>
+&lt;h3 id="api-server-authentication-to-admission-webhooks">API server authentication to admission webhooks&lt;a class="td-heading-self-link" href="#api-server-authentication-to-admission-webhooks" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>By default, kube-apiserver does not authenticate itself to admission webhooks, so any entity with
+service network access can send requests to a webhook endpoint and impersonate kube-apiserver.
+&lt;a href="https://nvd.nist.gov/vuln/detail/cve-2025-1974">CVE-2025-1974&lt;/a> in the ingress-nginx admission
+controller demonstrated real-world consequences of this class of vulnerability. Existing options
+such as client certificates or bearer tokens require manual credential management and an API server
+restart to change.&lt;/p>
+&lt;p>Kubernetes v1.38 lets kube-apiserver and aggregated API servers authenticate themselves to admission
+webhooks, without requiring manual credential configuration. They present a short-lived service
+account token bound to the webhook configuration, which webhooks can verify using a new token
+verification library for client-go and controller-runtime. Existing kubeconfig-based webhook
+authentication setups continue to work without modification.&lt;/p>
+&lt;p>This work was done as part of &lt;a href="https://www.kubernetes.dev/resources/keps/6060/">KEP #6060&lt;/a> led by
+&lt;a href="https://www.kubernetes.dev/community/community-groups/sigs/auth/">SIG Auth&lt;/a>.&lt;/p>
+&lt;h3 id="workload-aware-scheduling-for-deployments">Workload-aware scheduling for Deployments&lt;a class="td-heading-self-link" href="#workload-aware-scheduling-for-deployments" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Long-running inference services, such as multi-GPU model servers and disaggregated prefill/decode
+pipelines, commonly run as Deployments and require all replicas to be placed atomically to avoid
+wasting accelerator capacity on partially placed groups. Previously, the only native path to
+gang-schedule a Deployment was to manually create a PodGroup and inject its name into the Pod
+template. This approach is fragile: a Pod created before its referenced PodGroup exists hangs
+silently in &lt;code>Pending&lt;/code> with no event or error.&lt;/p>
+&lt;p>Kubernetes v1.38 integrates &lt;em>workload-aware scheduling&lt;/em> into Deployments through a user-facing
+&lt;code>spec.scheduling&lt;/code> field (gated behind &lt;code>WorkloadWithDeployment&lt;/code>, which requires &lt;code>GenericWorkload&lt;/code>),
+allowing users to express scheduling intent such as gang scheduling, topology placement, disruption
+handling, and DRA resource claims. The Deployment and ReplicaSet controllers now manage Workload and
+PodGroup lifecycles automatically. In this alpha release, gang scheduling requires the &lt;code>Recreate&lt;/code>
+strategy (&lt;code>RollingUpdate&lt;/code> with gang scheduling is rejected at admission).&lt;/p>
+&lt;p>This work was done as part of &lt;a href="https://www.kubernetes.dev/resources/keps/6276/">KEP #6276&lt;/a>, led by
+&lt;a href="https://www.kubernetes.dev/community/community-groups/sigs/apps/">SIG Apps&lt;/a>.&lt;/p>
+&lt;h3 id="named-rules-for-job-pod-failure-policies">Named rules for Job pod failure policies&lt;a class="td-heading-self-link" href="#named-rules-for-job-pod-failure-policies" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Higher-level APIs such as &lt;a href="https://jobset.sigs.k8s.io/">JobSet&lt;/a> use Jobs as building blocks and need
+to distinguish different types of Job failures. Before this change, different pod failure policy
+rules targeting different failure modes all used the same generic &lt;code>PodFailurePolicy&lt;/code> condition
+reason, so users could not identify which rule caused a Job failure.&lt;/p>
+&lt;p>Kubernetes v1.38 adds an optional &lt;code>name&lt;/code> field to &lt;code>PodFailurePolicyRule&lt;/code> in the Job API. When a rule
+with &lt;code>action: FailJob&lt;/code> matches a failed Pod, the Job controller includes the rule name in the Job
+failure condition message. The &lt;code>PodFailurePolicy&lt;/code> condition reason and the existing matching and
+action semantics are preserved.&lt;/p>
+&lt;p>This work was done as part of &lt;a href="https://www.kubernetes.dev/resources/keps/4443/">KEP #4443&lt;/a> led by
+&lt;a href="https://www.kubernetes.dev/community/community-groups/sigs/apps/">SIG Apps&lt;/a>.&lt;/p>
+&lt;h3 id="evictionrequest-api">EvictionRequest API&lt;a class="td-heading-self-link" href="#evictionrequest-api" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Evicting a Pod isn't always as simple as terminating it. Applications may be in the middle of
+important work, such as data migration or cleanup, and tools like kubectl drain rely on
+API-initiated eviction, which is application-agnostic.&lt;/p>
+&lt;p>Kubernetes v1.38 introduces new declarative APIs called EvictionRequest and Eviction behind the
+&lt;code>EvictionRequestAPI&lt;/code> feature gate, whose purpose is to coordinate the eviction of a Pod from a node.
+They create a contract between the eviction requester, the Pod, and the responder.&lt;/p>
+&lt;p>Pods carry a new &lt;code>.spec.evictionResponders&lt;/code> field, which allows multiple actors to take an action
+before the Pod is terminated, such as migrating data or waiting for important computations to
+complete. The responder with the highest priority is executed first.&lt;/p>
+&lt;p>If there is no responder, or responders stop making progress, the eviction falls back to the
+existing API-initiated eviction, taking PodDisruptionBudgets into consideration.&lt;/p>
+&lt;p>This work was done as part of &lt;a href="https://www.kubernetes.dev/resources/keps/4563/">KEP #4563&lt;/a> led by
+&lt;a href="https://www.kubernetes.dev/community/community-groups/sigs/node/">SIG Node&lt;/a>.&lt;/p>
+&lt;h2 id="other-notable-changes">Other notable changes&lt;a class="td-heading-self-link" href="#other-notable-changes" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;h3 id="stable-ip-cidr-validation-improvements">Stable: IP/CIDR validation improvements&lt;a class="td-heading-self-link" href="#stable-ip-cidr-validation-improvements" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Kubernetes has accepted any string that Go's &lt;code>net.ParseIP&lt;/code> and &lt;code>net.ParseCIDR&lt;/code> would parse,
+including some that different parsers read differently. Go versions before 1.17 read
+&lt;code>012.000.001.002&lt;/code> as &lt;code>12.0.1.2&lt;/code>, while libc-based code reads it as octal &lt;code>10.0.1.2&lt;/code>. That gap is
+behind &lt;a href="https://nvd.nist.gov/vuln/detail/cve-2021-29923">CVE-2021-29923&lt;/a>. Stricter validation now
+rejects IPv4 addresses with leading zeros, IPv4-mapped IPv6 addresses such as &lt;code>::ffff:1.2.3.4&lt;/code>, and
+ambiguous CIDRs such as &lt;code>192.12.2.8/24&lt;/code> where a network address is expected.&lt;/p>
+&lt;p>Introduced as Alpha in v1.33 and Beta in v1.36, it graduates to Stable in v1.38. The
+&lt;code>StrictIPCIDRValidation&lt;/code> feature gate has been on by default since Beta, and the API server has
+warned about such values for several releases.&lt;/p>
+&lt;p>Since this can reject values that used to be accepted, check before upgrading:&lt;/p>
+&lt;ul>
+&lt;li>Look for API server warnings saying a value &amp;quot;will be considered invalid in a future Kubernetes
+release&amp;quot;.&lt;/li>
+&lt;li>Search manifests, Helm charts and automation for leading-zero or &lt;code>::ffff:&lt;/code> addresses, for example
+in &lt;code>dnsConfig.nameservers&lt;/code>, &lt;code>hostAliases&lt;/code>, &lt;code>loadBalancerSourceRanges&lt;/code> and &lt;code>clusterIPs&lt;/code>.&lt;/li>
+&lt;li>Check templates that recreate Pods, such as DaemonSets, and third-party controllers that write
+IPs. A Pod whose template holds an invalid value can't be recreated.&lt;/li>
+&lt;/ul>
+&lt;p>Existing objects keep working. Invalid values already stored can stay as long as an update doesn't
+touch them, but new or changed values must be valid. Endpoints and EndpointSlices are stricter:
+invalid addresses stay only if the whole &lt;code>subsets&lt;/code> or &lt;code>endpoints&lt;/code> list is unchanged. To fix a value,
+write it in canonical form, such as &lt;code>5.6.7.8&lt;/code> instead of &lt;code>05.06.07.08&lt;/code>.&lt;/p>
+&lt;p>This work was done as part of &lt;a href="https://www.kubernetes.dev/resources/keps/4858/">KEP #4858&lt;/a> led by
+&lt;a href="https://www.kubernetes.dev/community/community-groups/sigs/network/">SIG Network&lt;/a>.&lt;/p>
+&lt;h3 id="beta-http-2-cleartext-h2c-container-probes">Beta: HTTP/2 cleartext (h2c) container probes&lt;a class="td-heading-self-link" href="#beta-http-2-cleartext-h2c-container-probes" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Kubernetes v1.38 graduates support for HTTP/2 cleartext (h2c) in container probes to Beta. This is
+useful for applications that use HTTP/2 without TLS inside the cluster, such as gRPC-based services.&lt;/p>
+&lt;p>Before this feature, kubelet’s HTTP probes could only use HTTP/1.1 for cleartext requests. This
+meant that applications had to run a separate HTTP/1.1 port for probes or use a TCP probe, which
+only checks if the port is open.&lt;/p>
+&lt;p>With this enhancement, users can set &lt;code>protocol: HTTP2&lt;/code> in their existing &lt;code>httpGet&lt;/code> probe
+configuration. The kubelet can then perform the probe over h2c, without requiring a separate port or
+changes to how the application serves traffic.&lt;/p>
+&lt;p>This work was done as part of &lt;a href="https://www.kubernetes.dev/resources/keps/5999/">KEP #5999&lt;/a>, led by
+&lt;a href="https://www.kubernetes.dev/community/community-groups/sigs/node/">SIG Node&lt;/a> and
+&lt;a href="https://www.kubernetes.dev/community/community-groups/sigs/network/">SIG Network&lt;/a>.&lt;/p>
+&lt;h3 id="beta-workload-aware-preemption-now-uses-the-genericworkload-feature-gate">Beta: Workload-aware preemption now uses the &lt;code>GenericWorkload&lt;/code> feature gate&lt;a class="td-heading-self-link" href="#beta-workload-aware-preemption-now-uses-the-genericworkload-feature-gate" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>With &lt;em>workload-aware preemption&lt;/em>, Kubernetes can preempt a whole PodGroup together instead of
+treating each Pod individually. This is useful for workloads like AI training jobs, where Pods need
+to run together. With Pod-based preemption, preempting a single Pod could leave the rest of the
+workload running without making any progress.&lt;/p>
+&lt;p>Workload-aware preemption lets users set the priority of a PodGroup and define how it can be
+disrupted. Then the scheduler can make room for higher-priority workloads while avoiding unnecessary
+disruptions.&lt;/p>
+&lt;p>In v1.38 the &lt;code>PodGroupPreemptionPolicy&lt;/code> feature gate is merged into &lt;code>GenericWorkload&lt;/code>, so both
+capabilities are now managed under the same feature gate.&lt;/p>
+&lt;p>This work was done as part of &lt;a href="https://www.kubernetes.dev/resources/keps/5710/">KEP #5710&lt;/a>, led by
+&lt;a href="https://www.kubernetes.dev/community/community-groups/sigs/scheduling/">SIG Scheduling&lt;/a>.&lt;/p>
+&lt;h3 id="alpha-leader-election-recovery-for-controller-managers">Alpha: Leader election recovery for controller managers&lt;a class="td-heading-self-link" href="#alpha-leader-election-recovery-for-controller-managers" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Kubernetes controller managers use Lease-based leader election to provide mutual exclusion. When
+Lease renewal fails for longer than the configured &lt;code>RenewDeadline&lt;/code>, the controller manager exits. As
+a consequence, temporary kube-apiserver or etcd unavailability amplifies into larger interruptions,
+forcing every controller to rebuild its caches and restart its reconciliation.&lt;/p>
+&lt;p>Kubernetes v1.38 introduces an opt-in recovery mode, behind the &lt;code>LeaderElectionRecovery&lt;/code> feature
+gate, built around a write gate that is only open when the controller manager is the leader. The
+write gate is a transport wrapper that the controller manager applies to the clients its controllers
+use. While the gate is closed, only safe HTTP methods (GET, HEAD, OPTIONS, TRACE) pass, every other
+request is rejected, and any in-flight write requests are cancelled. Losing the lease no longer
+forces the process to exit. Instead, the election loop keeps running with the same identity, and if
+a later renewal succeeds, the controller manager reopens the gate. The controllers never stopped, so
+reconciliation simply resumes with the existing caches.&lt;/p>
+&lt;p>This work was done as part of &lt;a href="https://www.kubernetes.dev/resources/keps/6361/">KEP #6361&lt;/a> led by
+&lt;a href="https://www.kubernetes.dev/community/community-groups/sigs/api-machinery/">SIG API Machinery&lt;/a>.&lt;/p>
+&lt;h3 id="choose-the-key-algorithm-for-kubelet-certificates">Choose the key algorithm for kubelet certificates&lt;a class="td-heading-self-link" href="#choose-the-key-algorithm-for-kubelet-certificates" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>The kubelet configuration file has two new fields, &lt;code>clientCertificateKeyAlgorithm&lt;/code> and
+&lt;code>serverCertificateKeyAlgorithm&lt;/code>, that set the key algorithm for the kubelet's client and serving
+certificates. You can choose ECDSA P-256 or P-384, RSA, or the post-quantum ML-DSA algorithms. The
+default stays ECDSA P-256. The fields only take effect when &lt;code>rotateCertificates&lt;/code> and
+&lt;code>serverTLSBootstrap&lt;/code> are enabled, respectively.&lt;/p>
+&lt;p>A &lt;a href="https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF">December 2026 NSA advisory&lt;/a>
+lists elliptic curves other than P-384 and P-521 among the cryptography to replace, so consider
+setting both fields to &lt;code>ECDSA-P384&lt;/code>. ML-DSA needs the API server's &lt;code>CertificateSigningRequestMLDSA&lt;/code>
+feature gate, which is on by default in v1.38, as well as TLS 1.3 and clients that support it.
+Before you switch, check that any external signer, CSR approver, or proxy in front of the API server
+accepts the new key type.&lt;/p>
+&lt;p>This work was done as part of
+&lt;a href="https://github.com/kubernetes/kubernetes/pull/142046">kubernetes/kubernetes#142046&lt;/a>, led by
+&lt;a href="https://www.kubernetes.dev/community/community-groups/sigs/node/">SIG Node&lt;/a> and
+&lt;a href="https://www.kubernetes.dev/community/community-groups/sigs/auth/">SIG Auth&lt;/a>.&lt;/p>
+&lt;h2 id="graduations-deprecations-and-removals-in-v1-38">Graduations, deprecations, and removals in v1.38&lt;a class="td-heading-self-link" href="#graduations-deprecations-and-removals-in-v1-38" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;h3 id="graduations-to-stable">Graduations to Stable&lt;a class="td-heading-self-link" href="#graduations-to-stable" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>This lists all the features that graduated to Stable (also known as general availability). For a
+full list of updates including new features and graduations from Alpha to Beta, see the
+&lt;a href="https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG/CHANGELOG-1.38.md">release notes&lt;/a>.&lt;/p>
+&lt;p>This release includes a total of 12 enhancements promoted to Stable:&lt;/p>
+&lt;ul>
+&lt;li>&lt;a href="https://www.kubernetes.dev/resources/keps/3157/">Allow informers for getting a stream of data instead of chunking&lt;/a>&lt;/li>
+&lt;li>&lt;a href="https://www.kubernetes.dev/resources/keps/3104/">Introduce kuberc&lt;/a>&lt;/li>
+&lt;li>&lt;a href="https://www.kubernetes.dev/resources/keps/5419/">In-Place Pod-Level Resources Resize&lt;/a>&lt;/li>
+&lt;li>&lt;a href="https://www.kubernetes.dev/resources/keps/4858/">IP/CIDR Validation Improvements&lt;/a>&lt;/li>
+&lt;li>&lt;a href="https://www.kubernetes.dev/resources/keps/5922/">Explicitly Indicating Future Conformance Tests&lt;/a>&lt;/li>
+&lt;li>&lt;a href="https://www.kubernetes.dev/resources/keps/5905/">Migrate kubernetes-mixin from kubernetes-monitoring to kubernetes-sigs organization&lt;/a>&lt;/li>
+&lt;li>&lt;a href="https://www.kubernetes.dev/resources/keps/5075/">DRA Consumable Capacity&lt;/a>&lt;/li>
+&lt;li>&lt;a href="https://www.kubernetes.dev/resources/keps/2837/">Pod Level Resource Specifications&lt;/a>&lt;/li>
+&lt;li>&lt;a href="https://www.kubernetes.dev/resources/keps/4006/">Transition from SPDY to WebSockets&lt;/a>&lt;/li>
+&lt;li>&lt;a href="https://www.kubernetes.dev/resources/keps/5007/">DRA Device Binding Conditions&lt;/a>&lt;/li>
+&lt;li>&lt;a href="https://www.kubernetes.dev/resources/keps/6356/">Publishing ktesting&lt;/a>&lt;/li>
+&lt;li>&lt;a href="https://www.kubernetes.dev/resources/keps/4815/">DRA Partitionable Devices&lt;/a>&lt;/li>
+&lt;/ul>
+&lt;h2 id="deprecations-removals-and-community-updates">Deprecations, removals and community updates&lt;a class="td-heading-self-link" href="#deprecations-removals-and-community-updates" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>As Kubernetes develops and matures, features may be deprecated, removed, or replaced with better
+ones for the project's overall health.&lt;/p>
+&lt;p>See the Kubernetes &lt;a href="https://kubernetes.io/docs/reference/using-api/deprecation-policy/">deprecation and removal policy&lt;/a>
+for more details on this process.&lt;/p>
+&lt;p>Many of these deprecations and removals were announced in the
+&lt;a href="https://kubernetes.io/blog/2026/11/23/kubernetes-v1-38-sneak-peek/">Kubernetes v1.38 Sneak Peek&lt;/a> blog post.&lt;/p>
+&lt;h3 id="kubectl-websocket-opt-out-environment-variables-removed">&lt;code>kubectl&lt;/code>: WebSocket opt-out environment variables removed&lt;a class="td-heading-self-link" href="#kubectl-websocket-opt-out-environment-variables-removed" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>&lt;code>kubectl&lt;/code> has used WebSockets instead of SPDY by default for &lt;code>exec&lt;/code>, &lt;code>attach&lt;/code> and &lt;code>cp&lt;/code> since v1.30,
+and for &lt;code>port-forward&lt;/code> since v1.31. If you needed to, you could switch that off with the
+&lt;code>KUBECTL_REMOTE_COMMAND_WEBSOCKETS&lt;/code> and &lt;code>KUBECTL_PORT_FORWARD_WEBSOCKETS&lt;/code> environment variables. Now
+that the move to WebSockets is Stable in v1.38, both variables are gone. &lt;code>kubectl&lt;/code> always tries
+WebSockets first and only falls back to SPDY when it has to.&lt;/p>
+&lt;p>If your scripts or CI pipelines still set either variable, you can safely delete them. They don't do
+anything anymore.&lt;/p>
+&lt;p>To learn more, refer to &lt;a href="https://www.kubernetes.dev/resources/keps/4006/">KEP #4006&lt;/a>.&lt;/p>
+&lt;h3 id="kubectl-name-removed-from-kuberc-credential-plugin-allowlist-entries">&lt;code>kubectl&lt;/code>: &lt;code>name&lt;/code> removed from kuberc credential plugin allowlist entries&lt;a class="td-heading-self-link" href="#kubectl-name-removed-from-kuberc-credential-plugin-allowlist-entries" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>&lt;code>kuberc&lt;/code> is Stable in v1.38, and it comes with a new &lt;code>kubectl.config.k8s.io/v1&lt;/code> API. In that API, a
+credential plugin allowlist entry only takes &lt;code>command&lt;/code>. The old &lt;code>name&lt;/code> alias (deprecated since
+v1.36) didn't make the cut. If any of your allowlist entries still use &lt;code>name&lt;/code>, switch them to
+&lt;code>command&lt;/code>.&lt;/p>
+&lt;p>To learn more, read &lt;a href="https://kubernetes.io/docs/reference/kubectl/kuberc/">kubectl user preferences (kuberc)&lt;/a> or refer to
+&lt;a href="https://www.kubernetes.dev/resources/keps/3104/">KEP #3104&lt;/a>.&lt;/p>
+&lt;h3 id="kubectl-stops-using-the-openapi-v2-schema">&lt;code>kubectl&lt;/code> stops using the &lt;code>/openapi/v2&lt;/code> schema&lt;a class="td-heading-self-link" href="#kubectl-stops-using-the-openapi-v2-schema" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>&lt;code>kubectl&lt;/code> no longer downloads the deprecated &lt;code>/openapi/v2&lt;/code> document. &lt;code>kubectl apply&lt;/code>, &lt;code>create&lt;/code>,
+&lt;code>replace&lt;/code> and &lt;code>diff&lt;/code> use &lt;code>/openapi/v3&lt;/code> and server-side validation instead, and &lt;code>kubectl explain&lt;/code> no
+longer falls back to v2 when v3 isn't available. The &lt;code>kubectl explain --output=plaintext-openapiv2&lt;/code>
+option is now deprecated and will be removed in a future release, so if you use it, now is a good
+time to switch to the default output.&lt;/p>
+&lt;p>See &lt;a href="https://github.com/kubernetes/kubernetes/pull/143396">kubernetes/kubernetes#143396&lt;/a> and
+&lt;a href="https://github.com/kubernetes/kubernetes/pull/143328">kubernetes/kubernetes#143328&lt;/a> for details.&lt;/p>
+&lt;h3 id="removal-of-the-metrics-k8s-io-v1alpha1-and-apidiscovery-k8s-io-v2beta1-apis">Removal of the &lt;code>metrics.k8s.io/v1alpha1&lt;/code> and &lt;code>apidiscovery.k8s.io/v2beta1&lt;/code> APIs&lt;a class="td-heading-self-link" href="#removal-of-the-metrics-k8s-io-v1alpha1-and-apidiscovery-k8s-io-v2beta1-apis" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Two old API versions are gone in v1.38. The &lt;code>metrics.k8s.io/v1alpha1&lt;/code> API was deprecated and unused,
+so it's been removed. If anything still calls it, move it to &lt;code>metrics.k8s.io/v1&lt;/code>, which went Stable
+in v1.37. The &lt;code>apidiscovery.k8s.io/v2beta1&lt;/code> aggregated discovery types (and the
+&lt;code>AggregatedDiscoveryRemoveBetaType&lt;/code> feature gate) have also been removed. Clients should use
+&lt;code>apidiscovery.k8s.io/v2&lt;/code>.&lt;/p>
+&lt;p>See &lt;a href="https://github.com/kubernetes/kubernetes/pull/140862">kubernetes/kubernetes#140862&lt;/a> and
+&lt;a href="https://github.com/kubernetes/kubernetes/pull/141208">kubernetes/kubernetes#141208&lt;/a> for details.&lt;/p>
+&lt;h3 id="pod-level-resources-swap">Pod-level resources: swap behavior changes on &lt;code>LimitedSwap&lt;/code> nodes&lt;a class="td-heading-self-link" href="#pod-level-resources-swap" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>This one is easy to miss. On Linux nodes running cgroup v2 with &lt;code>swapBehavior: LimitedSwap&lt;/code>, the
+kubelet now works out swap limits for Pods that use pod-level resources from the Pod's pod-level
+memory settings. In practice, that means a Pod whose pod-level memory request equals its memory
+limit gets no swap at all, for the Pod or any of its containers, even if a container sets a memory
+request lower than its limit. If you have workloads that rely on swap, check them before you
+upgrade.&lt;/p>
+&lt;p>To learn more, refer to &lt;a href="https://www.kubernetes.dev/resources/keps/2837/">KEP #2837&lt;/a>.&lt;/p>
+&lt;h3 id="feature-gates-removed-for-long-stable-features">Feature gates removed for long-stable features&lt;a class="td-heading-self-link" href="#feature-gates-removed-for-long-stable-features" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>A batch of feature gates for features that have been Stable and locked on for several releases were
+removed in v1.38, including &lt;code>DynamicResourceAllocation&lt;/code>, &lt;code>NodeSwap&lt;/code>,
+&lt;code>SeparateTaintEvictionController&lt;/code>, &lt;code>PodSchedulingReadiness&lt;/code>, &lt;code>MatchLabelKeysInPodAffinity&lt;/code>,
+&lt;code>RelaxedEnvironmentVariableValidation&lt;/code>, &lt;code>CustomResourceFieldSelectors&lt;/code>, &lt;code>CRDValidationRatcheting&lt;/code>,
+&lt;code>ExecProbeTimeout&lt;/code>, &lt;code>SystemdWatchdog&lt;/code>, &lt;code>KubeletTracing&lt;/code> and &lt;code>SupplementalGroupsPolicy&lt;/code>. The features
+themselves aren't going anywhere. Only the switches are gone. If you still set any of these in
+&lt;code>--feature-gates&lt;/code> or a component config file, take them out before you upgrade. The full list is in
+the
+&lt;a href="https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG/CHANGELOG-1.38.md">release notes&lt;/a>.&lt;/p>
+&lt;h3 id="release-notes">Release notes&lt;a class="td-heading-self-link" href="#release-notes" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Check out the full details of the Kubernetes v1.38 release in our
+&lt;a href="https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG/CHANGELOG-1.38.md">release notes&lt;/a>.&lt;/p>
+&lt;h3 id="availability">Availability&lt;a class="td-heading-self-link" href="#availability" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Kubernetes v1.38 is available for download on
+&lt;a href="https://github.com/kubernetes/kubernetes/releases/tag/v1.38.0">GitHub&lt;/a> or on the
+&lt;a href="https://kubernetes.io/releases/download/">Kubernetes download page&lt;/a>.&lt;/p>
+&lt;p>To get started with Kubernetes, check out these &lt;a href="https://kubernetes.io/docs/tutorials/">interactive tutorials&lt;/a> or run
+local Kubernetes clusters using &lt;a href="https://minikube.sigs.k8s.io/">minikube&lt;/a>.&lt;/p>
+&lt;p>You can also easily install v1.38 using &lt;a href="https://kubernetes.io/docs/setup/independent/create-cluster-kubeadm/">kubeadm&lt;/a>.&lt;/p>
+&lt;h3 id="release-team">Release team&lt;a class="td-heading-self-link" href="#release-team" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Kubernetes is only possible with the support, commitment, and hard work of its community. Each
+release team is made up of dedicated community volunteers who work together to build the many pieces
+that make up the Kubernetes releases you rely on.&lt;/p>
+&lt;p>This requires the specialized skills of people from all corners of our community, from the code
+itself to its documentation and project management.&lt;/p>
+&lt;p>We would like to thank the entire
+&lt;a href="https://github.com/kubernetes/sig-release/blob/master/releases/release-1.38/release-team.md">release team&lt;/a>
+for the hours spent hard at work to deliver the Kubernetes v1.38 release to our community.&lt;/p>
+&lt;p>The Release Team's membership ranges from first-time shadows to returning team leads with experience
+forged over several release cycles.&lt;/p>
+&lt;p>A very special thanks goes out to our release lead,
+&lt;a href="https://github.com/sreeram-venkitesh">Sreeram Venkitesh&lt;/a>, for supporting us through a successful
+release cycle, advocating for us, making sure that we could all contribute in the best way possible,
+and challenging us to improve the release process.&lt;/p>
+&lt;h3 id="project-velocity">Project velocity&lt;a class="td-heading-self-link" href="#project-velocity" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>The CNCF K8s
+&lt;a href="https://k8s.devstats.cncf.io/d/11/companies-contributing-in-repository-groups?orgId=1&amp;var-period=m&amp;var-repogroup_name=All">DevStats&lt;/a>
+project aggregates a number of interesting data points related to the velocity of Kubernetes and
+various sub-projects.&lt;/p>
+&lt;p>This includes everything from individual contributions to the number of companies that are
+contributing and is an illustration of the depth and breadth of effort that goes into evolving this
+ecosystem.&lt;/p>
+&lt;p>In the v1.38 release cycle, which ran for 15 weeks from August 31st, 2026, to December 16th, 2026,
+contributions to Kubernetes reached a maximum of 328 different companies and 2762 individuals.&lt;/p>
+&lt;p>Source for this data:&lt;/p>
+&lt;ul>
+&lt;li>&lt;a href="https://k8s.devstats.cncf.io/d/11/companies-contributing-in-repository-groups?orgId=1&amp;from=1788114600000&amp;to=1797359400000&amp;var-period=m&amp;var-repogroup_name=Kubernetes&amp;var-repo_name=kubernetes%2Fkubernetes">Companies contributing to Kubernetes&lt;/a>&lt;/li>
+&lt;li>&lt;a href="https://k8s.devstats.cncf.io/d/11/companies-contributing-in-repository-groups?orgId=1&amp;from=1788114600000&amp;to=1797359400000&amp;var-period=m&amp;var-repogroup_name=All&amp;var-repo_name=kubernetes%2Fkubernetes">Overall ecosystem contributions&lt;/a>&lt;/li>
+&lt;/ul>
+&lt;p>By contribution we mean when someone makes a commit, code review, comment, creates an issue or PR,
+reviews a PR (including blogs and documentation), or comments on issues and PRs.&lt;/p>
+&lt;p>If you are interested in contributing, see our
+&lt;a href="https://www.kubernetes.dev/docs/guide/#getting-started">getting started&lt;/a> page.&lt;/p>
+&lt;h3 id="event-updates">Event updates&lt;a class="td-heading-self-link" href="#event-updates" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Explore the upcoming KubeCons worldwide:&lt;/p>
+&lt;ul>
+&lt;li>&lt;a href="https://events.linuxfoundation.org/kubecon-cloudnativecon-europe/">KubeCon + CloudNativeCon Europe&lt;/a>:
+March 15–18, 2027, in Barcelona, Spain&lt;/li>
+&lt;li>&lt;a href="https://www.lfopensource.cn/open-nexus-china/">KubeCon + CloudNativeCon China&lt;/a>: May 12–13, 2027,
+in Shanghai, China&lt;/li>
+&lt;li>&lt;a href="https://events.linuxfoundation.org/kubecon-cloudnativecon-japan/">KubeCon + CloudNativeCon Japan&lt;/a>:
+August 25–26, 2027, in Yokohama, Japan&lt;/li>
+&lt;li>&lt;a href="https://events.linuxfoundation.org/kubecon-cloudnativecon-india/">KubeCon + CloudNativeCon India&lt;/a>:
+September 9–10, 2027, in Bengaluru, India&lt;/li>
+&lt;li>&lt;a href="https://events.linuxfoundation.org/kubecon-cloudnativecon-north-america/">KubeCon + CloudNativeCon North America&lt;/a>:
+November 8–11, 2027, in New Orleans, United States&lt;/li>
+&lt;/ul>
+&lt;p>Explore the upcoming Kubernetes Community Days (KCDs) taking place in the first half of 2027:&lt;/p>
+&lt;h4 id="january-2027">January 2027&lt;a class="td-heading-self-link" href="#january-2027" aria-label="Heading self-link">&lt;/a>&lt;/h4>&lt;ul>
+&lt;li>&lt;a href="https://community2.cncf.io/events/details/cncf-kcd-panama-presents-kcd-panama/">KCD Panama&lt;/a>:
+January 22, 2027, in Panama City, Panama&lt;/li>
+&lt;/ul>
+&lt;h4 id="february-2027">February 2027&lt;a class="td-heading-self-link" href="#february-2027" aria-label="Heading self-link">&lt;/a>&lt;/h4>&lt;ul>
+&lt;li>&lt;a href="https://community2.cncf.io/events/details/cncf-kcd-florida-presents-kcd-florida-2026-miami/">KCD Florida – Miami&lt;/a>:
+February 19, 2027, in Miami, United States&lt;/li>
+&lt;/ul>
+&lt;h4 id="march-2027">March 2027&lt;a class="td-heading-self-link" href="#march-2027" aria-label="Heading self-link">&lt;/a>&lt;/h4>&lt;ul>
+&lt;li>&lt;a href="https://ocgroups.dev/cncf/group/kcd-beijing/event/emqx6ph">KCD Beijing&lt;/a>: March 20, 2027, in
+Beijing, China&lt;/li>
+&lt;li>&lt;a href="https://sessionize.com/kcd-bangkok-2027/">KCD Bangkok&lt;/a>: March 25, 2027, in Bangkok, Thailand&lt;/li>
+&lt;/ul>
+&lt;h4 id="april-2027">April 2027&lt;a class="td-heading-self-link" href="#april-2027" aria-label="Heading self-link">&lt;/a>&lt;/h4>&lt;ul>
+&lt;li>&lt;a href="https://community2.cncf.io/events/details/cncf-kcd-washington-dc-presents-kcd-washington-dc-1/">KCD Washington DC&lt;/a>:
+April 13, 2027, in Washington, DC, United States&lt;/li>
+&lt;li>&lt;a href="https://kcdcairo.com">KCD Cairo&lt;/a>: April 16, 2027, in Cairo, Egypt&lt;/li>
+&lt;/ul>
+&lt;p>You can find the latest event details at the &lt;a href="https://www.cncf.io/events/">CNCF Events Page&lt;/a>.&lt;/p>
+&lt;h3 id="upcoming-release-webinar">Upcoming release webinar&lt;a class="td-heading-self-link" href="#upcoming-release-webinar" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Join members of the Kubernetes v1.38 Release Team on Wednesday, January 13th, 2027 at [TIME TBD]
+(UTC) to learn about the release highlights of this release. For more information and registration,
+visit the event page on the CNCF Online Programs site [LINK TBD].&lt;/p>
+&lt;h2 id="get-involved">Get involved&lt;a class="td-heading-self-link" href="#get-involved" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>The simplest way to get involved with Kubernetes is by joining one of the many
+&lt;a href="https://kubernetes.dev/community/community-groups/sigs/">Special Interest Groups&lt;/a> (SIGs) that align
+with your interests.&lt;/p>
+&lt;p>If you don't know where to start, join our monthly
+&lt;a href="https://www.kubernetes.dev/docs/orientation/">New Contributor Orientations&lt;/a> where we teach the
+community how the project is structured, and we'll guide you on how to make your first contribution
+to the project.&lt;/p>
+&lt;ul>
+&lt;li>Read more on how to become a &lt;a href="https://www.kubernetes.dev/docs/guide/">Kubernetes Contributor&lt;/a>&lt;/li>
+&lt;li>Read more about what’s happening with Kubernetes on our &lt;a href="https://kubernetes.io/blog/">blog&lt;/a>&lt;/li>
+&lt;li>Join us on &lt;a href="https://slack.k8s.io/">Slack&lt;/a>&lt;/li>
+&lt;li>Follow us on &lt;a href="https://x.com/kubernetesio">X&lt;/a>&lt;/li>
+&lt;li>Follow us on &lt;a href="https://www.linkedin.com/company/kubernetes/">LinkedIn&lt;/a>&lt;/li>
+&lt;li>Follow us on &lt;a href="https://bsky.app/profile/kubernetes.io">Bluesky&lt;/a> for the latest updates&lt;/li>
+&lt;li>Join the community discussion on &lt;a href="https://discuss.kubernetes.io/">Discuss&lt;/a>&lt;/li>
+&lt;li>Post questions (or answer questions) on
+&lt;a href="https://stackoverflow.com/questions/tagged/kubernetes">Stack Overflow&lt;/a>&lt;/li>
+&lt;li>Share your &lt;a href="https://www.cncf.io/case-studies/">Kubernetes End User Story&lt;/a>&lt;/li>
+&lt;li>Learn more about the
+&lt;a href="https://github.com/kubernetes/sig-release/tree/master/release-team">Kubernetes Release Team&lt;/a>&lt;/li>
+&lt;/ul></description></item><item><title>Joint Statement on sorona.xyz and Vulnerability Disclosures</title><link>https://kubernetes.io/blog/2026/12/15/sorona-statement/</link><pubDate>Tue, 15 Dec 2026 00:00:00 +0000</pubDate><guid>https://kubernetes.io/blog/2026/12/15/sorona-statement/</guid><description>
 &lt;h2 id="what-happened">What Happened&lt;a class="td-heading-self-link" href="#what-happened" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>On December 10, we learned that a website called sorona.xyz was presenting itself as a channel for the disclosure of Kubernetes and etcd vulnerabilities and providing a bug bounty for those vulnerabilities. They were subsequently contacted and asked to delist both.&lt;/p>
 &lt;p>The only authorized avenues for reporting a vulnerability in Kubernetes are via email to the &lt;a href="https://kubernetes.io/docs/reference/issues-security/security/#report-a-vulnerability">Security Response Committee&lt;/a> or through &lt;a href="https://hackerone.com/kubernetes?type=team">HackerOne&lt;/a>. The only authorized avenue for reporting a vulnerability in etcd is via the &lt;a href="https://github.com/etcd-io/etcd/security/advisories/new">Security Vulnerability Reporting form&lt;/a> on GitHub. The &lt;a href="https://kubernetes.io/docs/reference/issues-security/security/#report-a-vulnerability">Security Response Committee&lt;/a> is the only CVE Numbering Authority (CNA) for both projects.&lt;/p>
 &lt;h2 id="the-problem">The Problem&lt;a class="td-heading-self-link" href="#the-problem" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>The fundamental problem with Sorona’s program is lack of consent. To help someone, they have to want your help and participate with you in whatever you are doing. “Helping” someone without their consent is not helpful; it’s causing a problem.&lt;/p>
@@ -7676,78 +8166,4 @@ You can send your feedback by:&lt;/p>
 &lt;li>&lt;a href="https://kep.k8s.io/5710">Workload-aware preemption&lt;/a>&lt;/li>
 &lt;li>&lt;a href="https://kep.k8s.io/5729">DRA ResourceClaim support for workloads&lt;/a>&lt;/li>
 &lt;li>&lt;a href="https://kep.k8s.io/5547">Workload API support in Job controller&lt;/a>&lt;/li>
-&lt;/ul></description></item><item><title>Kubernetes v1.36: PSI Metrics for Kubernetes Graduates to GA</title><link>https://kubernetes.io/blog/2026/05/12/kubernetes-v1-36-psi-metrics-ga/</link><pubDate>Tue, 12 May 2026 10:35:00 -0800</pubDate><guid>https://kubernetes.io/blog/2026/05/12/kubernetes-v1-36-psi-metrics-ga/</guid><description>
-&lt;p>Since its original implementation in the Linux kernel in 2018,
-&lt;em>Pressure Stall Information&lt;/em> (PSI) has provided users
-with the high-fidelity signals needed to identify resource saturation before it becomes an outage.
-Unlike traditional utilization metrics, PSI tells the story of tasks stalled and time lost, all in nicely-packaged percentages of time across the CPU, memory, and I/O.&lt;/p>
-&lt;p>With the recent release of Kubernetes v1.36, users across the ecosystem have a stable, reliable interface to observe resource contention at the node, pod, and container levels. In this post, we will dive into the improvements and performance testing that proved its readiness for production.&lt;/p>
-&lt;h2 id="beyond-utilization-why-psi">Beyond utilization: why PSI?&lt;a class="td-heading-self-link" href="#beyond-utilization-why-psi" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>Monitoring CPU or memory usage alone can be misleading. A node may report XX% (below 100%) CPU utilization while certain tasks are experiencing severe latency due to scheduling delays. PSI fills this gap by providing:&lt;/p>
-&lt;ul>
-&lt;li>&lt;strong>Cumulative Totals&lt;/strong>: Absolute time spent in a stalled state.&lt;/li>
-&lt;li>&lt;strong>Moving Averages&lt;/strong>: 10s, 60s, and 300s windows that allow operators to distinguish between transient spikes and sustained resource tension.&lt;/li>
-&lt;/ul>
-&lt;h2 id="proving-stability-performance-testing-at-scale">Proving stability: performance testing at scale&lt;a class="td-heading-self-link" href="#proving-stability-performance-testing-at-scale" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>A common concern when graduating telemetry features is the resource overhead required to collect and serve the metrics. To address this, SIG Node conducted extensive performance validation on high-density workloads (80+ pods) across various machine types.&lt;/p>
-&lt;p>Our testing focused on two primary scenarios to isolate the impact of the Kubelet and kernel-level collection respectively:&lt;/p>
-&lt;ol>
-&lt;li>&lt;strong>Kernel PSI ON / Kubelet Feature OFF&lt;/strong> vs &lt;strong>Kernel PSI ON / Kubelet Feature ON&lt;/strong> (Kubelet overhead)&lt;/li>
-&lt;li>&lt;strong>Kernel PSI OFF / Kubelet Feature ON&lt;/strong> vs &lt;strong>Kernel PSI ON / Kubelet Feature ON&lt;/strong> (Kernel overhead)&lt;/li>
-&lt;/ol>
-&lt;h4 id="scenario-1-the-kubelet-overhead">Scenario 1: The Kubelet Overhead&lt;a class="td-heading-self-link" href="#scenario-1-the-kubelet-overhead" aria-label="Heading self-link">&lt;/a>&lt;/h4>&lt;p>First, we looked at the kubelet usage on 4 core machines (Case 1). For these, the Linux kernel was already tracking pressure on both clusters by default(&lt;code>psi=1&lt;/code>), but we toggled the &lt;code>KubeletPSI&lt;/code> feature gate to see if the Kubelet actively querying and exposing these metrics impacted the resource usage. The synchronized bursts seen in the graph are practically identical in both magnitude and frequency, confirming that the Kubelet's collection logic is highly lightweight and blends seamlessly into standard housekeeping cycles. There is no issue about the feature affecting the pre-existing resource use, staying within the normal 0.1 cores or &lt;strong>2.5% of the total node capacity&lt;/strong>, and is therefore safe for production-scale deployments.&lt;/p>
-&lt;figure>
-&lt;img src="https://kubernetes.io/images/kubeletPSI_kubelet_cpu_usage_rate_graph.png"
-alt="A line graph comparing the kubelet CPU usage rate over elapsed time with the Kubelet PSI feature turned off versus on and kernel PSI always on."/> &lt;figcaption>
-&lt;h4>(Case 1) Kubelet CPU Usage Rate Comparison&lt;/h4>&lt;p>Figure 2: Kubelet CPU Usage Rate Comparison.&lt;/p>
-&lt;/figcaption>
-&lt;/figure>
-&lt;p>Next, we evaluated the system overhead in the same run. As seen in the following graph, the &lt;strong>System CPU&lt;/strong> usage lines for the Kubelet PSI-enabled (red) follows the same pattern as the Kubelet PSI-disabled (blue) clusters, with a slight expected increase from the baseline. This visualizes that once the OS is tracking PSI, at around &lt;strong>2.5 cores&lt;/strong>, the act of Kubernetes reading those cgroup metrics is negligible to performance.&lt;/p>
-&lt;figure>
-&lt;img src="https://kubernetes.io/images/kubeletPSI_sys_cpu_usage_rate_graph.png"
-alt="A line graph comparing the system CPU usage rate over elapsed time with the PSI feature turned off versus on and kernel PSI default ON."/> &lt;figcaption>
-&lt;h4>(Case 1) System CPU Usage Rate Comparison&lt;/h4>&lt;p>Figure 1: Node System CPU Usage Rate Comparison.&lt;/p>
-&lt;/figcaption>
-&lt;/figure>
-&lt;h4 id="scenario-2-the-kernel-overhead">Scenario 2: The Kernel Overhead&lt;a class="td-heading-self-link" href="#scenario-2-the-kernel-overhead" aria-label="Heading self-link">&lt;/a>&lt;/h4>&lt;p>Shifting gears, we evaluated the underlying overhead of enabling PSI on the Linux kernel also on a 4 core machine. By comparing a cluster booted with &lt;code>psi=1&lt;/code> (COS default) against a cluster with &lt;code>psi=0&lt;/code>, we isolated the exact cost of the OS-level bookkeeping. Even under heavy I/O and CPU load at an 80-pod density, the &lt;strong>System CPU&lt;/strong> delta between the kernel-enabled and kernel-disabled clusters remained consistently between &lt;strong>0.037 cores&lt;/strong> and &lt;strong>0.125 cores&lt;/strong> or &lt;strong>0.925% - 3.125%&lt;/strong> of the total node capacity. There was a single spike to &lt;strong>0.225 cores&lt;/strong>, or &lt;strong>5.6%&lt;/strong>, but was controlled back down within a few seconds. This confirms that the internal kernel tracking is highly efficient under load.&lt;/p>
-&lt;figure>
-&lt;img src="https://kubernetes.io/images/node_sys_cpu_usage_rate_comparison.png"
-alt="A line graph comparing the Node System (Kernel) CPU usage rate with Kernel PSI ON and OFF over elapsed time."/> &lt;figcaption>
-&lt;h4>(Case 2) Node System CPU Usage Rate Comparison&lt;/h4>&lt;p>Figure 3: Node System CPU Usage Rate Comparison.&lt;/p>
-&lt;/figcaption>
-&lt;/figure>
-&lt;p>Figure 4 zooms in on the kubelet process itself, which serves as the primary collector for these metrics. . The results show that even while the kubelet performs periodic &lt;em>sweeps&lt;/em> to aggregate data from the cgroup hierarchy, its CPU usage remains remarkably low with interchangeable spikes and nothing exceeding &lt;strong>0.25 cores&lt;/strong> or &lt;strong>6.25%&lt;/strong> of total capacity for longer than a second.&lt;/p>
-&lt;figure>
-&lt;img src="https://kubernetes.io/images/kubelet_cpu_usage_rate_comparison.png"
-alt="A line graph comparing the kubelet CPU usage rate over elapsed time with the Kernel PSI feature turned off versus on."/> &lt;figcaption>
-&lt;h4>(Case 2) Kubelet CPU Usage Rate Comparison&lt;/h4>&lt;p>Figure 4: Kubelet CPU Usage Rate Comparison.&lt;/p>
-&lt;/figcaption>
-&lt;/figure>
-&lt;h2 id="improvements-between-beta-1-34-and-stable-1-36">Improvements between beta (1.34) and stable (1.36)&lt;a class="td-heading-self-link" href="#improvements-between-beta-1-34-and-stable-1-36" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;ul>
-&lt;li>&lt;strong>Smarter Metric Emission for GA:&lt;/strong> We improved how the Kubelet handles underlying OS support for PSI. Previously, if the feature was enabled in Kubernetes but the underlying Linux kernel didn't support PSI (&lt;code>psi=0&lt;/code>), the Kubelet would emit misleading zero-valued metrics. These could trigger false alarms when read as real metrics instead of missing values. In v1.36, the Kubelet now detects OS-level PSI support via cgroup configurations before reporting. This ensures that pressure metrics are only collected and emitted when they are actually supported by the node, providing cleaner data for monitoring and alerting systems.&lt;/li>
-&lt;/ul>
-&lt;h2 id="getting-started">Getting started&lt;a class="td-heading-self-link" href="#getting-started" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>To use PSI metrics in your Kubernetes cluster, your nodes must meet the following requirements:&lt;/p>
-&lt;ol>
-&lt;li>&lt;strong>Ensure your nodes are running a Linux kernel version 4.20 or later and are using cgroup v2.&lt;/strong>&lt;/li>
-&lt;li>&lt;strong>Ensure PSI is enabled at the OS level&lt;/strong> (your kernel must be compiled with &lt;code>CONFIG_PSI=y&lt;/code> and must not be booted with the &lt;code>psi=0&lt;/code> parameter).&lt;/li>
-&lt;/ol>
-&lt;p>As of v1.36, Kubelet PSI metrics are generally available and you do not need to opt in to any feature gate.&lt;/p>
-&lt;p>Once the OS prerequisites are met, you can start scraping the &lt;code>/metrics/cadvisor&lt;/code> endpoint with your Prometheus-compatible monitoring solution or query the Summary API to collect and visualize the new PSI metrics. Note that PSI is a Linux-kernel feature, so these metrics are not available on Windows nodes. Your cluster can contain a mix of Linux and Windows nodes, and on the Windows nodes, the kubelet will simply omit the PSI metrics.&lt;/p>
-&lt;p>If your cluster is running a recent enough version of Kubernetes and you are a privileged node administrator, you can also proxy to the kubelet's HTTP API via the control plane's API server to see real-time pressure data from the Summary API.&lt;/p>
-&lt;blockquote>
-&lt;p>&lt;strong>Caution:&lt;/strong> Proxying to the kubelet is a privileged operation. Granting access to it is a security risk, so ensure you have the appropriate administrative permissions before executing these commands.&lt;/p>&lt;/blockquote>
-&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-bash" data-lang="bash">&lt;span class="line">&lt;span class="cl">&lt;span class="nv">CONTAINER_NAME&lt;/span>&lt;span class="o">=&lt;/span>&lt;span class="s2">&amp;#34;example-container&amp;#34;&lt;/span>
-&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">kubectl get --raw &lt;span class="s2">&amp;#34;/api/v1/nodes/&lt;/span>&lt;span class="k">$(&lt;/span>kubectl get nodes -o &lt;span class="nv">jsonpath&lt;/span>&lt;span class="o">=&lt;/span>&lt;span class="s1">&amp;#39;{.items[0].metadata.name}&amp;#39;&lt;/span>&lt;span class="k">)&lt;/span>&lt;span class="s2">/proxy/stats/summary&amp;#34;&lt;/span> &lt;span class="p">|&lt;/span> jq &lt;span class="s1">&amp;#39;.pods[].containers[] | select(.name==&amp;#34;&amp;#39;&lt;/span>&lt;span class="s2">&amp;#34;&lt;/span>&lt;span class="nv">$CONTAINER_NAME&lt;/span>&lt;span class="s2">&amp;#34;&lt;/span>&lt;span class="s1">&amp;#39;&amp;#34;) | {name, cpu: .cpu.psi, memory: .memory.psi, io: .io.psi}&amp;#39;&lt;/span>
-&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;h2 id="further-reading">Further reading&lt;a class="td-heading-self-link" href="#further-reading" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>If you want to dive deeper into how these metrics are calculated and exposed, check out these resources:&lt;/p>
-&lt;ol>
-&lt;li>&lt;a href="https://docs.kernel.org/accounting/psi.html">The official Kernel documentation&lt;/a>&lt;/li>
-&lt;li>&lt;a href="https://kubernetes.io/docs/reference/instrumentation/understand-psi-metrics/">Understanding PSI&lt;/a> in the Kubernetes documentation&lt;/li>
-&lt;li>&lt;a href="https://github.com/google/cadvisor/blob/master/metrics/prometheus.go">cAdvisor Metrics Implementation&lt;/a>&lt;/li>
-&lt;/ol>
-&lt;h2 id="acknowledgements">Acknowledgements&lt;a class="td-heading-self-link" href="#acknowledgements" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>Support for PSI metrics was developed through the collaborative efforts of &lt;a href="https://www.kubernetes.dev/community/community-groups/sigs/node/">SIG Node&lt;/a>. Special thanks to all contributors who helped design, implement, test, review, and document this feature across its journey from alpha in v1.33, through beta in v1.34, to GA in v1.36.&lt;/p>
-&lt;p>To provide feedback on this feature, join the &lt;a href="https://github.com/kubernetes/community/tree/master/sig-node">Kubernetes Node Special Interest Group&lt;/a>, participate in discussions on the &lt;a href="http://slack.k8s.io/">public Slack channel&lt;/a> (#sig-node), or file an issue on &lt;a href="https://github.com/kubernetes/kubernetes/issues">GitHub&lt;/a>.&lt;/p>
-&lt;h2 id="feedback">Feedback&lt;a class="td-heading-self-link" href="#feedback" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>If you have feedback and want to share your experience using this feature, join the discussion:&lt;/p>
-&lt;ul>
-&lt;li>&lt;a href="https://github.com/kubernetes/community/tree/master/sig-node">SIG Node community page&lt;/a>&lt;/li>
-&lt;li>&lt;a href="http://slack.k8s.io/">Kubernetes Slack&lt;/a> in the #sig-node channel&lt;/li>
-&lt;li>&lt;a href="https://groups.google.com/forum/#!forum/kubernetes-sig-node">SIG Node mailing list&lt;/a>&lt;/li>
-&lt;/ul>
-&lt;p>SIG Node would love to hear about your experiences using this feature in production!&lt;/p></description></item></channel></rss>
+&lt;/ul></description></item></channel></rss>

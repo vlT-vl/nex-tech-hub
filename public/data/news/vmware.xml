@@ -12,7 +12,7 @@
 	<atom:link href="https://blogs.vmware.com/feed" rel="self" type="application/rss+xml" />
 	<link>https://blogs.vmware.com/</link>
 	<description>VMware Blogs</description>
-	<lastBuildDate>Tue, 15 Dec 2026 23:28:13 +0000</lastBuildDate>
+	<lastBuildDate>Wed, 16 Dec 2026 17:06:50 +0000</lastBuildDate>
 	<language>en-US</language>
 	<sy:updatePeriod>
 	hourly	</sy:updatePeriod>
@@ -20,6 +20,963 @@
 	1	</sy:updateFrequency>
 	<generator>https://wordpress.org/?v=6.8.13</generator>
 <site xmlns="com-wordpress:feed-additions:1">237817777</site>	<item>
+		<title>Getting Started with AI infrastructure quickstart in VCF</title>
+		<link>https://blogs.vmware.com/cloud-foundation/2026/12/16/ai-infrastructure-quickstart-getting-started/</link>
+		
+		<dc:creator><![CDATA[nikhil m kulkarni]]></dc:creator>
+		<pubDate>Wed, 16 Dec 2026 17:02:42 +0000</pubDate>
+				<category><![CDATA[Cloud Infrastructure]]></category>
+		<guid isPermaLink="false">https://blogs.vmware.com/?p=10117501</guid>
+
+					<description><![CDATA[<img width="300" height="155" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_019c2f-e1797440093528.png?w=300" class="attachment-large size-large wp-post-image" alt="" decoding="async" /><p>Part 1 of the AI infrastructure quickstart series: what is AI infrastructure quickstart and how to deploy its VMware vCenter plug-in. Every enterprise AI project eventually reaches the same practical question: how do we turn a collection of GPU servers, networks, storage, and software into infrastructure that an AI team can use?&#160; The individual building &#8230; <a href="https://blogs.vmware.com/cloud-foundation/2026/12/16/ai-infrastructure-quickstart-getting-started/">Continued</a></p>
+<p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/16/ai-infrastructure-quickstart-getting-started/">Getting Started with AI infrastructure quickstart in VCF</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[<img width="300" height="155" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_019c2f-e1797440093528.png?w=300" class="attachment-large size-large wp-post-image" alt="" decoding="async" /><div><img width="300" height="155" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_019c2f-e1797440093528.png" class="attachment-medium size-medium wp-post-image" alt="" style="margin-bottom: 10px;" decoding="async" loading="lazy" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_019c2f-e1797440093528.png 1432w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_019c2f-e1797440093528.png?resize=300,155 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_019c2f-e1797440093528.png?resize=768,397 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_019c2f-e1797440093528.png?resize=1024,529 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_019c2f-e1797440093528.png?resize=600,310 600w" sizes="auto, (max-width: 300px) 100vw, 300px" /></div>
+<p><em>Part 1 of the AI infrastructure quickstart series: what is AI infrastructure quickstart and how to deploy its VMware vCenter plug-in.</em></p>
+<p>Every enterprise AI project eventually reaches the same practical question: how do we turn a collection of GPU servers, networks, storage, and software into infrastructure that an AI team can use?&nbsp;</p>
+<p>The individual building blocks are familiar. The challenge is assembling them correctly and consistently, especially as administrators across organizations are still ramping up on AI. Starting from the servers with GPUs and high-speed networking devices to deploying Kubernetes clusters and AI software stack &#8211; each task crosses a different administrative boundary. Administrators would have to spend weeks coordinating across different teams and a mistake early in the process often appears much later as a failed deployment or an underperforming workload.&nbsp;</p>
+<p>VMware Cloud Foundation (VCF) 9.1.2 introduces <strong>AI infrastructure quickstart</strong> to simplify that Day-0 journey. Delivered through a VMware vCenter plug-in, it brings the AI infrastructure, Kubernetes, and configuration of NVIDIA Enterprise Services into one guided and validated workflow, reducing delays and helping teams move AI workloads from proof of concept to production faster. The full workflow completes in approximately two hours, depending on the hardware and host reboots.&nbsp;</p>
+<p>This first post in this technical blog series focuses on the front door: preparing for and deploying the AI infrastructure quickstart appliance with plug-in registration and accessing its UI in the vSphere Client. Later posts will walk through the different combinations of deployment workflows.</p>
+<h2 class="wp-block-heading" id="h-what-is-ai-infrastructure-quickstart"><strong>What is AI infrastructure quickstart?</strong></h2>
+<p>AI infrastructure quickstart automates the Day-0 setup process for AI infrastructure, replacing a time-consuming, multi-step process with a streamlined workflow that addresses enterprise environment considerations including air-gapped and connected AI environments. It brings together vSphere cluster configuration, VMware vSphere Supervisor activation, and vSphere Kubernetes Service cluster setup. It begins with ESX hosts with GPUs and ends with a VKS cluster on which AI workloads can run directly or, optionally, through NVIDIA Run:ai.</p>
+<p>The workflow has three stages:</p>
+<ol class="wp-block-list">
+<li><strong>Infrastructure Setup</strong> creates or adopts the vSphere cluster, configures principal storage and the vSphere Distributed Switch, applies the vSphere Lifecycle Manager image, and prepares and configures GPUs in passthrough mode, NVSwitches, and GPUDirect RDMA NICs (if available).</li>
+<li><strong>Kubernetes Infrastructure Setup</strong> activates vSphere Supervisor, creates a vSphere Namespace, configures networking and load balancing, and creates GPU-attached VM classes.</li>
+<li><strong>Deploy VKS Cluster</strong> creates the GPU-enabled VKS workload cluster, installs and validates the required NVIDIA components, checks the GPU fabric health, and can optionally install NVIDIA Run:ai.</li>
+</ol>
+<p>The result is more than a faster and easier installation. The workflow places compatibility checks, preflight validation, best-practice defaults, and progress tracking in a single vCenter experience. It also gives administrators a consolidated view of the AI cluster, Supervisor, VKS cluster, GPU fabric status, and NVIDIA Run:ai configuration. Refer to the <a href="https://blogs.vmware.com/cloud-foundation/2026/11/24/automate-day-0-ai-deployment-with-ai-infrastructure-quickstart-in-vcf-9-1-2/">AI infrastructure quickstart announcement blog</a> for more details.</p>
+<h2 class="wp-block-heading" id="h-before-deploying-the-ai-infrastructure-quickstart-plug-in"><strong>Before deploying the AI infrastructure quickstart plug-in</strong></h2>
+<p>A successful deployment of AI infrastructure quickstart appliance depends on correct name resolution, time synchronization, routing, and reachability to the services that quickstart will orchestrate.</p>
+<p>At a minimum, verify the following pre-requisites are implemented for deploying the AI infrastructure quickstart plug-in:</p>
+<ul class="wp-block-list">
+<li>The environment runs VCF 9.1.2 or later.</li>
+<li>The environment has a VCF workload domain or consolidated domain already deployed.</li>
+<li>VCF has a license assigned to that domain.</li>
+<li>DNS server is reachable and can resolve domain names of the VCF components.</li>
+<li>An IP address for the plug-in appliance is reserved. The reserved IP address for the appliance should belong to a network that can access the ESX hosts, vCenter, SDDC Manager, Supervisor, and VKS clusters.</li>
+<li>The DNS server resolves that IP address to the appliance’s fully qualified domain name (FQDN). </li>
+<li>NTP server is available for time resolution. The clock on the appliance must stay within 60 seconds of the clock on vCenter. So, it is recommended to use the same NTP server for both.</li>
+<li>The user installing the plug-in has the required vCenter permissions to deploy a VM using OVA and registering a plug-in. </li>
+</ul>
+<h3 class="wp-block-heading" id="h-appliance-network-requirements"><strong>Appliance network requirements</strong></h3>
+<p>The table below lists the inbound and outbound connections for the plug-in appliance, so configure your network and firewall to allow the applicable traffic. Direction is relative to the AI infrastructure quickstart plug-in appliance. Use the connected or disconnected rows as they apply to your environment.</p>
+<figure class="wp-block-table">
+<table class="has-fixed-layout">
+<thead>
+<tr>
+<th><strong>Direction</strong></th>
+<th><strong>Endpoint</strong></th>
+<th><strong>Port</strong></th>
+<th><strong>Purpose</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Outbound</td>
+<td>Associated vCenter</td>
+<td>TCP 443 (HTTPS)</td>
+<td>vCenter management and API access</td>
+</tr>
+<tr>
+<td>Outbound</td>
+<td>SDDC Manager</td>
+<td>TCP 443 (HTTPS)</td>
+<td>SDDC Manager API access</td>
+</tr>
+<tr>
+<td>Outbound</td>
+<td>vSphere Supervisor API</td>
+<td>TCP 443 (HTTPS), TCP 6443&nbsp;</td>
+<td>Supervisor API access</td>
+</tr>
+<tr>
+<td>Outbound</td>
+<td>VKS cluster API</td>
+<td>TCP 6443 (HTTPS)</td>
+<td>VKS cluster access</td>
+</tr>
+<tr>
+<td>Outbound</td>
+<td>ESX hosts</td>
+<td>TCP 22 (SSH)</td>
+<td>Host configuration</td>
+</tr>
+<tr>
+<td>Outbound</td>
+<td>NTP servers</td>
+<td>UDP 123</td>
+<td>Appliance clock synchronization</td>
+</tr>
+<tr>
+<td>Outbound (connected)</td>
+<td>downloaders.azurewebsites.net and www.mellanox.com</td>
+<td>TCP 443 (HTTPS)</td>
+<td>Mellanox firmware downloads</td>
+</tr>
+<tr>
+<td>Outbound (connected)</td>
+<td>nvcr.io and helm.ngc.nvidia.com</td>
+<td>TCP 443 (HTTPS)</td>
+<td>NVIDIA container images and Helm charts</td>
+</tr>
+<tr>
+<td>Outbound (disconnected)</td>
+<td>Local OCI registry</td>
+<td>TCP 80 (HTTP), 443 (HTTPS), or custom</td>
+<td>Mirrored NVIDIA images and Helm charts</td>
+</tr>
+<tr>
+<td>Outbound (disconnected)</td>
+<td>Local web server</td>
+<td>TCP 80 (HTTP), 443 (HTTPS), or custom</td>
+<td>Mellanox firmware and Ubuntu packages</td>
+</tr>
+<tr>
+<td>Inbound</td>
+<td>Associated vCenter Server</td>
+<td>TCP 8443 (HTTPS)</td>
+<td>Reverse proxy for the plug-in UI and API, and support bundle collection</td>
+</tr>
+<tr>
+<td>Inbound</td>
+<td>Administrator workstation</td>
+<td>TCP 22 (SSH)</td>
+<td>Appliance troubleshooting</td>
+</tr>
+</tbody>
+</table>
+</figure>
+<h3 class="wp-block-heading" id="h-appliance-footprint"><strong>Appliance footprint</strong></h3>
+<p>AI infrastructure quickstart plug-in appliance requires:</p>
+<figure class="wp-block-table">
+<table class="has-fixed-layout">
+<thead>
+<tr>
+<th><strong>Resource</strong></th>
+<th><strong>Requirement</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>vCPU</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>4 GB</td>
+</tr>
+<tr>
+<td>Storage</td>
+<td>Three 20-GB disks and one 4-GB disk</td>
+</tr>
+</tbody>
+</table>
+</figure>
+<h2 class="wp-block-heading" id="h-deploy-the-ai-infrastructure-quickstart-plug-in"><strong>Deploy the AI infrastructure quickstart plug-in</strong></h2>
+<p>The deployment follows the native client plug-in workflow in vCenter.</p>
+<p><strong>Download the appliance</strong></p>
+<p>In the Broadcom Support Portal, open the VMware Private AI Services download area. Under the VMware Private AI Services group, download the AI infrastructure quickstart OVA.</p>
+<p><strong>Start the client plug-in deployment</strong></p>
+<p>Sign in to the workload domain or consolidated domain vCenter at <em>https://&lt;vcenter-fqdn>/ui</em>. Use an account with the Administrator role. In the vSphere Client:</p>
+<ol class="wp-block-list">
+<li>Open the main navigation menu and click <strong>Administration</strong>.</li>
+</ol>
+<figure class="wp-block-image size-large"><img fetchpriority="high" decoding="async" height="576" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_00d0af.png" alt="" class="wp-image-37845" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_00d0af.png 1239w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_00d0af.png?resize=300,169 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_00d0af.png?resize=768,432 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_00d0af.png?resize=1024,576 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_00d0af.png?resize=752,423 752w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_00d0af.png?resize=576,324 576w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_00d0af.png?resize=600,338 600w" sizes="(max-width: 1024px) 100vw, 1024px" /></figure>
+<ol start="2" class="wp-block-list">
+<li>Under <strong>Solutions</strong>, click <strong>Client Plugins</strong>.</li>
+</ol>
+<figure class="wp-block-image size-large"><img decoding="async" height="576" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_e8d13f.png" alt="" class="wp-image-37846" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_e8d13f.png 1246w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_e8d13f.png?resize=300,169 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_e8d13f.png?resize=768,432 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_e8d13f.png?resize=1024,576 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_e8d13f.png?resize=752,423 752w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_e8d13f.png?resize=576,324 576w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_e8d13f.png?resize=600,338 600w" sizes="(max-width: 1024px) 100vw, 1024px" /></figure>
+<ol start="3" class="wp-block-list">
+<li>Click <strong>Add</strong>.</li>
+</ol>
+<figure class="wp-block-image size-large"><img loading="lazy" decoding="async" height="576" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_1f43a3.png" alt="" class="wp-image-37844" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_1f43a3.png 1217w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_1f43a3.png?resize=300,169 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_1f43a3.png?resize=768,432 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_1f43a3.png?resize=1024,576 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_1f43a3.png?resize=752,423 752w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_1f43a3.png?resize=576,324 576w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_1f43a3.png?resize=600,338 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /></figure>
+<ol start="4" class="wp-block-list">
+<li>OVA deployment wizard pops up. In the <strong>Select an OVF template</strong> screen, select the <strong>Local file</strong> radio button and click on <strong>Upload Files</strong>. Browse to and select the downloaded OVA. If you have the OVA stored in an HTTP(S)-accessible location, you can provide the HTTP(S) URL instead. Click <strong>Next</strong>.</li>
+</ol>
+<figure class="wp-block-image size-large"><img loading="lazy" decoding="async" height="576" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_ab0aee.png" alt="" class="wp-image-37848" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ab0aee.png 1253w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ab0aee.png?resize=300,169 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ab0aee.png?resize=768,432 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ab0aee.png?resize=1024,576 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ab0aee.png?resize=752,423 752w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ab0aee.png?resize=576,324 576w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ab0aee.png?resize=600,338 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /></figure>
+<ol start="5" class="wp-block-list">
+<li>In the<strong> Select a name and folder</strong> screen, give the appliance VM a unique name and choose its inventory location. Then click <strong>Next</strong>.</li>
+</ol>
+<figure class="wp-block-image size-large"><img loading="lazy" decoding="async" height="576" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_397799.png" alt="" class="wp-image-37847" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_397799.png 1265w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_397799.png?resize=300,169 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_397799.png?resize=768,432 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_397799.png?resize=1024,576 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_397799.png?resize=752,423 752w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_397799.png?resize=576,324 576w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_397799.png?resize=600,337 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /></figure>
+<ol start="6" class="wp-block-list">
+<li>In<strong> Select a compute resource</strong> screen, choose the vSphere cluster on which the management appliance will run. Then click <strong>Next</strong>.</li>
+</ol>
+<figure class="wp-block-image size-large"><img loading="lazy" decoding="async" height="576" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_283251.png" alt="" class="wp-image-37852" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_283251.png 1284w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_283251.png?resize=300,169 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_283251.png?resize=768,432 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_283251.png?resize=1024,576 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_283251.png?resize=752,423 752w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_283251.png?resize=576,324 576w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_283251.png?resize=600,337 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /></figure>
+<ol start="7" class="wp-block-list">
+<li>In the next screen, review the OVA details and click <strong>Next</strong>.</li>
+<li>In the<strong> Select storage</strong> screen, choose the appropriate datastore for the appliance VM disks and the storage format. Click <strong>Next</strong>.</li>
+</ol>
+<figure class="wp-block-image size-large"><img loading="lazy" decoding="async" height="576" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_ad1fb7.png" alt="" class="wp-image-37853" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ad1fb7.png 1253w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ad1fb7.png?resize=300,169 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ad1fb7.png?resize=768,432 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ad1fb7.png?resize=1024,576 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ad1fb7.png?resize=752,423 752w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ad1fb7.png?resize=576,324 576w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ad1fb7.png?resize=600,338 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /></figure>
+<ol start="9" class="wp-block-list">
+<li>In the <strong>Select networks</strong> screen, map the appliance VM to the appropriate distributed port group. Click <strong>Next</strong>.</li>
+</ol>
+<figure class="wp-block-image size-large"><img loading="lazy" decoding="async" height="577" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_c6bfe0.png" alt="" class="wp-image-37849" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_c6bfe0.png 1268w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_c6bfe0.png?resize=300,169 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_c6bfe0.png?resize=768,432 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_c6bfe0.png?resize=1024,577 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_c6bfe0.png?resize=752,423 752w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_c6bfe0.png?resize=576,324 576w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_c6bfe0.png?resize=600,338 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /></figure>
+<ol start="10" class="wp-block-list">
+<li>On the <strong>Customize template</strong> screen, configure the appliance settings. In the <strong>Appliance network</strong> section, enter the hostname, IP address, network prefix, default gateway, DNS servers, and NTP servers for a static configuration. Use the appliance’s FQDN for the hostname field.
+<p>To use DHCP, leave these fields blank. The hostname is not applied when using DHCP.</li>
+</ol>
+<figure class="wp-block-image size-large"><img loading="lazy" decoding="async" height="576" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_e9d170.png" alt="" class="wp-image-37855" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_e9d170.png 1304w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_e9d170.png?resize=300,169 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_e9d170.png?resize=768,432 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_e9d170.png?resize=1024,576 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_e9d170.png?resize=752,423 752w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_e9d170.png?resize=576,324 576w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_e9d170.png?resize=600,337 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /></figure>
+<ol start="11" class="wp-block-list">
+<li>In the <strong>SDDC Manager</strong> section, either provide all three values (FQDN, username, and password) or leave all three blank. If you provide the values, use an account in the management SSO domain with the ADMIN role for the credentials. If you leave the fields blank, the plug-in discovers SDDC Manager from the home vCenter and uses the identity of the currently signed-in user. 
+<p><strong><span style="text-decoration: underline;">NOTE:</span><em> </em></strong>For an Isolated VI workload domain (a VI workload domain with its own SSO domain), provide all the values for the SDDC Manager section.</li>
+</ol>
+<figure class="wp-block-image size-large"><img loading="lazy" decoding="async" height="576" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_08e27f.png" alt="" class="wp-image-37857" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_08e27f.png 1320w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_08e27f.png?resize=300,169 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_08e27f.png?resize=768,432 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_08e27f.png?resize=1024,576 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_08e27f.png?resize=752,423 752w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_08e27f.png?resize=576,324 576w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_08e27f.png?resize=600,338 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /></figure>
+<ol start="12" class="wp-block-list">
+<li>In the <strong>SSH access</strong> section, set the password for the default vmware-system-user account. Use this account and password to sign in to the appliance VM over SSH. The password must be 15–127 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character.</li>
+</ol>
+<figure class="wp-block-image size-large"><img loading="lazy" decoding="async" height="576" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_33fb81.png" alt="" class="wp-image-37856" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_33fb81.png 1354w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_33fb81.png?resize=300,169 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_33fb81.png?resize=768,432 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_33fb81.png?resize=1024,576 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_33fb81.png?resize=752,423 752w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_33fb81.png?resize=576,324 576w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_33fb81.png?resize=600,338 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /></figure>
+<ol start="13" class="wp-block-list">
+<li>In the <strong>NVIDIA firmware tools mirror</strong> section, enter the local URLs for the mirrored MFT and NMST packages if you’re deploying in a disconnected environment with GPUDirect RDMA NICs.
+<p>If you use HTTPS, the mirror must present a publicly trusted certificate and the SHA-256 checksums are optional in this case. If your mirror uses a certificate issued by a private CA, use HTTP URLs and enter the SHA-256 checksum for each package.</li>
+</ol>
+<figure class="wp-block-image size-large"><img loading="lazy" decoding="async" height="576" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_102a90.png" alt="" class="wp-image-37858" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_102a90.png 1358w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_102a90.png?resize=300,169 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_102a90.png?resize=768,432 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_102a90.png?resize=1024,576 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_102a90.png?resize=752,423 752w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_102a90.png?resize=576,324 576w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_102a90.png?resize=600,338 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /></figure>
+<ol start="14" class="wp-block-list">
+<li>In the<strong> vCenter service account </strong>section<strong>,</strong> provide administrator credentials for the vCenter where the plug-in will be registered .</li>
+</ol>
+<figure class="wp-block-image size-large"><img loading="lazy" decoding="async" height="575" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_88aa74.png" alt="" class="wp-image-37859" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_88aa74.png 1363w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_88aa74.png?resize=300,169 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_88aa74.png?resize=768,432 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_88aa74.png?resize=1024,575 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_88aa74.png?resize=752,423 752w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_88aa74.png?resize=576,324 576w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_88aa74.png?resize=600,337 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /></figure>
+<ol start="15" class="wp-block-list">
+<li>Leave the <strong>Automation sessions </strong>section at its default unless Broadcom Technical Support directs you to change it. Click <strong>Next</strong>.</li>
+</ol>
+<figure class="wp-block-image size-large"><img loading="lazy" decoding="async" height="576" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_ec0877.png" alt="" class="wp-image-37860" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ec0877.png 1376w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ec0877.png?resize=300,169 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ec0877.png?resize=768,432 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ec0877.png?resize=1024,576 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ec0877.png?resize=752,423 752w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ec0877.png?resize=576,324 576w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ec0877.png?resize=600,338 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /></figure>
+<ol start="16" class="wp-block-list">
+<li>In the <strong>Associate vCenter </strong>section, select the vCenter instance for the AI workload domain. A plug-in appliance can be associated with only one vCenter instance, so plan one appliance per target vCenter. Click <strong>Next</strong>.</li>
+</ol>
+<figure class="wp-block-image size-large"><img loading="lazy" decoding="async" height="576" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_43abf9.png" alt="" class="wp-image-37850" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_43abf9.png 1341w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_43abf9.png?resize=300,169 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_43abf9.png?resize=768,432 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_43abf9.png?resize=1024,576 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_43abf9.png?resize=752,423 752w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_43abf9.png?resize=576,324 576w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_43abf9.png?resize=600,337 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /></figure>
+<ol start="17" class="wp-block-list">
+<li>Review the <strong>Ready to complete</strong> page, then click <strong>Finish</strong>. </li>
+</ol>
+<figure class="wp-block-image size-large"><img loading="lazy" decoding="async" height="576" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_ae159d.png" alt="" class="wp-image-37854" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ae159d.png 1354w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ae159d.png?resize=300,169 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ae159d.png?resize=768,432 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ae159d.png?resize=1024,576 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ae159d.png?resize=752,423 752w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ae159d.png?resize=576,324 576w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ae159d.png?resize=600,338 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /></figure>
+<ol start="18" class="wp-block-list">
+<li>vCenter deploys the appliance and registers the client plug-in. It takes a few minutes for the process to complete. Once the appliance is up and the plug-in registration is complete, you get a notification and the plug-in status is now set to Deployed. </li>
+</ol>
+<figure class="wp-block-image size-large"><img loading="lazy" decoding="async" height="576" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_cfde02.png" alt="" class="wp-image-37861" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_cfde02.png 1350w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_cfde02.png?resize=300,169 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_cfde02.png?resize=768,432 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_cfde02.png?resize=1024,576 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_cfde02.png?resize=752,423 752w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_cfde02.png?resize=576,324 576w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_cfde02.png?resize=600,337 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /></figure>
+<h2 class="wp-block-heading" id="h-access-the-ai-infrastructure-quickstart-ui"><strong>Access the AI infrastructure quickstart UI</strong></h2>
+<p>After the deployment task completes, refresh the vSphere Client browser session. If the navigation entry does not appear, sign out and back in after confirming that the appliance VM is running and registration tasks have completed. In the vSphere Client main navigation menu, select <strong>AI Infrastructure Quickstart</strong>.</p>
+<figure class="wp-block-image size-large"><img loading="lazy" decoding="async" height="576" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_4f6c64.png" alt="" class="wp-image-37851" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_4f6c64.png 1432w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_4f6c64.png?resize=300,169 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_4f6c64.png?resize=768,432 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_4f6c64.png?resize=1024,576 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_4f6c64.png?resize=752,423 752w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_4f6c64.png?resize=576,324 576w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_4f6c64.png?resize=600,337 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /></figure>
+<p>The landing page displays the setup cards that lead through the three stages:</p>
+<ul class="wp-block-list">
+<li>Infrastructure Setup</li>
+<li>Kubernetes Infrastructure Setup</li>
+<li>Deploy VKS Cluster</li>
+</ul>
+<figure class="wp-block-image size-large"><img loading="lazy" decoding="async" height="529" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_019c2f.png" alt="" class="wp-image-37862" /></figure>
+<p>At this point, the plug-in is installed and its UI is ready for using the workflow to deploy the AI infrastructure. </p>
+<h2 class="wp-block-heading" id="h-conclusion"><strong>Conclusion</strong></h2>
+<p>In this blog post, we introduced AI infrastructure quickstart and deployed its vCenter plug-in. This gives administrators access to the guided workflow in vCenter they’ll use to set up and validate their AI infrastructure. </p>
+<p>In the upcoming installments of this series, we’ll jump into the Day-0 AI infrastructure setup—guiding you step-by-step to move from ESX hosts to a fully configured, production-ready AI workspace with automated preflight checks and enterprise best practices baked right in. Stay tuned!</p>
+<p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/16/ai-infrastructure-quickstart-getting-started/">Getting Started with AI infrastructure quickstart in VCF</a> appeared first on <a href="https://blogs.vmware.com/cloud-foundation">VMware Cloud Foundation (VCF) Blog</a>.</p><p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/16/ai-infrastructure-quickstart-getting-started/">Getting Started with AI infrastructure quickstart in VCF</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
+]]></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">10117501</post-id>	</item>
+		<item>
+		<title>Architectural Enhancements in Streaming Data Ingestion: What’s New in Tanzu Greenplum Streaming Server</title>
+		<link>https://blogs.vmware.com/tanzu/architectural-enhancements-in-streaming-data-ingestion-whats-new-in-tanzu-greenplum-streaming-server/</link>
+		
+		<dc:creator><![CDATA[VMware Community]]></dc:creator>
+		<pubDate>Wed, 16 Dec 2026 12:00:00 +0000</pubDate>
+				<category><![CDATA[Modern Apps]]></category>
+		<guid isPermaLink="false">https://blogs.vmware.com/?p=10117461</guid>
+
+					<description><![CDATA[<p>Ingesting large streams of real-time data into your analytical database is only half the battle; doing it without exhausting database connections, over-provisioning compute, or sacrificing internal security is the real challenge. That’s why data engineers running high-throughput streaming pipelines find managing database connections, scaling consumers, and locking down cluster security a constant balancing act.&#160; The &#8230; <a href="https://blogs.vmware.com/tanzu/architectural-enhancements-in-streaming-data-ingestion-whats-new-in-tanzu-greenplum-streaming-server/">Continued</a></p>
+<p>The post <a href="https://blogs.vmware.com/tanzu/architectural-enhancements-in-streaming-data-ingestion-whats-new-in-tanzu-greenplum-streaming-server/">Architectural Enhancements in Streaming Data Ingestion: What’s New in Tanzu Greenplum Streaming Server</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[<div><img loading="lazy" width="300" height="157" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vmw-blogtile-tanzu-greenplum-v2-1.png" class="attachment-medium size-medium wp-post-image" alt="" style="margin-bottom: 10px;" decoding="async" srcset="https://blogs.vmware.com/tanzu/wp-content/uploads/sites/154/2024/09/vmw-blogtile-tanzu-greenplum-v2-1.png 1200w, https://blogs.vmware.com/tanzu/wp-content/uploads/sites/154/2024/09/vmw-blogtile-tanzu-greenplum-v2-1.png?resize=300,157 300w, https://blogs.vmware.com/tanzu/wp-content/uploads/sites/154/2024/09/vmw-blogtile-tanzu-greenplum-v2-1.png?resize=768,402 768w, https://blogs.vmware.com/tanzu/wp-content/uploads/sites/154/2024/09/vmw-blogtile-tanzu-greenplum-v2-1.png?resize=1024,536 1024w, https://blogs.vmware.com/tanzu/wp-content/uploads/sites/154/2024/09/vmw-blogtile-tanzu-greenplum-v2-1.png?resize=600,314 600w" sizes="auto, (max-width: 300px) 100vw, 300px" /></div>
+<p>Ingesting large streams of real-time data into your analytical database is only half the battle; doing it without exhausting database connections, over-provisioning compute, or sacrificing internal security is the real challenge. That’s why data engineers running high-throughput streaming pipelines find managing database connections, scaling consumers, and locking down cluster security a constant balancing act.&#160; The &#8230; <a href="https://blogs.vmware.com/tanzu/architectural-enhancements-in-streaming-data-ingestion-whats-new-in-tanzu-greenplum-streaming-server/">Continued</a></p>
+<p>The post <a href="https://blogs.vmware.com/tanzu/architectural-enhancements-in-streaming-data-ingestion-whats-new-in-tanzu-greenplum-streaming-server/">Architectural Enhancements in Streaming Data Ingestion: What’s New in Tanzu Greenplum Streaming Server</a> appeared first on <a href="https://blogs.vmware.com/tanzu">Tanzu</a>.</p><p>The post <a href="https://blogs.vmware.com/tanzu/architectural-enhancements-in-streaming-data-ingestion-whats-new-in-tanzu-greenplum-streaming-server/">Architectural Enhancements in Streaming Data Ingestion: What’s New in Tanzu Greenplum Streaming Server</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
+]]></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">10117461</post-id>	</item>
+		<item>
+		<title>Stretched clusters on VMware Cloud on AWS now run vSAN ESA</title>
+		<link>https://blogs.vmware.com/cloud-foundation/2026/12/16/stretched-clusters-on-vmware-cloud-on-aws-now-run-vsan-esa/</link>
+		
+		<dc:creator><![CDATA[vmwareblogs]]></dc:creator>
+		<pubDate>Wed, 16 Dec 2026 10:35:19 +0000</pubDate>
+				<category><![CDATA[Cloud Infrastructure]]></category>
+		<guid isPermaLink="false">https://blogs.vmware.com/?p=10117433</guid>
+
+					<description><![CDATA[<img width="299" height="168" src="https://blogs.vmware.com/wp-content/uploads/2026/12/VMC-AWS-5-1.png?w=299" class="attachment-large size-large wp-post-image" alt="" decoding="async" loading="lazy" /><p>With the latest VMware Cloud on AWS release, the vSAN Express Storage Architecture (ESA) is now supported on stretched clusters. vSAN ESA is available on i4i.metal and i7i.metal-24xl instance types for newly deployed stretched cluster software-defined data centers (SDDCs) and for new clusters added to existing stretched cluster SDDCs, with future instance types to follow. &#8230; <a href="https://blogs.vmware.com/cloud-foundation/2026/12/16/stretched-clusters-on-vmware-cloud-on-aws-now-run-vsan-esa/">Continued</a></p>
+<p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/16/stretched-clusters-on-vmware-cloud-on-aws-now-run-vsan-esa/">Stretched clusters on VMware Cloud on AWS now run vSAN ESA</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[<img width="299" height="168" src="https://blogs.vmware.com/wp-content/uploads/2026/12/VMC-AWS-5-1.png?w=299" class="attachment-large size-large wp-post-image" alt="" decoding="async" loading="lazy" /><div><img width="300" height="169" src="https://blogs.vmware.com/wp-content/uploads/2026/12/VMC-AWS-5-1.png" class="attachment-medium size-medium wp-post-image" alt="" style="margin-bottom: 10px;" decoding="async" loading="lazy" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2024/09/VMC-AWS-5-1.png 576w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2024/09/VMC-AWS-5-1.png?resize=300,169 300w" sizes="auto, (max-width: 300px) 100vw, 300px" /></div>
+<p>With the latest VMware Cloud on AWS release, the<a href="https://blogs.vmware.com/cloud-foundation/2022/08/30/an-introduction-to-the-vsan-express-storage-architecture/"> vSAN Express Storage Architecture (ESA)</a> is now supported on stretched clusters. vSAN ESA is available on i4i.metal and i7i.metal-24xl instance types for newly deployed stretched cluster software-defined data centers (SDDCs) and for new clusters added to existing stretched cluster SDDCs, with future instance types to follow.</p>
+<p>When we introduced<a href="https://techdocs.broadcom.com/us/en/vmware-cis/cloud/vmware-cloud-on-aws/SaaS/operations-guide/managing-sddc-hosts-and-clusters/vsan-storage-in-vmware-cloud-on-aws/vsan-esa.html"> vSAN ESA with SDDC version 1.26</a>, it was limited to single availability zone (AZ) SDDCs. Stretched clusters stayed on the vSAN Original Storage Architecture (OSA), so customers who needed protection from an availability zone failure for their most critical applications had to choose between that resiliency and the newer storage architecture. Selecting between operational availability and peak speed is no longer necessary. A stretched cluster still spreads your instances across two availability zones, and now it runs on the same storage architecture as the rest of your estate.</p>
+<p>vSAN ESA is a single-tier storage architecture designed to make the most of Non-Volatile Memory Express (NVMe) storage devices, with better performance and compression. Native snapshots lead to faster backups and ESA also supports a local RAID-5 storage policy starting from three instances per AZ, which gives smaller clusters more usable capacity than vSAN OSA.</p>
+<p>Some key improvements with vSAN ESA include:</p>
+<ul class="wp-block-list">
+<li><strong>Improved Performance:</strong> Under normal conditions in a stretched VMware Cloud on AWS, deployment reads are served from the local AZ; however, writes need to be written to both AZs. Therefore the write latency experienced by the virtual machine is a combination of the network transit between the AZs and the local storage processing. The move to ESA improves the performance by reducing the local processing latency by utilizing all drives writing directly to the storage pool. It also improves the network transit time by compressing the data before it is sent to the remote AZ.&nbsp;&nbsp;</li>
+<li><strong>No Erasure Coding Trade-Off:</strong> Customers with strict low-latency or high-throughput requirements sometimes needed to use a RAID-1 policy to achieve their desired performance requirements. vSAN ESA’s log-structured file system writes full stripes sequentially, letting you run space-efficient RAID-5/6 at the same performance as RAID-1.</li>
+<li><strong>Increased Storage Capacity: </strong>With vSAN ESA, every NVMe drive on the host contributes usable capacity to the pool. This combined with improved compression algorithms further increases the available storage for your VMs. This is in contrast to vSAN OSA where only the capacity drives are available for persistent storage.</li>
+<li><strong>Better CPU Efficiency:</strong> The single tier eliminates caching overhead, which means fewer CPU cycles spent per I/O. Combined with optimizations in vSAN’s encryption path, this decreases CPU overhead.</li>
+<li><strong>Native Snapshots:</strong> vSAN OSA creates snapshots using delta-disk redo logs, forcing vSAN to read across multiple files to reconstruct a VM’s active state. This hurts both VM performance and backup throughput. vSAN ESA uses a redirect-on-write model that eliminates the most disruptive part of the backup process, the delta disk consolidation, while simultaneously delivering higher throughput to backup proxies.</li>
+<li><strong>More Scale:</strong> The vSAN component limit per host goes from 9,000 to 27,000, so you can consolidate more workloads.</li>
+<li><strong>Data Integrity by Default:</strong> Checksum verification is always on and cannot be disabled. Any OSA storage policy that turns checksum off is ignored in ESA.</li>
+<li><strong>Better Resilience: </strong>With vSAN ESA each drive is independent from each other; therefore, in the event of a drive failure the impact is lower. This reduces the amount of data needing to be reconstructed and shrinks the rebuild window when data is at reduced redundancy. The increase in available performance also reduces the time to rebuild in the event of a host failure.</li>
+</ul>
+<p>vSAN ESA is the default storage architecture on new deployments on supported instance types. If you already run an OSA stretched cluster, it won&#8217;t be converted in place. To move the workloads to vSAN ESA, create a new stretched vSAN ESA cluster in your SDDC, perform a shared-nothing vMotion of the workloads to the new cluster and then delete the vSAN OSA cluster.</p>
+<p>You can add a new SDDC and choose stretched cluster and ESA will be chosen by default as seen in the screenshot below:</p>
+<figure class="wp-block-image size-large"><img loading="lazy" decoding="async" height="622" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_e9639b.png" alt="" class="wp-image-37812" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_e9639b.png 2048w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_e9639b.png?resize=300,182 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_e9639b.png?resize=768,466 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_e9639b.png?resize=1024,622 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_e9639b.png?resize=1536,932 1536w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_e9639b.png?resize=600,364 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /></figure>
+<p>Once SDDC is deployed, you can see that SDDC is deployed with stretched clusters that have vSAN ESA Enabled.</p>
+<figure class="wp-block-image size-large"><img loading="lazy" decoding="async" height="503" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_8b9204.png" alt="" class="wp-image-37811" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_8b9204.png 2048w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_8b9204.png?resize=300,147 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_8b9204.png?resize=768,377 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_8b9204.png?resize=1024,503 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_8b9204.png?resize=1536,754 1536w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_8b9204.png?resize=600,294 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /></figure>
+<p>For a deep dive into vSAN ESA on VMware Cloud on AWS, see the updated<a href="https://www.vmware.com/docs/vsan-esa-with-vmware-cloud-on-aws-technical-deep-dive"> vSAN ESA with VMware Cloud on AWS: Technical Deep Dive</a>. To get started, see the<a href="https://techdocs.broadcom.com/us/en/vmware-cis/cloud/vmware-cloud-on-aws/SaaS/operations-guide/managing-sddc-hosts-and-clusters/vsan-storage-in-vmware-cloud-on-aws/vsan-esa.html"> vSAN Express Storage Architecture (vSAN ESA) on VMware Cloud on AWS</a> technical documentation. If you are heading into a renewal and want to know whether ESA changes your host count, your Broadcom account team can run the sizing with you.</p>
+<p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/16/stretched-clusters-on-vmware-cloud-on-aws-now-run-vsan-esa/">Stretched clusters on VMware Cloud on AWS now run vSAN ESA</a> appeared first on <a href="https://blogs.vmware.com/cloud-foundation">VMware Cloud Foundation (VCF) Blog</a>.</p><p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/16/stretched-clusters-on-vmware-cloud-on-aws-now-run-vsan-esa/">Stretched clusters on VMware Cloud on AWS now run vSAN ESA</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
+]]></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">10117433</post-id>	</item>
+		<item>
+		<title>Kerberos Integrated Authentication for vCenter Server Using VCF PowerCLI</title>
+		<link>https://blogs.vmware.com/cloud-foundation/2026/12/16/kerberos-integrated-authentication-for-vcenter-server-using-vcf-powercli/</link>
+		
+		<dc:creator><![CDATA[vmwareblogs]]></dc:creator>
+		<pubDate>Wed, 16 Dec 2026 09:58:23 +0000</pubDate>
+				<category><![CDATA[Cloud Infrastructure]]></category>
+		<guid isPermaLink="false">https://blogs.vmware.com/?p=10117440</guid>
+
+					<description><![CDATA[<img width="299" height="168" src="https://blogs.vmware.com/wp-content/uploads/2026/12/Kerbros.png?w=299" class="attachment-large size-large wp-post-image" alt="" decoding="async" loading="lazy" /><p>VMware Cloud Foundation (VCF) Single Sign-On (SSO) supports multiple identity providers, giving organizations the flexibility to choose an authentication mechanism that aligns with their enterprise identity and security requirements. For automation and programmatic workflows, VCF SSO also supports the creation of API clients, enabling non-interactive authentication without relying on individual user credentials. This approach was &#8230; <a href="https://blogs.vmware.com/cloud-foundation/2026/12/16/kerberos-integrated-authentication-for-vcenter-server-using-vcf-powercli/">Continued</a></p>
+<p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/16/kerberos-integrated-authentication-for-vcenter-server-using-vcf-powercli/">Kerberos Integrated Authentication for vCenter Server Using VCF PowerCLI</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[<img width="299" height="168" src="https://blogs.vmware.com/wp-content/uploads/2026/12/Kerbros.png?w=299" class="attachment-large size-large wp-post-image" alt="" decoding="async" loading="lazy" /><div><img width="300" height="169" src="https://blogs.vmware.com/wp-content/uploads/2026/12/Kerbros.png" class="attachment-medium size-medium wp-post-image" alt="" style="margin-bottom: 10px;" decoding="async" loading="lazy" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Kerbros.png 2559w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Kerbros.png?resize=300,169 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Kerbros.png?resize=768,432 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Kerbros.png?resize=1024,576 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Kerbros.png?resize=1536,864 1536w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Kerbros.png?resize=2048,1152 2048w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Kerbros.png?resize=752,423 752w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Kerbros.png?resize=576,324 576w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Kerbros.png?resize=600,338 600w" sizes="auto, (max-width: 300px) 100vw, 300px" /></div>
+<p>VMware Cloud Foundation (VCF) Single Sign-On (SSO) supports multiple identity providers, giving organizations the flexibility to choose an authentication mechanism that aligns with their enterprise identity and security requirements.</p>
+<p>For automation and programmatic workflows, VCF SSO also supports the creation of API clients, enabling non-interactive authentication without relying on individual user credentials. This approach was covered in my previous blog post on <a href="https://blogs.vmware.com/cloud-foundation/2026/06/01/oauth-2-0-authentication-using-vmware-cloud-foundation-powercli-9-1/">OIDC and OAuth 2.0 authentication with VCF PowerCLI 9.1.</a></p>
+<p>While API clients eliminate the dependency on individual user passwords, Integrated Windows Authentication (IWA) using Kerberos takes a different approach by leveraging a user&#8217;s existing authenticated active directory (AD) domain identity.&nbsp;</p>
+<p>Historically, vSphere administrators could join vCenter Server directly to an Active Directory domain and configure IWA to enable seamless authentication. However, legacy IWA was deprecated as part of the transition away from OS-level domain joins toward modern authentication mechanisms, such as LDAPS and identity federation using OIDC and OAuth 2.0.</p>
+<p>With VMware Identity Broker (VIDB), VCF introduces a centralized approach to identity and access management, enabling cloud administrators to consistently manage authentication and access across the VCF fleet.</p>
+<figure data-wp-context="{&quot;imageId&quot;:&quot;6b226a4ea2a65&quot;}" data-wp-interactive="core/image" class="wp-block-image size-large wp-lightbox-container"><img loading="lazy" decoding="async" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" height="550" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_fc3ec1.png" alt="VCF SSO" class="wp-image-37818" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_fc3ec1.png 1974w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_fc3ec1.png?resize=300,161 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_fc3ec1.png?resize=768,413 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_fc3ec1.png?resize=1024,550 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_fc3ec1.png?resize=1536,826 1536w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_fc3ec1.png?resize=600,322 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /><button class="lightbox-trigger" type="button" aria-haspopup="dialog" aria-label="Enlarge" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop"><br />
+			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewbox="0 0 12 12">
+				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
+			</svg><br />
+		</button><figcaption class="wp-element-caption">Illustration: VCF SSO Identity Providers</figcaption></figure>
+<p>With VCF 9.1.2, administrators can now configure Kerberos-based Integrated Windows Authentication through VMware Identity Broker. Complementing this enhancement, VCF PowerCLI 9.1.2.0 introduces support for Kerberos-based authentication<sup data-fn="21aad177-fea6-478e-8187-3c4cf18dacef" class="fn"><a id="21aad177-fea6-478e-8187-3c4cf18dacef-link" href="#21aad177-fea6-478e-8187-3c4cf18dacef">1</a></sup>.</p>
+<p>In this blog post, we will explore how to configure a directory-based identity provider with Integrated Windows Authentication in VCF SSO and leverage Kerberos-based authentication with VCF PowerCLI.</p>
+<h2 class="wp-block-heading" id="h-what-does-this-mean-for-powercli-users">What does this mean for PowerCLI users?</h2>
+<ul class="wp-block-list">
+<li><strong>Zero Credential Exposure:</strong> Passwords never touch your terminal history, scripts, or local credential stores. Authentication relies entirely on the active Kerberos Ticket Granting Ticket (TGT) already issued by Active Directory to your workstation session.</li>
+<li><strong>Frictionless Daily Operations:</strong> Domain-joined administrators can open PowerShell and connect to federated vCenter instances in a single command.&nbsp;</li>
+<li><strong>Built-In Governance:</strong> Because authentication flows through VIDB and Active Directory. Administrators can centrally manage and govern identity and access directly from VCF SSO or Active Directory.</li>
+</ul>
+<h2 class="wp-block-heading" id="h-the-scenario">The Scenario</h2>
+<p>I have a domain-joined Windows workstation, a vCenter Server, and an Active Directory domain (Note: Integrated Windows Authentication with Kerberos relies on a domain-joined workstation session holding a valid Ticket Granting Ticket). I want Connect-VIServer to work without requiring a username and password, relying instead on Integrated Windows Authentication configured in VCF SSO.</p>
+<p>The diagram below provides a high-level overview of Kerberos authentication with VCF.</p>
+<figure data-wp-context="{&quot;imageId&quot;:&quot;6b226a4ea30d5&quot;}" data-wp-interactive="core/image" class="wp-block-image size-large wp-lightbox-container"><img loading="lazy" decoding="async" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" height="430" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_c7f010.png" alt="Kerberos Authentication With VCF SSO" class="wp-image-37820" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_c7f010.png 2048w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_c7f010.png?resize=300,126 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_c7f010.png?resize=768,323 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_c7f010.png?resize=1024,430 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_c7f010.png?resize=1536,645 1536w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_c7f010.png?resize=600,252 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /><button class="lightbox-trigger" type="button" aria-haspopup="dialog" aria-label="Enlarge" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop"><br />
+			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewbox="0 0 12 12">
+				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
+			</svg><br />
+		</button><figcaption class="wp-element-caption">Illustration: Kerberos Authentication with VCF SSO</figcaption></figure>
+<ol class="wp-block-list">
+<li><strong>Request service ticket: </strong>The workstation uses its Ticket Granting Ticket (TGT) to request a service ticket from the Key Distribution Center (KDC) for the broker&#8217;s Service Principal Name (SPN).</li>
+<li><strong>Kerberos ticket: </strong>PowerCLI presents that ticket to the VMware Identity Broker.</li>
+<li><strong>Validate with keytab: </strong>The broker decrypts the ticket using its keytab and validates your identity against Active Directory.</li>
+<li><strong>Authenticated session: </strong>The federated vCenter Server trusts the broker and grants PowerCLI an authenticated session as your user.</li>
+</ol>
+<h2 class="wp-block-heading">Configure IWA in VCF SSO</h2>
+<p>Before testing Kerberos authentication in PowerCLI, ensure your vCenter Server is federated with VMware Identity Broker and configured for Integrated Windows Authentication. For step-by-step instructions on generating the Kerberos keytab, binding your Active Directory service account, and setting up directory provisioning, follow the official Broadcom documentation: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/fleet-management/managing-identity-and-access-using-vcf-single-sign-on/what-is/setting-up-sso/cofigure-vmware-cloud-foundation-identity-provider/configure-iwa-as-an-identity-provider.html">Configure IWA as an Identity Provider</a>.</p>
+<p>Once IWA is configured and vCenter Server is federated, you are ready to validate your PowerCLI environment and connect without passwords.</p>
+<h2 class="wp-block-heading">Step 1: Validate PowerShell and PowerCLI Environments for Kerberos Authentication with vCenter Server</h2>
+<p>Before testing passwordless logins, make sure your workstation meets the updated runtime requirements. VCF PowerCLI 9.1.2 raises the minimum supported version to <strong>PowerShell 7.4.0</strong>.</p>
+<p>Open PowerShell 7 (<code>pwsh</code>) and verify both your PowerShell and <code>VCF.PowerCLI</code><sup data-fn="d9b03ccd-367f-4a64-aebf-3a44bd84f3b4" class="fn"><a id="d9b03ccd-367f-4a64-aebf-3a44bd84f3b4-link" href="#d9b03ccd-367f-4a64-aebf-3a44bd84f3b4">2</a></sup> module versions:</p>
+<div class="code-card">
+  <button class="copy-btn" type="button" aria-label="Copy code" title="Copy"><br />
+    <svg aria-hidden="true" viewbox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+      <rect x="2" y="2" width="13" height="13" rx="2"></rect>
+    </svg><br />
+    <span class="sr-only">Copy</span><br />
+  </button><br />
+  <textarea class="code-textarea" readonly wrap="off"><br />
+$PSVersionTable.PSVersion<br />
+Get-Module -Name VCF.PowerCLI -ListAvailable | Select-Object Name, Version<br />
+  </textarea>
+</div>
+<style>
+  .code-card{
+    position:relative;
+    background:#2b2b2b;
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 4px 12px rgba(0,0,0,.15);
+    max-width:100%;
+  }
+  .code-textarea{
+    width:100%;
+    display:block;
+    background:transparent;
+    color:#fff;
+    border:none;
+    resize:none;                 /* user can't stretch it */
+    padding:14px 48px 14px 14px; /* space for the copy btn */
+    line-height:1.45;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
+    font-size:14px;
+    white-space:pre;
+    overflow:auto;               /* scrolls only if needed */
+    outline:none;
+    box-sizing:border-box;       /* include padding in height calc */
+    scrollbar-width:thin; scrollbar-color:#6b6b6b #2b2b2b;
+  }
+  .code-textarea::-webkit-scrollbar{ height:6px; width:8px; }
+  .code-textarea::-webkit-scrollbar-thumb{ background:#6b6b6b; border-radius:4px; }
+  .code-textarea::-webkit-scrollbar-track{ background:#2b2b2b; }</p>
+<p>  .copy-btn{
+    position:absolute; top:8px; right:8px;
+    width:32px; height:32px;
+    display:inline-flex; align-items:center; justify-content:center;
+    background:#3b3b3b; color:#fff;
+    border:1px solid #4a4a4a; border-radius:6px;
+    cursor:pointer; transition:background .15s ease, transform .05s ease;
+  }
+  .copy-btn:hover{ background:#4a4a4a; }
+  .copy-btn:active{ transform:translateY(1px); }
+  .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+</style>
+<p><script>
+(function(){
+  // Auto-size all code textareas to fit content exactly
+  function autosize(ta){
+    ta.style.height = '0px';               // reset first
+    ta.style.height = ta.scrollHeight + 'px';
+  }
+  function initCard(card){
+    const ta = card.querySelector('.code-textarea');
+    autosize(ta);
+    // Recompute on resize (responsive layout/font metrics)
+    window.addEventListener('resize', function(){ autosize(ta); });
+    // Some themes load fonts late—recheck once after paint
+    setTimeout(function(){ autosize(ta); }, 0);
+  }
+  document.querySelectorAll('.code-card').forEach(initCard);</p>
+<p>  // Copy handler (icon turns to a check briefly)
+  document.addEventListener('click', function(e){
+    const btn = e.target.closest('.code-card .copy-btn');
+    if(!btn) return;
+    const ta = btn.closest('.code-card').querySelector('.code-textarea');
+    const original = btn.innerHTML;
+    const tick = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';</p>
+<p>    function done(){ btn.innerHTML = tick; setTimeout(()=>btn.innerHTML = original, 1200); }
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(ta.value).then(done).catch(function(){ ta.select(); document.execCommand('copy'); done(); });
+    }else{
+      ta.select(); document.execCommand('copy'); done();
+    }
+    window.getSelection().removeAllRanges();
+  });
+})();
+</script></p>
+<p>Confirm that the PSVersion is <strong>7.4.0 or later</strong> and VCF.PowerCLI reports <strong>9.1.2</strong> (or newer).</p>
+<p><strong>Tip: </strong>While using trusted certificates is always recommended, if you are testing in a lab environment with self-signed or internal certificates that are not yet in your workstation&#8217;s trust store, configure PowerCLI to ignore certificate warnings so they do not block the handshake.</p>
+<div class="code-card">
+  <button class="copy-btn" type="button" aria-label="Copy code" title="Copy"><br />
+    <svg aria-hidden="true" viewbox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+      <rect x="2" y="2" width="13" height="13" rx="2"></rect>
+    </svg><br />
+    <span class="sr-only">Copy</span><br />
+  </button><br />
+  <textarea class="code-textarea" readonly wrap="off"><br />
+Set-PowerCLIConfiguration -InvalidCertificateAction Ignore -Confirm:$false -Scope Session<br />
+  </textarea>
+</div>
+<style>
+  .code-card{
+    position:relative;
+    background:#2b2b2b;
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 4px 12px rgba(0,0,0,.15);
+    max-width:100%;
+  }
+  .code-textarea{
+    width:100%;
+    display:block;
+    background:transparent;
+    color:#fff;
+    border:none;
+    resize:none;                 /* user can't stretch it */
+    padding:14px 48px 14px 14px; /* space for the copy btn */
+    line-height:1.45;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
+    font-size:14px;
+    white-space:pre;
+    overflow:auto;               /* scrolls only if needed */
+    outline:none;
+    box-sizing:border-box;       /* include padding in height calc */
+    scrollbar-width:thin; scrollbar-color:#6b6b6b #2b2b2b;
+  }
+  .code-textarea::-webkit-scrollbar{ height:6px; width:8px; }
+  .code-textarea::-webkit-scrollbar-thumb{ background:#6b6b6b; border-radius:4px; }
+  .code-textarea::-webkit-scrollbar-track{ background:#2b2b2b; }</p>
+<p>  .copy-btn{
+    position:absolute; top:8px; right:8px;
+    width:32px; height:32px;
+    display:inline-flex; align-items:center; justify-content:center;
+    background:#3b3b3b; color:#fff;
+    border:1px solid #4a4a4a; border-radius:6px;
+    cursor:pointer; transition:background .15s ease, transform .05s ease;
+  }
+  .copy-btn:hover{ background:#4a4a4a; }
+  .copy-btn:active{ transform:translateY(1px); }
+  .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+</style>
+<p><script>
+(function(){
+  // Auto-size all code textareas to fit content exactly
+  function autosize(ta){
+    ta.style.height = '0px';               // reset first
+    ta.style.height = ta.scrollHeight + 'px';
+  }
+  function initCard(card){
+    const ta = card.querySelector('.code-textarea');
+    autosize(ta);
+    // Recompute on resize (responsive layout/font metrics)
+    window.addEventListener('resize', function(){ autosize(ta); });
+    // Some themes load fonts late—recheck once after paint
+    setTimeout(function(){ autosize(ta); }, 0);
+  }
+  document.querySelectorAll('.code-card').forEach(initCard);</p>
+<p>  // Copy handler (icon turns to a check briefly)
+  document.addEventListener('click', function(e){
+    const btn = e.target.closest('.code-card .copy-btn');
+    if(!btn) return;
+    const ta = btn.closest('.code-card').querySelector('.code-textarea');
+    const original = btn.innerHTML;
+    const tick = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';</p>
+<p>    function done(){ btn.innerHTML = tick; setTimeout(()=>btn.innerHTML = original, 1200); }
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(ta.value).then(done).catch(function(){ ta.select(); document.execCommand('copy'); done(); });
+    }else{
+      ta.select(); document.execCommand('copy'); done();
+    }
+    window.getSelection().removeAllRanges();
+  });
+})();
+</script></p>
+<h2 class="wp-block-heading">Step 2: Verify Kerberos Tickets with klist</h2>
+<p>Most Kerberos authentication failures occur before PowerCLI sends a request, typically due to DNS mismatches, clock skew, or a missing SPN. Running klist allows you to verify that Active Directory and Kerberos are functioning correctly first.</p>
+<h3 class="wp-block-heading">Check Your Ticket Granting Ticket (TGT)</h3>
+<p>Verify that your logged-in Windows session holds a valid TGT from your Active Directory domain:</p>
+<div class="code-card">
+  <button class="copy-btn" type="button" aria-label="Copy code" title="Copy"><br />
+    <svg aria-hidden="true" viewbox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+      <rect x="2" y="2" width="13" height="13" rx="2"></rect>
+    </svg><br />
+    <span class="sr-only">Copy</span><br />
+  </button><br />
+  <textarea class="code-textarea" readonly wrap="off"><br />
+klist<br />
+  </textarea>
+</div>
+<style>
+  .code-card{
+    position:relative;
+    background:#2b2b2b;
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 4px 12px rgba(0,0,0,.15);
+    max-width:100%;
+  }
+  .code-textarea{
+    width:100%;
+    display:block;
+    background:transparent;
+    color:#fff;
+    border:none;
+    resize:none;                 /* user can't stretch it */
+    padding:14px 48px 14px 14px; /* space for the copy btn */
+    line-height:1.45;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
+    font-size:14px;
+    white-space:pre;
+    overflow:auto;               /* scrolls only if needed */
+    outline:none;
+    box-sizing:border-box;       /* include padding in height calc */
+    scrollbar-width:thin; scrollbar-color:#6b6b6b #2b2b2b;
+  }
+  .code-textarea::-webkit-scrollbar{ height:6px; width:8px; }
+  .code-textarea::-webkit-scrollbar-thumb{ background:#6b6b6b; border-radius:4px; }
+  .code-textarea::-webkit-scrollbar-track{ background:#2b2b2b; }</p>
+<p>  .copy-btn{
+    position:absolute; top:8px; right:8px;
+    width:32px; height:32px;
+    display:inline-flex; align-items:center; justify-content:center;
+    background:#3b3b3b; color:#fff;
+    border:1px solid #4a4a4a; border-radius:6px;
+    cursor:pointer; transition:background .15s ease, transform .05s ease;
+  }
+  .copy-btn:hover{ background:#4a4a4a; }
+  .copy-btn:active{ transform:translateY(1px); }
+  .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+</style>
+<p><script>
+(function(){
+  // Auto-size all code textareas to fit content exactly
+  function autosize(ta){
+    ta.style.height = '0px';               // reset first
+    ta.style.height = ta.scrollHeight + 'px';
+  }
+  function initCard(card){
+    const ta = card.querySelector('.code-textarea');
+    autosize(ta);
+    // Recompute on resize (responsive layout/font metrics)
+    window.addEventListener('resize', function(){ autosize(ta); });
+    // Some themes load fonts late—recheck once after paint
+    setTimeout(function(){ autosize(ta); }, 0);
+  }
+  document.querySelectorAll('.code-card').forEach(initCard);</p>
+<p>  // Copy handler (icon turns to a check briefly)
+  document.addEventListener('click', function(e){
+    const btn = e.target.closest('.code-card .copy-btn');
+    if(!btn) return;
+    const ta = btn.closest('.code-card').querySelector('.code-textarea');
+    const original = btn.innerHTML;
+    const tick = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';</p>
+<p>    function done(){ btn.innerHTML = tick; setTimeout(()=>btn.innerHTML = original, 1200); }
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(ta.value).then(done).catch(function(){ ta.select(); document.execCommand('copy'); done(); });
+    }else{
+      ta.select(); document.execCommand('copy'); done();
+    }
+    window.getSelection().removeAllRanges();
+  });
+})();
+</script></p>
+<p>Look for a cached <code>krbtgt/&lt;YOUR.DOMAIN> </code>entry with a valid future expiration time.</p>
+<figure data-wp-context="{&quot;imageId&quot;:&quot;6b226a4ea3a62&quot;}" data-wp-interactive="core/image" class="wp-block-image size-full wp-lightbox-container"><img loading="lazy" decoding="async" width="1098" height="578" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_6cc04f.png" alt="" class="wp-image-37827" srcset="https://blogs.vmware.com/wp-content/uploads/2026/12/image_6cc04f.png 1098w, https://blogs.vmware.com/wp-content/uploads/2026/12/image_6cc04f.png?resize=300,158 300w, https://blogs.vmware.com/wp-content/uploads/2026/12/image_6cc04f.png?resize=768,404 768w, https://blogs.vmware.com/wp-content/uploads/2026/12/image_6cc04f.png?resize=1024,539 1024w, https://blogs.vmware.com/wp-content/uploads/2026/12/image_6cc04f.png?resize=600,316 600w" sizes="auto, (max-width: 1098px) 100vw, 1098px" /><button class="lightbox-trigger" type="button" aria-haspopup="dialog" aria-label="Enlarge" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop"><br />
+			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewbox="0 0 12 12">
+				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
+			</svg><br />
+		</button></figure>
+<h3 class="wp-block-heading">Request the VIDB Service Ticket Directly</h3>
+<p>Next, test whether your workstation can pull a Kerberos service ticket specifically for your VMware Identity Broker FQDN (for example,<code> vidb-a.site-a.vcf.lab</code>):</p>
+<div class="code-card">
+  <button class="copy-btn" type="button" aria-label="Copy code" title="Copy"><br />
+    <svg aria-hidden="true" viewbox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+      <rect x="2" y="2" width="13" height="13" rx="2"></rect>
+    </svg><br />
+    <span class="sr-only">Copy</span><br />
+  </button><br />
+  <textarea class="code-textarea" readonly wrap="off"><br />
+klist get HTTP/vidb-a.site-a.vcf.lab<br />
+  </textarea>
+</div>
+<style>
+  .code-card{
+    position:relative;
+    background:#2b2b2b;
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 4px 12px rgba(0,0,0,.15);
+    max-width:100%;
+  }
+  .code-textarea{
+    width:100%;
+    display:block;
+    background:transparent;
+    color:#fff;
+    border:none;
+    resize:none;                 /* user can't stretch it */
+    padding:14px 48px 14px 14px; /* space for the copy btn */
+    line-height:1.45;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
+    font-size:14px;
+    white-space:pre;
+    overflow:auto;               /* scrolls only if needed */
+    outline:none;
+    box-sizing:border-box;       /* include padding in height calc */
+    scrollbar-width:thin; scrollbar-color:#6b6b6b #2b2b2b;
+  }
+  .code-textarea::-webkit-scrollbar{ height:6px; width:8px; }
+  .code-textarea::-webkit-scrollbar-thumb{ background:#6b6b6b; border-radius:4px; }
+  .code-textarea::-webkit-scrollbar-track{ background:#2b2b2b; }</p>
+<p>  .copy-btn{
+    position:absolute; top:8px; right:8px;
+    width:32px; height:32px;
+    display:inline-flex; align-items:center; justify-content:center;
+    background:#3b3b3b; color:#fff;
+    border:1px solid #4a4a4a; border-radius:6px;
+    cursor:pointer; transition:background .15s ease, transform .05s ease;
+  }
+  .copy-btn:hover{ background:#4a4a4a; }
+  .copy-btn:active{ transform:translateY(1px); }
+  .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+</style>
+<p><script>
+(function(){
+  // Auto-size all code textareas to fit content exactly
+  function autosize(ta){
+    ta.style.height = '0px';               // reset first
+    ta.style.height = ta.scrollHeight + 'px';
+  }
+  function initCard(card){
+    const ta = card.querySelector('.code-textarea');
+    autosize(ta);
+    // Recompute on resize (responsive layout/font metrics)
+    window.addEventListener('resize', function(){ autosize(ta); });
+    // Some themes load fonts late—recheck once after paint
+    setTimeout(function(){ autosize(ta); }, 0);
+  }
+  document.querySelectorAll('.code-card').forEach(initCard);</p>
+<p>  // Copy handler (icon turns to a check briefly)
+  document.addEventListener('click', function(e){
+    const btn = e.target.closest('.code-card .copy-btn');
+    if(!btn) return;
+    const ta = btn.closest('.code-card').querySelector('.code-textarea');
+    const original = btn.innerHTML;
+    const tick = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';</p>
+<p>    function done(){ btn.innerHTML = tick; setTimeout(()=>btn.innerHTML = original, 1200); }
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(ta.value).then(done).catch(function(){ ta.select(); document.execCommand('copy'); done(); });
+    }else{
+      ta.select(); document.execCommand('copy'); done();
+    }
+    window.getSelection().removeAllRanges();
+  });
+})();
+</script></p>
+<p>A successful response confirms that your SPN mapping, keytab domain, and forward and reverse DNS records are properly aligned:</p>
+<div class="code-card">
+  <button class="copy-btn" type="button" aria-label="Copy code" title="Copy"><br />
+    <svg aria-hidden="true" viewbox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+      <rect x="2" y="2" width="13" height="13" rx="2"></rect>
+    </svg><br />
+    <span class="sr-only">Copy</span><br />
+  </button><br />
+  <textarea class="code-textarea" readonly wrap="off"><br />
+A ticket to HTTP/vidb-a.site-a.vcf.lab has been retrieved successfully.<br />
+  </textarea>
+</div>
+<style>
+  .code-card{
+    position:relative;
+    background:#2b2b2b;
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 4px 12px rgba(0,0,0,.15);
+    max-width:100%;
+  }
+  .code-textarea{
+    width:100%;
+    display:block;
+    background:transparent;
+    color:#fff;
+    border:none;
+    resize:none;                 /* user can't stretch it */
+    padding:14px 48px 14px 14px; /* space for the copy btn */
+    line-height:1.45;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
+    font-size:14px;
+    white-space:pre;
+    overflow:auto;               /* scrolls only if needed */
+    outline:none;
+    box-sizing:border-box;       /* include padding in height calc */
+    scrollbar-width:thin; scrollbar-color:#6b6b6b #2b2b2b;
+  }
+  .code-textarea::-webkit-scrollbar{ height:6px; width:8px; }
+  .code-textarea::-webkit-scrollbar-thumb{ background:#6b6b6b; border-radius:4px; }
+  .code-textarea::-webkit-scrollbar-track{ background:#2b2b2b; }</p>
+<p>  .copy-btn{
+    position:absolute; top:8px; right:8px;
+    width:32px; height:32px;
+    display:inline-flex; align-items:center; justify-content:center;
+    background:#3b3b3b; color:#fff;
+    border:1px solid #4a4a4a; border-radius:6px;
+    cursor:pointer; transition:background .15s ease, transform .05s ease;
+  }
+  .copy-btn:hover{ background:#4a4a4a; }
+  .copy-btn:active{ transform:translateY(1px); }
+  .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+</style>
+<p><script>
+(function(){
+  // Auto-size all code textareas to fit content exactly
+  function autosize(ta){
+    ta.style.height = '0px';               // reset first
+    ta.style.height = ta.scrollHeight + 'px';
+  }
+  function initCard(card){
+    const ta = card.querySelector('.code-textarea');
+    autosize(ta);
+    // Recompute on resize (responsive layout/font metrics)
+    window.addEventListener('resize', function(){ autosize(ta); });
+    // Some themes load fonts late—recheck once after paint
+    setTimeout(function(){ autosize(ta); }, 0);
+  }
+  document.querySelectorAll('.code-card').forEach(initCard);</p>
+<p>  // Copy handler (icon turns to a check briefly)
+  document.addEventListener('click', function(e){
+    const btn = e.target.closest('.code-card .copy-btn');
+    if(!btn) return;
+    const ta = btn.closest('.code-card').querySelector('.code-textarea');
+    const original = btn.innerHTML;
+    const tick = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';</p>
+<p>    function done(){ btn.innerHTML = tick; setTimeout(()=>btn.innerHTML = original, 1200); }
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(ta.value).then(done).catch(function(){ ta.select(); document.execCommand('copy'); done(); });
+    }else{
+      ta.select(); document.execCommand('copy'); done();
+    }
+    window.getSelection().removeAllRanges();
+  });
+})();
+</script></p>
+<figure data-wp-context="{&quot;imageId&quot;:&quot;6b226a4ea4002&quot;}" data-wp-interactive="core/image" class="wp-block-image size-large wp-lightbox-container"><img loading="lazy" decoding="async" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" height="539" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_2e267c.png" alt="Kerberos Successfully Authenticating with vidb endpoint" class="wp-image-37830" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_2e267c.png 1098w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_2e267c.png?resize=300,158 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_2e267c.png?resize=768,404 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_2e267c.png?resize=1024,539 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_2e267c.png?resize=600,316 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /><button class="lightbox-trigger" type="button" aria-haspopup="dialog" aria-label="Enlarge" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop"><br />
+			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewbox="0 0 12 12">
+				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
+			</svg><br />
+		</button></figure>
+<h2 class="wp-block-heading">Step 3: Connect to vCenter Without Passwords</h2>
+<p>With PowerCLI validated and your Kerberos service ticket confirmed, connecting to vCenter Server takes a single, clean command—no <code>-User</code>, <code>-Password</code>, or <code>-Credential</code> flags required:</p>
+<div class="code-card">
+  <button class="copy-btn" type="button" aria-label="Copy code" title="Copy"><br />
+    <svg aria-hidden="true" viewbox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+      <rect x="2" y="2" width="13" height="13" rx="2"></rect>
+    </svg><br />
+    <span class="sr-only">Copy</span><br />
+  </button><br />
+  <textarea class="code-textarea" readonly wrap="off"><br />
+PS:/> Connect-VIServer -Server vc-mgmt-a.site-a.vcf.lab</p>
+<p>Name                     Port  User<br />
+&#8212;-                     &#8212;-  &#8212;-<br />
+vc-mgmt-a.site-a.vcf.lab 443   HOLOjpurohit</p>
+<p>  </textarea>
+</div>
+<style>
+  .code-card{
+    position:relative;
+    background:#2b2b2b;
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 4px 12px rgba(0,0,0,.15);
+    max-width:100%;
+  }
+  .code-textarea{
+    width:100%;
+    display:block;
+    background:transparent;
+    color:#fff;
+    border:none;
+    resize:none;                 /* user can't stretch it */
+    padding:14px 48px 14px 14px; /* space for the copy btn */
+    line-height:1.45;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
+    font-size:14px;
+    white-space:pre;
+    overflow:auto;               /* scrolls only if needed */
+    outline:none;
+    box-sizing:border-box;       /* include padding in height calc */
+    scrollbar-width:thin; scrollbar-color:#6b6b6b #2b2b2b;
+  }
+  .code-textarea::-webkit-scrollbar{ height:6px; width:8px; }
+  .code-textarea::-webkit-scrollbar-thumb{ background:#6b6b6b; border-radius:4px; }
+  .code-textarea::-webkit-scrollbar-track{ background:#2b2b2b; }</p>
+<p>  .copy-btn{
+    position:absolute; top:8px; right:8px;
+    width:32px; height:32px;
+    display:inline-flex; align-items:center; justify-content:center;
+    background:#3b3b3b; color:#fff;
+    border:1px solid #4a4a4a; border-radius:6px;
+    cursor:pointer; transition:background .15s ease, transform .05s ease;
+  }
+  .copy-btn:hover{ background:#4a4a4a; }
+  .copy-btn:active{ transform:translateY(1px); }
+  .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+</style>
+<p><script>
+(function(){
+  // Auto-size all code textareas to fit content exactly
+  function autosize(ta){
+    ta.style.height = '0px';               // reset first
+    ta.style.height = ta.scrollHeight + 'px';
+  }
+  function initCard(card){
+    const ta = card.querySelector('.code-textarea');
+    autosize(ta);
+    // Recompute on resize (responsive layout/font metrics)
+    window.addEventListener('resize', function(){ autosize(ta); });
+    // Some themes load fonts late—recheck once after paint
+    setTimeout(function(){ autosize(ta); }, 0);
+  }
+  document.querySelectorAll('.code-card').forEach(initCard);</p>
+<p>  // Copy handler (icon turns to a check briefly)
+  document.addEventListener('click', function(e){
+    const btn = e.target.closest('.code-card .copy-btn');
+    if(!btn) return;
+    const ta = btn.closest('.code-card').querySelector('.code-textarea');
+    const original = btn.innerHTML;
+    const tick = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';</p>
+<p>    function done(){ btn.innerHTML = tick; setTimeout(()=>btn.innerHTML = original, 1200); }
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(ta.value).then(done).catch(function(){ ta.select(); document.execCommand('copy'); done(); });
+    }else{
+      ta.select(); document.execCommand('copy'); done();
+    }
+    window.getSelection().removeAllRanges();
+  });
+})();
+</script></p>
+<figure data-wp-context="{&quot;imageId&quot;:&quot;6b226a4ea4541&quot;}" data-wp-interactive="core/image" class="wp-block-image size-large wp-lightbox-container"><img loading="lazy" decoding="async" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" height="539" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_209ef5.png" alt="PowerCLI Connecting vCenter Server with Kerberos Authentication" class="wp-image-37832" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_209ef5.png 1098w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_209ef5.png?resize=300,158 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_209ef5.png?resize=768,404 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_209ef5.png?resize=1024,539 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_209ef5.png?resize=600,316 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /><button class="lightbox-trigger" type="button" aria-haspopup="dialog" aria-label="Enlarge" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop"><br />
+			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewbox="0 0 12 12">
+				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
+			</svg><br />
+		</button></figure>
+<h2 class="wp-block-heading">Sequence Diagram</h2>
+<p>Under the hood, the entire exchange works as follows:</p>
+<figure data-wp-context="{&quot;imageId&quot;:&quot;6b226a4ea4a50&quot;}" data-wp-interactive="core/image" class="wp-block-image size-large wp-lightbox-container"><img loading="lazy" decoding="async" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" height="430" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_1fb6b3.png" alt="Sequence Diagram, Kerberos Authentication and VIDB" class="wp-image-37833" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_1fb6b3.png 2048w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_1fb6b3.png?resize=300,126 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_1fb6b3.png?resize=768,323 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_1fb6b3.png?resize=1024,430 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_1fb6b3.png?resize=1536,645 1536w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_1fb6b3.png?resize=600,252 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /><button class="lightbox-trigger" type="button" aria-haspopup="dialog" aria-label="Enlarge" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop"><br />
+			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewbox="0 0 12 12">
+				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
+			</svg><br />
+		</button></figure>
+<h2 class="wp-block-heading">VCF API Client with VCF SSO Configured with IWA</h2>
+<p>Configuring VCF SSO with IWA does not limit you to Kerberos-only workflows. VCF API clients are created and managed inside VIDB, independently of the identity provider configured for VCF SSO. You can still create VCF API clients and generate API tokens in VCF Operations when VIDB is configured with IWA.</p>
+<p>I wouldn’t frame it as Kerberos versus API Clients. They cover different personas:</p>
+<ul class="wp-block-list">
+<li><strong>Interactive admins (Kerberos IWA):</strong> Domain-joined administrators run Connect-VIServer, or New-VcfOAuthSecurityContext with integrated authentication (also new in PowerCLI 9.1.2), using their existing AD Kerberos ticket. No passwords, no prompts, no tokens to manage.</li>
+</ul>
+<ul class="wp-block-list">
+<li><strong>Headless automation and CI/CD (VCF API Clients):</strong> For scheduled scripts, pipelines, or hosts that aren’t domain-joined, register an API Client in VCF Operations and generate an API token. Pass it with -VcfApiToken, or exchange it for a short-lived bearer access token using New-VcfOAuthSecurityContext.</li>
+</ul>
+<p>As with an OIDC-backed VCF SSO setup, a bearer access token issued by VIDB for an API Client can be used across vCenter Server, NSX Manager, VCF Operations, and VCF Automation. You can revoke it centrally at any time.</p>
+<p>The screenshot below demonstrates a VCF API client created on a VIDB instance configured with IWA as the identity provider.</p>
+<figure data-wp-context="{&quot;imageId&quot;:&quot;6b226a4ea514c&quot;}" data-wp-interactive="core/image" class="wp-block-image size-large wp-lightbox-container"><img loading="lazy" decoding="async" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" height="643" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_ec03b7.png" alt="VIDB Configured with Integrated Windows Authentication in VCF SSO" class="wp-image-37834" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ec03b7.png 1301w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ec03b7.png?resize=300,188 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ec03b7.png?resize=768,482 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ec03b7.png?resize=1024,643 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ec03b7.png?resize=600,377 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /><button class="lightbox-trigger" type="button" aria-haspopup="dialog" aria-label="Enlarge" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop"><br />
+			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewbox="0 0 12 12">
+				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
+			</svg><br />
+		</button></figure>
+<figure data-wp-context="{&quot;imageId&quot;:&quot;6b226a4ea55e0&quot;}" data-wp-interactive="core/image" class="wp-block-image size-large wp-lightbox-container"><img loading="lazy" decoding="async" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" height="415" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_0da360.png" alt="VCF API Client with VIDB" class="wp-image-37835" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_0da360.png 1301w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_0da360.png?resize=300,122 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_0da360.png?resize=768,311 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_0da360.png?resize=1024,415 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_0da360.png?resize=600,243 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /><button class="lightbox-trigger" type="button" aria-haspopup="dialog" aria-label="Enlarge" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop"><br />
+			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewbox="0 0 12 12">
+				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
+			</svg><br />
+		</button></figure>
+<h1 class="wp-block-heading">Next Steps</h1>
+<ul class="wp-block-list">
+<li><strong>Upgrade to VCF PowerCLI 9.1.2:</strong> Ensure PowerShell 7.4.0+ is installed, then update your module by running <code>Update-Module -Name VCF.PowerCLI (or Install-Module -Name VCF.PowerCLI for a fresh install).</code></li>
+<li><strong>Configure IWA in VCF SSO:</strong> Follow the official Broadcom guide to <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/fleet-management/managing-identity-and-access-using-vcf-single-sign-on/what-is/setting-up-sso/cofigure-vmware-cloud-foundation-identity-provider/configure-iwa-as-an-identity-provider.html">Configure IWA as an Identity Provider</a> in VMware Identity Broker and federate your vCenter Server.</li>
+<li><strong>Explore OAuth 2.0 for Headless Automation:</strong> Check out my previous post on <a href="https://blogs.vmware.com/cloud-foundation/2026/06/01/oauth-2-0-authentication-using-vmware-cloud-foundation-powercli-9-1/">OAuth 2.0 Authentication Using VMware Cloud Foundation PowerCLI 9.1</a> to pair VCF API Clients with your IWA deployment.</li>
+<li><strong>Review the Release Notes:</strong> See what else is new in the <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/release-notes/vmware-cloud-foundation-9-1-2-0-release-notes.html">VMware Cloud Foundation 9.1.2.0 Release Notes</a>.</li>
+</ul>
+<p>That covers everything for this post! Passwordless authentication is essential to strengthening the security posture of your CI/CD pipelines. Feel free to share this article with your community.</p>
+<p>Happy automating, and as always, thank you for reading!</p>
+<h2 class="wp-block-heading" id="h-appendix">Appendix</h2>
+<ol class="wp-block-footnotes">
+<li id="21aad177-fea6-478e-8187-3c4cf18dacef"><a href="https://learn.microsoft.com/en-us/windows-server/security/kerberos/kerberos-authentication-overview">Kerberos Authentication Overview &#8211; Microsoft</a> <a href="#21aad177-fea6-478e-8187-3c4cf18dacef-link" aria-label="Jump to footnote reference 1"><img decoding="async" src="https://s.w.org/images/core/emoji/16.0.1/72x72/21a9.png" alt="&#x21a9;" class="wp-smiley" style="height: 1em; max-height: 1em;" />︎</a></li>
+<li id="d9b03ccd-367f-4a64-aebf-3a44bd84f3b4"><a href="https://developer.broadcom.com/powercli">VCF.PowerCLI Module</a>. &#8211; PowerShell Module for VMware Cloud Foundation <a href="#d9b03ccd-367f-4a64-aebf-3a44bd84f3b4-link" aria-label="Jump to footnote reference 2"><img decoding="async" src="https://s.w.org/images/core/emoji/16.0.1/72x72/21a9.png" alt="&#x21a9;" class="wp-smiley" style="height: 1em; max-height: 1em;" />︎</a></li>
+</ol>
+<p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/16/kerberos-integrated-authentication-for-vcenter-server-using-vcf-powercli/">Kerberos Integrated Authentication for vCenter Server Using VCF PowerCLI</a> appeared first on <a href="https://blogs.vmware.com/cloud-foundation">VMware Cloud Foundation (VCF) Blog</a>.</p><p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/16/kerberos-integrated-authentication-for-vcenter-server-using-vcf-powercli/">Kerberos Integrated Authentication for vCenter Server Using VCF PowerCLI</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
+]]></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">10117440</post-id>	</item>
+		<item>
 		<title>Deconstructing NemesIIS (CVE-2026-142748): How the Exploit Works and How to Stop It with Avi WAF and vDefend</title>
 		<link>https://blogs.vmware.com/load-balancing/2026/12/15/deconstructing-nemesiis-cve-2026-142748-how-the-exploit-works-and-how-to-stop-it-with-avi-waf-and-vdefend/</link>
 		
@@ -28,10 +985,10 @@
 				<category><![CDATA[Cloud Infrastructure]]></category>
 		<guid isPermaLink="false">https://blogs.vmware.com/?p=10117355</guid>
 
-					<description><![CDATA[<img width="300" height="161" src="https://blogs.vmware.com/wp-content/uploads/2026/12/Getty-1390128620.jpg?w=300" class="attachment-large size-large wp-post-image" alt="" decoding="async" /><p>Microsoft released the December 8 .NET Framework update, and a public proof of concept appeared the same day. Exploitation in the wild was seen on December 9, and CISA added CVE-2026-142748 (NemesIIS) to the KEV catalog that day with a federal deadline of December 12. The flaw was found by Adam Kues of Searchlight Cyber &#8230; <a href="https://blogs.vmware.com/load-balancing/2026/12/15/deconstructing-nemesiis-cve-2026-142748-how-the-exploit-works-and-how-to-stop-it-with-avi-waf-and-vdefend/">Continued</a></p>
+					<description><![CDATA[<img width="300" height="161" src="https://blogs.vmware.com/wp-content/uploads/2026/12/Getty-1390128620.jpg?w=300" class="attachment-large size-large wp-post-image" alt="" decoding="async" loading="lazy" /><p>Microsoft released the December 8 .NET Framework update, and a public proof of concept appeared the same day. Exploitation in the wild was seen on December 9, and CISA added CVE-2026-142748 (NemesIIS) to the KEV catalog that day with a federal deadline of December 12. The flaw was found by Adam Kues of Searchlight Cyber &#8230; <a href="https://blogs.vmware.com/load-balancing/2026/12/15/deconstructing-nemesiis-cve-2026-142748-how-the-exploit-works-and-how-to-stop-it-with-avi-waf-and-vdefend/">Continued</a></p>
 <p>The post <a href="https://blogs.vmware.com/load-balancing/2026/12/15/deconstructing-nemesiis-cve-2026-142748-how-the-exploit-works-and-how-to-stop-it-with-avi-waf-and-vdefend/">Deconstructing NemesIIS (CVE-2026-142748): How the Exploit Works and How to Stop It with Avi WAF and vDefend</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
 ]]></description>
-										<content:encoded><![CDATA[<img width="300" height="161" src="https://blogs.vmware.com/wp-content/uploads/2026/12/Getty-1390128620.jpg?w=300" class="attachment-large size-large wp-post-image" alt="" decoding="async" /><div><img width="300" height="162" src="https://blogs.vmware.com/wp-content/uploads/2026/12/Getty-1390128620.jpg" class="attachment-medium size-medium wp-post-image" alt="" style="margin-bottom: 10px;" decoding="async" loading="lazy" srcset="https://blogs.vmware.com/load-balancing/wp-content/uploads/sites/127/2026/12/Getty-1390128620.jpg 6500w, https://blogs.vmware.com/load-balancing/wp-content/uploads/sites/127/2026/12/Getty-1390128620.jpg?resize=300,162 300w, https://blogs.vmware.com/load-balancing/wp-content/uploads/sites/127/2026/12/Getty-1390128620.jpg?resize=768,414 768w, https://blogs.vmware.com/load-balancing/wp-content/uploads/sites/127/2026/12/Getty-1390128620.jpg?resize=1024,551 1024w, https://blogs.vmware.com/load-balancing/wp-content/uploads/sites/127/2026/12/Getty-1390128620.jpg?resize=1536,827 1536w, https://blogs.vmware.com/load-balancing/wp-content/uploads/sites/127/2026/12/Getty-1390128620.jpg?resize=2048,1103 2048w, https://blogs.vmware.com/load-balancing/wp-content/uploads/sites/127/2026/12/Getty-1390128620.jpg?resize=600,323 600w" sizes="auto, (max-width: 300px) 100vw, 300px" /></div>
+										<content:encoded><![CDATA[<img width="300" height="161" src="https://blogs.vmware.com/wp-content/uploads/2026/12/Getty-1390128620.jpg?w=300" class="attachment-large size-large wp-post-image" alt="" decoding="async" loading="lazy" /><div><img width="300" height="162" src="https://blogs.vmware.com/wp-content/uploads/2026/12/Getty-1390128620.jpg" class="attachment-medium size-medium wp-post-image" alt="" style="margin-bottom: 10px;" decoding="async" loading="lazy" srcset="https://blogs.vmware.com/load-balancing/wp-content/uploads/sites/127/2026/12/Getty-1390128620.jpg 6500w, https://blogs.vmware.com/load-balancing/wp-content/uploads/sites/127/2026/12/Getty-1390128620.jpg?resize=300,162 300w, https://blogs.vmware.com/load-balancing/wp-content/uploads/sites/127/2026/12/Getty-1390128620.jpg?resize=768,414 768w, https://blogs.vmware.com/load-balancing/wp-content/uploads/sites/127/2026/12/Getty-1390128620.jpg?resize=1024,551 1024w, https://blogs.vmware.com/load-balancing/wp-content/uploads/sites/127/2026/12/Getty-1390128620.jpg?resize=1536,827 1536w, https://blogs.vmware.com/load-balancing/wp-content/uploads/sites/127/2026/12/Getty-1390128620.jpg?resize=2048,1103 2048w, https://blogs.vmware.com/load-balancing/wp-content/uploads/sites/127/2026/12/Getty-1390128620.jpg?resize=600,323 600w" sizes="auto, (max-width: 300px) 100vw, 300px" /></div>
 <p>Microsoft released the December 8 .NET Framework update, and a public proof of concept appeared the same day. Exploitation in the wild was seen on December 9, and CISA added CVE-2026-142748 (NemesIIS) to the KEV catalog that day with a federal deadline of December 12. The flaw was found by Adam Kues of Searchlight Cyber and disclosed jointly with OpenAI on December 2, with OpenAI models assisting the research under a lot of human guidance. If your plan was to test the patch for a week or two first, the attackers did not wait for you.</p>
 <p>In this post we will go through how the exploit chain works, and where Avi WAF or vDefend help protect unpatched workloads (depending on your environment). Both the Avi WAF rules and the vDefend IDPS signatures are available today.</p>
 <p><strong>NOTE</strong>: VMware vDefend and VMware Avi Load Balancer are not impacted by this vulnerability. This post is about using one of these products to protect the Windows and IIS workloads that are exposed to this vulnerability.</p>
@@ -62,7 +1019,7 @@
 <p>You can’t protect what you don’t know exists, and this applies to IIS as much as anything else. Exchange is easy, because everyone knows where it lives. The old intranet app on a VM somebody set up years ago is harder, and that is exactly the kind of box that gets hit.</p>
 <p>vDefend Security Intelligence can help with this part. Security Explorer shows the processes running on your Windows workloads, so you can look for w3wp.exe, the IIS worker process, and build a list of the VMs that are actually serving web content. From there, the flow data tells you who talks to those servers and whether they do it over HTTP or HTTPS. That second part matters more than it sounds. Servers that serve cleartext HTTP are the ones where vDefend IDPS can see the raw exploit URI on the wire with no TLS decryption in the way, and they are also the ones an attacker can reach with a simple request once they are inside the network.</p>
 <div class="wp-block-image">
-<figure class="aligncenter size-full"><img decoding="async" width="1493" height="385" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_7bb620.jpeg" alt="" class="wp-image-2267" srcset="https://blogs.vmware.com/wp-content/uploads/2026/12/image_7bb620.jpeg 1493w, https://blogs.vmware.com/wp-content/uploads/2026/12/image_7bb620.jpeg?resize=300,77 300w, https://blogs.vmware.com/wp-content/uploads/2026/12/image_7bb620.jpeg?resize=768,198 768w, https://blogs.vmware.com/wp-content/uploads/2026/12/image_7bb620.jpeg?resize=1024,264 1024w, https://blogs.vmware.com/wp-content/uploads/2026/12/image_7bb620.jpeg?resize=600,155 600w" sizes="(max-width: 1493px) 100vw, 1493px" /></figure>
+<figure class="aligncenter size-full"><img loading="lazy" decoding="async" width="1493" height="385" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_7bb620.jpeg" alt="" class="wp-image-2267" srcset="https://blogs.vmware.com/wp-content/uploads/2026/12/image_7bb620.jpeg 1493w, https://blogs.vmware.com/wp-content/uploads/2026/12/image_7bb620.jpeg?resize=300,77 300w, https://blogs.vmware.com/wp-content/uploads/2026/12/image_7bb620.jpeg?resize=768,198 768w, https://blogs.vmware.com/wp-content/uploads/2026/12/image_7bb620.jpeg?resize=1024,264 1024w, https://blogs.vmware.com/wp-content/uploads/2026/12/image_7bb620.jpeg?resize=600,155 600w" sizes="auto, (max-width: 1493px) 100vw, 1493px" /></figure>
 </div>
 <p class="has-text-align-center"><em>Figure 2: vDefend Security Intelligence Security Explorer showing flows handled by the IIS W3wp.exe process.</em></p>
 <p>Virtual patching means putting a control in front of the vulnerable workload so you can block the exploit now and patch in a proper maintenance window. Where that control is applied depends on how the traffic reaches the server. The next two sections map each option to a traffic pattern, and you do not need to deploy all of them.</p>
@@ -573,258 +1530,5 @@
 		
 		
 		<post-id xmlns="com-wordpress:feed-additions:1">10117206</post-id>	</item>
-		<item>
-		<title>Chained Upgrades in VMware vSphere Kubernetes Service 3.8</title>
-		<link>https://blogs.vmware.com/cloud-foundation/2026/12/14/chained-upgrades-in-vmware-vsphere-kubernetes-service-3-8/</link>
-		
-		<dc:creator><![CDATA[dhruv tyagi]]></dc:creator>
-		<pubDate>Mon, 14 Dec 2026 12:38:25 +0000</pubDate>
-				<category><![CDATA[Cloud Infrastructure]]></category>
-		<guid isPermaLink="false">https://blogs.vmware.com/?p=10116923</guid>
-
-					<description><![CDATA[<img width="299" height="168" src="https://blogs.vmware.com/wp-content/uploads/2026/12/VKS-3.8-Chained-Upgrade-thumbnail.png?w=299" class="attachment-large size-large wp-post-image" alt="" decoding="async" loading="lazy" /><p>Kubernetes moves quickly, and keeping up is a constant job. A new minor release ships about three times a year, roughly every four months, and the project maintains release branches for only the three most recent minor releases. Each one receives about 14 months of upstream patch support. A cluster that stays on its original &#8230; <a href="https://blogs.vmware.com/cloud-foundation/2026/12/14/chained-upgrades-in-vmware-vsphere-kubernetes-service-3-8/">Continued</a></p>
-<p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/14/chained-upgrades-in-vmware-vsphere-kubernetes-service-3-8/">Chained Upgrades in VMware vSphere Kubernetes Service 3.8</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
-]]></description>
-										<content:encoded><![CDATA[<img width="299" height="168" src="https://blogs.vmware.com/wp-content/uploads/2026/12/VKS-3.8-Chained-Upgrade-thumbnail.png?w=299" class="attachment-large size-large wp-post-image" alt="" decoding="async" loading="lazy" /><div><img width="300" height="169" src="https://blogs.vmware.com/wp-content/uploads/2026/12/VKS-3.8-Chained-Upgrade-thumbnail.png" class="attachment-medium size-medium wp-post-image" alt="VKS 3.8 Chained Upgrade - Dhruv Tyagi" style="margin-bottom: 10px;" decoding="async" loading="lazy" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/VKS-3.8-Chained-Upgrade-thumbnail.png 1920w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/VKS-3.8-Chained-Upgrade-thumbnail.png?resize=300,169 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/VKS-3.8-Chained-Upgrade-thumbnail.png?resize=768,432 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/VKS-3.8-Chained-Upgrade-thumbnail.png?resize=1024,576 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/VKS-3.8-Chained-Upgrade-thumbnail.png?resize=1536,864 1536w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/VKS-3.8-Chained-Upgrade-thumbnail.png?resize=752,423 752w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/VKS-3.8-Chained-Upgrade-thumbnail.png?resize=576,324 576w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/VKS-3.8-Chained-Upgrade-thumbnail.png?resize=600,338 600w" sizes="auto, (max-width: 300px) 100vw, 300px" /></div>
-<p>Kubernetes moves quickly, and keeping up is a constant job. A <a href="https://kubernetes.io/releases/release/" target="_blank" rel="noreferrer noopener">new minor release ships about three times a year</a>, roughly every four months, and the project maintains release branches for only the three most recent minor releases. Each one receives about 14 months of upstream patch support. A cluster that stays on its original version is two minor versions behind in roughly eight months. <a href="https://blogs.vmware.com/cloud-foundation/2025/10/29/build-deploy-and-scale-with-confidence-vsphere-kubernetes-service-3-5-is-now-live-with-24-month-support/" target="_blank" rel="noreferrer noopener">VMware vSphere Kubernetes Service (VKS) provides 24 months of support for each vSphere Kubernetes Release</a>, which is longer than upstream. Even so, falling behind has a security cost. Attackers are increasingly combining multiple low-severity vulnerabilities into major exploits, so staying close to the latest stable release, with current patches applied, helps keep applications protected.</p>
-<p>The usual obstacle is the effort involved. Each minor version is its own upgrade, with its own planning, testing, and maintenance window, and that work competes with everything else the platform team owns. VKS 3.8 introduces <a href="https://kubernetes.io/blog/2026/01/27/cluster-api-v1-12-release/#chained-upgrades" target="_blank" rel="noreferrer noopener">chained upgrades</a> to take on part of that upgrade work.</p>
-<p>Through its <a href="https://blogs.vmware.com/cloud-foundation/2026/11/09/advancing-the-cloud-native-ecosystem-through-open-collaboration/" target="_blank" rel="noreferrer noopener">continued open source contribution</a>, Broadcom worked with the Kubernetes community to implement the feature in <a href="https://github.com/kubernetes-sigs/cluster-api/releases/tag/v1.12.0" target="_blank" rel="noreferrer noopener">Cluster API v1.12.0</a>. VKS 3.8 incorporates it as well.</p>
-<p>The way it works is you select the final Kubernetes release version, and VKS safely orchestrates the required intermediate version steps needed to get to the final version. After every intermediary upgrade, any VKS add-ons installed in the cluster are upgraded automatically as well to ensure compatibility with the running Kubernetes version. Note that the feature currently supports upgrades of up to N+3 minor versions where N is the current Kubernetes version running on the cluster.</p>
-<p>Also important to clarify is that chained upgrade does not skip intermediate Kubernetes minor versions in VKS 3.8 release. VKS runs each required upgrade in sequence from a single request and VKS orchestrates every intermediate step needed to reach it.</p>
-<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio">
-<div class="wp-block-embed__wrapper">
-<div class="embed embed-responsive embed-responsive-16by9"><script ot_flaged="1">appendContentOneTrust("4:1","<iframe loading="lazy" title="Chained upgrades in VMware vSphere® Kubernetes Service 3.8" width="500" height="281" src="https://www.youtube.com/embed/ItialHpsDkY?feature=oembed" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen ot_flaged="1"></iframe>","content");</script></div>
-</div>
-</figure>
-<div style="height:20px" aria-hidden="true" class="wp-block-spacer"></div>
-<p>This post walks through what that looks like on a VKS cluster. It also shows how platform engineers can take advantage of it to keep their Kubernetes environment up to date.</p>
-<div class="wp-block-image">
-<figure data-wp-context="{&quot;imageId&quot;:&quot;6b1fe4d19d24a&quot;}" data-wp-interactive="core/image" class="aligncenter size-large wp-lightbox-container"><img loading="lazy" decoding="async" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" height="453" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_195907.png" alt="" class="wp-image-37756" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_195907.png 2000w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_195907.png?resize=300,133 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_195907.png?resize=768,340 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_195907.png?resize=1024,453 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_195907.png?resize=1536,680 1536w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_195907.png?resize=600,266 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /><button class="lightbox-trigger" type="button" aria-haspopup="dialog" aria-label="Enlarge" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop"><br />
-			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewbox="0 0 12 12">
-				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
-			</svg><br />
-		</button></figure>
-</div>
-<p class="has-text-align-center has-small-font-size"><em>Chained upgrades in VKS 3.8.</em></p>
-<h2 class="wp-block-heading" id="h-why-upgrading-each-hop-takes-time"><strong>Why upgrading each hop takes time</strong></h2>
-<p>Without chained upgrades, each hop is a separate project that platform engineering teams need to undertake. For every minor version, the platform team needs to pick the next release and start the rollout. Nodes are replaced one by one while the team waits. The team then confirms the cluster is healthy before starting the next minor version upgrade. A cluster that is three minor versions behind runs that routine thrice, and the team has to work out the intermediate releases and what each one supports. Many teams script the routine, and the scripts need maintenance of their own.</p>
-<h2 class="wp-block-heading" id="h-what-changes-with-a-chained-upgrade"><strong>What changes with a chained upgrade</strong></h2>
-<p>Chained upgrades with VKS 3.8 provide automatic orchestration of multi-version vSphere Kubernetes release upgrades, with built-in dependency checks in a single flow. Platform teams no longer need to script multi-hop upgrades or sequence the platform-level dependency checks by hand at each step. Those checks cover the Kubernetes release, the cluster template, and the VKS add-ons. Compatibility of application workloads, third-party operators, and software managed outside VKS remains with the platform team. Hence, a rehearsal on a non-production cluster is still important. A cluster can move across up to three Kubernetes minor versions in a single operation through intermediate hops.</p>
-<p>VKS works out the intermediate versions, runs each hop, and reconciles the installed add-ons after every hop. The platform team makes one request instead of coordinating a series of separate upgrades.</p>
-<p>Predictability improves as well, because the service checks the cluster before it changes anything. It validates that the target release is available and the upgrade path works. It also checks that the cluster template and add-ons are compatible with the target release. The upgrade halts if an add-on is unhealthy or the cluster state is invalid. The checks also look for configurations that could block a node drain. For example, a <code>PodDisruptionBudget</code> with no allowed disruptions appears in the <code>SystemChecksSucceeded</code> condition as a possible upgrade blocker. The <code>UpdatesAvailable</code> condition lists the releases a cluster can move to (both are described in the <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-consumption/latest/managing-vsphere-kuberenetes-service-clusters-and-workloads/operating-tkg-service-clusters/check-tkg-cluster-readiness-using-kubectl.html" target="_blank" rel="noreferrer noopener">cluster readiness documentation</a>).</p>
-<p>Staying current gets easier too. VKS 3.8 delivers Kubernetes 1.37 support within 60 days of the upstream release, backed by Broadcom&#8217;s 24-month support policy, and chained upgrades let a cluster that has fallen behind catch up to that release in one request.</p>
-<h2 class="wp-block-heading" id="h-watching-one-run-on-a-cluster"><strong>Watching one run on a cluster</strong></h2>
-<p>The demo uses a cluster named vks-demo in the dev namespace. It runs Kubernetes v1.35.6 on the builtin-generic-v3.8.0 cluster class, with one control plane node and one worker node.&nbsp;</p>
-<div class="wp-block-image">
-<figure data-wp-context="{&quot;imageId&quot;:&quot;6b1fe4d19d932&quot;}" data-wp-interactive="core/image" class="aligncenter size-large wp-lightbox-container"><img loading="lazy" decoding="async" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" height="224" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_8cc1fa.png" alt="" class="wp-image-37751" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_8cc1fa.png 1920w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_8cc1fa.png?resize=300,66 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_8cc1fa.png?resize=768,168 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_8cc1fa.png?resize=1024,224 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_8cc1fa.png?resize=1536,336 1536w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_8cc1fa.png?resize=600,131 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /><button class="lightbox-trigger" type="button" aria-haspopup="dialog" aria-label="Enlarge" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop"><br />
-			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewbox="0 0 12 12">
-				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
-			</svg><br />
-		</button></figure>
-</div>
-<p class="has-text-align-center has-small-font-size"><em>VKS view in vSphere Client lists vks-demo cluster.</em></p>
-<p>Choosing Upgrade from the cluster&#8217;s action menu opens a dialog with a computed release list of possible upgrade options (up to N+3 minor versions). In this example, we move to the latest v1.37.1, which sits two minor versions ahead of the cluster, and select Upgrade.</p>
-<div class="wp-block-image">
-<figure data-wp-context="{&quot;imageId&quot;:&quot;6b1fe4d19dde8&quot;}" data-wp-interactive="core/image" class="aligncenter size-full wp-lightbox-container"><img loading="lazy" decoding="async" width="800" height="650" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_18b0aa.png" alt="" class="wp-image-37750" srcset="https://blogs.vmware.com/wp-content/uploads/2026/12/image_18b0aa.png 800w, https://blogs.vmware.com/wp-content/uploads/2026/12/image_18b0aa.png?resize=300,244 300w, https://blogs.vmware.com/wp-content/uploads/2026/12/image_18b0aa.png?resize=768,624 768w, https://blogs.vmware.com/wp-content/uploads/2026/12/image_18b0aa.png?resize=600,488 600w" sizes="auto, (max-width: 800px) 100vw, 800px" /><button class="lightbox-trigger" type="button" aria-haspopup="dialog" aria-label="Enlarge" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop"><br />
-			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewbox="0 0 12 12">
-				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
-			</svg><br />
-		</button></figure>
-</div>
-<p class="has-text-align-center has-small-font-size"><em>Upgrade Kubernetes Cluster dialog.</em></p>
-<p>A banner confirms that the cluster is being updated. Opening the cluster details shows Kubernetes release v1.36.4. That is the intermediate stop VKS chose on the way to v1.37.1.</p>
-<div class="wp-block-image">
-<figure data-wp-context="{&quot;imageId&quot;:&quot;6b1fe4d19e238&quot;}" data-wp-interactive="core/image" class="aligncenter size-large wp-lightbox-container"><img loading="lazy" decoding="async" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" height="341" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_7117ad.png" alt="" class="wp-image-37757" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_7117ad.png 1920w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_7117ad.png?resize=300,100 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_7117ad.png?resize=768,256 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_7117ad.png?resize=1024,341 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_7117ad.png?resize=1536,512 1536w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_7117ad.png?resize=600,200 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /><button class="lightbox-trigger" type="button" aria-haspopup="dialog" aria-label="Enlarge" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop"><br />
-			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewbox="0 0 12 12">
-				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
-			</svg><br />
-		</button></figure>
-</div>
-<p class="has-text-align-center has-small-font-size"><em>Cluster reports intermediary upgrade version.</em></p>
-<p>Accessing the cluster from the terminal. <code>kubectl get cluster</code> reports the final version we selected: v1.37.1+vmware.4, and <code>kubectl get machines</code> lists the nodes the service is replacing. Full visibility into the upgrade plan is also available under the Conditions section in the UI along with details about version and upgrade plan in the cluster status section. The cluster object and the console describe the same upgrade at different levels, so the console shows where the nodes are right now and the command line shows where the cluster is heading.</p>
-<div class="wp-block-image">
-<figure data-wp-context="{&quot;imageId&quot;:&quot;6b1fe4d19e6ae&quot;}" data-wp-interactive="core/image" class="aligncenter size-large wp-lightbox-container"><img loading="lazy" decoding="async" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" height="229" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_cbb7b2.png" alt="" class="wp-image-37752" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_cbb7b2.png 1920w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_cbb7b2.png?resize=300,67 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_cbb7b2.png?resize=768,172 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_cbb7b2.png?resize=1024,229 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_cbb7b2.png?resize=1536,344 1536w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_cbb7b2.png?resize=600,134 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /><button class="lightbox-trigger" type="button" aria-haspopup="dialog" aria-label="Enlarge" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop"><br />
-			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewbox="0 0 12 12">
-				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
-			</svg><br />
-		</button></figure>
-</div>
-<p class="has-text-align-center has-small-font-size"><em>CLI showcasing version before and after upgrade.</em></p>
-<p>In the first hop, a new machine appears at v1.36.4+vmware.2 in the Provisioning phase. Once both control plane and worker node machines in the list run v1.36.4 and report Running and VKS add-ons are reconciled, the first hop is finished.</p>
-<div class="wp-block-image">
-<figure data-wp-context="{&quot;imageId&quot;:&quot;6b1fe4d19eaf0&quot;}" data-wp-interactive="core/image" class="aligncenter size-large wp-lightbox-container"><img loading="lazy" decoding="async" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" height="276" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_9ad455.png" alt="" class="wp-image-37754" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_9ad455.png 1300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_9ad455.png?resize=300,81 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_9ad455.png?resize=768,207 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_9ad455.png?resize=1024,276 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_9ad455.png?resize=600,162 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /><button class="lightbox-trigger" type="button" aria-haspopup="dialog" aria-label="Enlarge" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop"><br />
-			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewbox="0 0 12 12">
-				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
-			</svg><br />
-		</button></figure>
-</div>
-<p class="has-text-align-center has-small-font-size"><em>First hop. Upgrade to v1.36.4.</em></p>
-<p>The second hop needs no further input. A new machine comes up at v1.37.1+vmware.4, the old v1.36.4 machine moves to Deleting, and finally both machines move to v1.37.1 and Running state.&nbsp;</p>
-<div class="wp-block-image">
-<figure data-wp-context="{&quot;imageId&quot;:&quot;6b1fe4d19f037&quot;}" data-wp-interactive="core/image" class="aligncenter size-large wp-lightbox-container"><img loading="lazy" decoding="async" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" height="276" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_e7aefc.png" alt="" class="wp-image-37753" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_e7aefc.png 1300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_e7aefc.png?resize=300,81 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_e7aefc.png?resize=768,207 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_e7aefc.png?resize=1024,276 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_e7aefc.png?resize=600,162 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /><button class="lightbox-trigger" type="button" aria-haspopup="dialog" aria-label="Enlarge" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop"><br />
-			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewbox="0 0 12 12">
-				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
-			</svg><br />
-		</button></figure>
-</div>
-<p class="has-text-align-center has-small-font-size"><em>Second hop. Upgrade to v1.37.1.</em></p>
-<p>The Local Consumption Interface (LCI) console shows the final version as well. The cluster is Available at v1.37.1, reached with one request without a second visit to the upgrade dialog.</p>
-<div class="wp-block-image">
-<figure data-wp-context="{&quot;imageId&quot;:&quot;6b1fe4d19f65c&quot;}" data-wp-interactive="core/image" class="aligncenter size-large wp-lightbox-container"><img loading="lazy" decoding="async" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" height="341" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_fc7ce5.png" alt="" class="wp-image-37755" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_fc7ce5.png 1920w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_fc7ce5.png?resize=300,100 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_fc7ce5.png?resize=768,256 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_fc7ce5.png?resize=1024,341 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_fc7ce5.png?resize=1536,512 1536w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_fc7ce5.png?resize=600,200 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /><button class="lightbox-trigger" type="button" aria-haspopup="dialog" aria-label="Enlarge" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop"><br />
-			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewbox="0 0 12 12">
-				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
-			</svg><br />
-		</button></figure>
-</div>
-<p class="has-text-align-center has-small-font-size"><em>Cluster summary after upgrade completes.</em></p>
-<h2 class="wp-block-heading" id="h-conclusion"><strong>Conclusion</strong></h2>
-<p>For platform engineers, a chained upgrade turns catching up on missed releases into a single planned request. Kubernetes ships a new minor release about every four months, so a cluster that waits a year is roughly three releases behind the version the organization wants to run. With VKS 3.8, the platform team selects the target release, VKS plans the intermediate steps, and reconciles the installed add-ons after each one. The team&#8217;s effort goes to the parts that still need human judgment: rehearsing the upgrade on a non-production cluster, clearing PodDisruptionBudgets that could block a drain, and testing that applications tolerate pods being rescheduled. Getting started with chained upgrades in VKS 3.8 as shown in this blog is straight forward. So take advantage and get started today.</p>
-<h2 class="wp-block-heading" id="h-next-steps"><strong>Next steps</strong></h2>
-<ul class="wp-block-list">
-<li>Watch the <a href="https://www.youtube.com/watch?v=ItialHpsDkY" target="_blank" rel="noreferrer noopener">chained upgrade with VKS 3.8 demo video</a>.</li>
-<li>Read the <a href="https://blogs.vmware.com/cloud-foundation/2026/11/02/vks-3-8-advancing-ai-modern-workloads-private-cloud/" target="_blank" rel="noreferrer noopener">VKS 3.8 release blog post</a>.</li>
-<li>Read the <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-service-administration-and-development/9-1/release-notes/vks-release-notes.html" target="_blank" rel="noreferrer noopener">VKS release notes</a>.</li>
-</ul>
-<p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/14/chained-upgrades-in-vmware-vsphere-kubernetes-service-3-8/">Chained Upgrades in VMware vSphere Kubernetes Service 3.8</a> appeared first on <a href="https://blogs.vmware.com/cloud-foundation">VMware Cloud Foundation (VCF) Blog</a>.</p><p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/14/chained-upgrades-in-vmware-vsphere-kubernetes-service-3-8/">Chained Upgrades in VMware vSphere Kubernetes Service 3.8</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
-]]></content:encoded>
-					
-		
-		
-		<post-id xmlns="com-wordpress:feed-additions:1">10116923</post-id>	</item>
-		<item>
-		<title>Get the Green Light for VMware Explore 2027: Your Ready-to-Send Justification Kit</title>
-		<link>https://blogs.vmware.com/explore/convince-your-manager/</link>
-		
-		<dc:creator><![CDATA[ashley woodbury]]></dc:creator>
-		<pubDate>Mon, 14 Dec 2026 12:00:00 +0000</pubDate>
-				<category><![CDATA[Company]]></category>
-		<guid isPermaLink="false">https://blogs.vmware.com/?p=10116959</guid>
-
-					<description><![CDATA[<img width="300" height="200" src="https://blogs.vmware.com/wp-content/uploads/2026/12/IMG_5005_copyrights_Alexandre_Alloul.jpg?w=300" class="attachment-large size-large wp-post-image" alt="" decoding="async" loading="lazy" /><p>Registration for Las Vegas goes live January 12. It’s time to move from &#8220;keeping the lights on&#8221; to architecting the future. We get it, getting your manager’s green light to attend a big event like VMware Explore isn’t always easy. Between budget constraints, busy schedules, and a mountain of priorities, securing approval can feel like &#8230; <a href="https://blogs.vmware.com/explore/convince-your-manager/">Continued</a></p>
-<p>The post <a href="https://blogs.vmware.com/explore/convince-your-manager/">Get the Green Light for VMware Explore 2027: Your Ready-to-Send Justification Kit</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
-]]></description>
-										<content:encoded><![CDATA[<img width="300" height="200" src="https://blogs.vmware.com/wp-content/uploads/2026/12/IMG_5005_copyrights_Alexandre_Alloul.jpg?w=300" class="attachment-large size-large wp-post-image" alt="" decoding="async" loading="lazy" /><div><img width="300" height="200" src="https://blogs.vmware.com/wp-content/uploads/2026/12/IMG_5005_copyrights_Alexandre_Alloul.jpg" class="attachment-medium size-medium wp-post-image" alt="Attendees in Hands-on Labs" style="margin-bottom: 10px;" decoding="async" loading="lazy" srcset="https://blogs.vmware.com/explore/wp-content/uploads/sites/139/2025/09/IMG_5005_copyrights_Alexandre_Alloul.jpg 800w, https://blogs.vmware.com/explore/wp-content/uploads/sites/139/2025/09/IMG_5005_copyrights_Alexandre_Alloul.jpg?resize=300,200 300w, https://blogs.vmware.com/explore/wp-content/uploads/sites/139/2025/09/IMG_5005_copyrights_Alexandre_Alloul.jpg?resize=768,513 768w, https://blogs.vmware.com/explore/wp-content/uploads/sites/139/2025/09/IMG_5005_copyrights_Alexandre_Alloul.jpg?resize=600,401 600w" sizes="auto, (max-width: 300px) 100vw, 300px" /></div>
-<h2 class="wp-block-heading has-text-align-center" id="h-registration-for-las-vegas-goes-live-january-12-it-s-time-to-move-from-keeping-the-lights-on-to-architecting-the-future">Registration for Las Vegas goes live January 12. It’s time to move from &#8220;keeping the lights on&#8221; to architecting the future.</h2>
-<p class="has-text-align-left">We get it, getting your manager’s green light to attend a big event like <a href="https://www.vmware.com/explore/us?int_cid=vmwx_exploreblog" target="_blank" rel="noreferrer noopener"><strong>VMware Explore</strong></a> isn’t always easy. Between budget constraints, busy schedules, and a mountain of priorities, securing approval can feel like an uphill battle. </p>
-<p class="has-text-align-left">Your manager doesn&#8217;t just want a list of sessions. They want to know how four days at Resorts World Las Vegas (May 10 – 13, 2027) will help your team cut through the complexity of the modern cloud. But don’t worry, we’ve made it easier for you with the &#8220;Convince Your Manager&#8221; toolkit.</p>
-<div class="wp-block-jetpack-tiled-gallery is-style-rectangular">
-<div class="">
-<div class="tiled-gallery__gallery">
-<div class="tiled-gallery__row">
-<div class="tiled-gallery__col" style="flex-basis:66.92254%">
-<figure class="tiled-gallery__item"><img decoding="async" srcset="https://i0.wp.com/blogs.vmware.com/explore/wp-content/uploads/sites/139/2025/07/image.png?strip=info&#038;w=512&#038;ssl=1 512w" alt="Attendees engaging with the Hands-on Labs Command Center Wall at VMware Explore in Las Vegas" data-height="341" data-id="7791" data-link="https://blogs.vmware.com/explore/hands-on-labs-overview/image-11/" data-url="https://blogs.vmware.com/explore/wp-content/uploads/sites/139/2025/07/image.png?w=512" data-width="512" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_debe62.png" data-amp-layout="responsive" /></figure>
-</div>
-<div class="tiled-gallery__col" style="flex-basis:33.07746%">
-<figure class="tiled-gallery__item"><img decoding="async" srcset="https://i0.wp.com/blogs.vmware.com/explore/wp-content/uploads/sites/139/2026/04/Screenshot-2026-12-11-at-11.46.31-AM.png?strip=info&#038;w=600&#038;ssl=1 600w,https://i0.wp.com/blogs.vmware.com/explore/wp-content/uploads/sites/139/2026/04/Screenshot-2026-12-11-at-11.46.31-AM.png?strip=info&#038;w=900&#038;ssl=1 900w,https://i0.wp.com/blogs.vmware.com/explore/wp-content/uploads/sites/139/2026/04/Screenshot-2026-12-11-at-11.46.31-AM.png?strip=info&#038;w=1200&#038;ssl=1 1200w,https://i0.wp.com/blogs.vmware.com/explore/wp-content/uploads/sites/139/2026/04/Screenshot-2026-12-11-at-11.46.31-AM.png?strip=info&#038;w=1500&#038;ssl=1 1500w,https://i0.wp.com/blogs.vmware.com/explore/wp-content/uploads/sites/139/2026/04/Screenshot-2026-12-11-at-11.46.31-AM.png?strip=info&#038;w=1800&#038;ssl=1 1800w,https://i0.wp.com/blogs.vmware.com/explore/wp-content/uploads/sites/139/2026/04/Screenshot-2026-12-11-at-11.46.31-AM.png?strip=info&#038;w=2000&#038;ssl=1 2000w" alt="" data-height="1702" data-id="8391" data-link="https://blogs.vmware.com/explore/convince-your-manager/screenshot-2026-12-11-at-11-46-31-am/" data-url="https://blogs.vmware.com/explore/wp-content/uploads/sites/139/2026/04/Screenshot-2026-12-11-at-11.46.31-AM.png?w=1024" data-width="2570" src="https://blogs.vmware.com/wp-content/uploads/2026/12/Screenshot-2026-12-11-at-11.46.31-AM.png" data-amp-layout="responsive" /></figure>
-<figure class="tiled-gallery__item"><img decoding="async" srcset="https://i0.wp.com/blogs.vmware.com/explore/wp-content/uploads/sites/139/2026/04/Screenshot-2026-12-11-at-11.47.16-AM.png?strip=info&#038;w=600&#038;ssl=1 600w,https://i0.wp.com/blogs.vmware.com/explore/wp-content/uploads/sites/139/2026/04/Screenshot-2026-12-11-at-11.47.16-AM.png?strip=info&#038;w=900&#038;ssl=1 900w,https://i0.wp.com/blogs.vmware.com/explore/wp-content/uploads/sites/139/2026/04/Screenshot-2026-12-11-at-11.47.16-AM.png?strip=info&#038;w=1200&#038;ssl=1 1200w,https://i0.wp.com/blogs.vmware.com/explore/wp-content/uploads/sites/139/2026/04/Screenshot-2026-12-11-at-11.47.16-AM.png?strip=info&#038;w=1500&#038;ssl=1 1500w,https://i0.wp.com/blogs.vmware.com/explore/wp-content/uploads/sites/139/2026/04/Screenshot-2026-12-11-at-11.47.16-AM.png?strip=info&#038;w=1800&#038;ssl=1 1800w,https://i0.wp.com/blogs.vmware.com/explore/wp-content/uploads/sites/139/2026/04/Screenshot-2026-12-11-at-11.47.16-AM.png?strip=info&#038;w=1950&#038;ssl=1 1950w" alt="" data-height="1322" data-id="8390" data-link="https://blogs.vmware.com/explore/convince-your-manager/screenshot-2026-12-11-at-11-47-16-am/" data-url="https://blogs.vmware.com/explore/wp-content/uploads/sites/139/2026/04/Screenshot-2026-12-11-at-11.47.16-AM.png?w=1024" data-width="1950" src="https://blogs.vmware.com/wp-content/uploads/2026/12/Screenshot-2026-12-11-at-11.47.16-AM.png" data-amp-layout="responsive" /></figure>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div style="height:15px" aria-hidden="true" class="wp-block-spacer"></div>
-<div style="height:0px" aria-hidden="true" class="wp-block-spacer"></div>
-<hr />
-<p><em>Trying to trade my ticket queue for four days of Hands-on Labs and VCF deep dives in Vegas this May. If you&#039;re also building a business case for #VMwareExplore 2027, this template + AI prompt makes it way easier.</em><br /><a href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fblogs.vmware.com%2Fexplore%2Fconvince-your-manager%2F&#038;text=Trying%20to%20trade%20my%20ticket%20queue%20for%20four%20days%20of%20Hands-on%20Labs%20and%20VCF%20deep%20dives%20in%20Vegas%20this%20May.%20If%20you%27re%20also%20building%20a%20business%20case%20for%20%23VMwareExplore%202027%2C%20this%20template%20%2B%20AI%20prompt%20makes%20it%20way%20easier.&#038;related" target="_blank" rel="noopener noreferrer">Share on X</a></p>
-<hr />
-<div style="height:15px" aria-hidden="true" class="wp-block-spacer"></div>
-<div style="height:0px" aria-hidden="true" class="wp-block-spacer"></div>
-<figure class="wp-block-image size-large is-resized"><img loading="lazy" decoding="async" width="600" height="3" src="https://blogs.vmware.com/explore/wp-content/uploads/sites/139/2024/05/Rainbow-Divider-Line.png?w=600" alt="Divider Line - Spicy color" class="wp-image-4157" style="width:4000px;height:auto" srcset="https://blogs.vmware.com/explore/wp-content/uploads/sites/139/2024/05/Rainbow-Divider-Line.png 600w, https://blogs.vmware.com/explore/wp-content/uploads/sites/139/2024/05/Rainbow-Divider-Line.png?resize=300,2 300w, https://blogs.vmware.com/explore/wp-content/uploads/sites/139/2024/05/Rainbow-Divider-Line.png?resize=576,3 576w, https://blogs.vmware.com/explore/wp-content/uploads/sites/139/2024/05/Rainbow-Divider-Line.png?resize=360,3 360w" sizes="auto, (max-width: 600px) 100vw, 600px" /></figure>
-<div style="height:21px" aria-hidden="true" class="wp-block-spacer"></div>
-<h2 class="wp-block-heading has-text-align-center" id="h-by-the-numbers"><strong><span style="text-decoration: underline;">By The Numbers</span></strong></h2>
-<p>Need proof? Don’t take our word for it. Here’s direct feedback from last year’s Explore attendees:&nbsp;</p>
-<ul class="wp-block-list">
-<li><strong>81% of Explore 2026 attendees</strong> rated the overall value of the event as &#8220;Very Good&#8221; or &#8220;Excellent.&#8221;</li>
-<li><strong>66% attend specifically for technical education and training</strong>, solving real-world environment challenges through Hands-on Labs and 1:1 access to VMware software engineers.</li>
-<li><strong>72% left with a high or very high understanding of VMware&#8217;s Private AI Cloud approach</strong>, turning high-level strategy into actionable architecture.</li>
-</ul>
-<div style="height:15px" aria-hidden="true" class="wp-block-spacer"></div>
-<p class="has-text-align-center has-vivid-cyan-blue-color has-white-background-color has-text-color has-background has-link-color has-medium-font-size wp-elements-8335ae658dac6dee0a657c6d1cf80a4f">&#8220;<em>Listening to the speakers and instructors provided valuable insight into real-world client environment scenarios and how VCF customization can be leveraged to address specific infrastructure and business requirements.</em>&#8221; — Explore 2026 Attendee</p>
-<div style="height:15px" aria-hidden="true" class="wp-block-spacer"></div>
-<figure class="wp-block-image size-large is-resized"><img loading="lazy" decoding="async" width="600" height="3" src="https://blogs.vmware.com/explore/wp-content/uploads/sites/139/2024/05/Rainbow-Divider-Line.png?w=600" alt="Divider Line - Spicy color" class="wp-image-4157" style="width:4000px;height:auto" srcset="https://blogs.vmware.com/explore/wp-content/uploads/sites/139/2024/05/Rainbow-Divider-Line.png 600w, https://blogs.vmware.com/explore/wp-content/uploads/sites/139/2024/05/Rainbow-Divider-Line.png?resize=300,2 300w, https://blogs.vmware.com/explore/wp-content/uploads/sites/139/2024/05/Rainbow-Divider-Line.png?resize=576,3 576w, https://blogs.vmware.com/explore/wp-content/uploads/sites/139/2024/05/Rainbow-Divider-Line.png?resize=360,3 360w" sizes="auto, (max-width: 600px) 100vw, 600px" /></figure>
-<div style="height:15px" aria-hidden="true" class="wp-block-spacer"></div>
-<h2 class="wp-block-heading has-text-align-center"><strong><span style="text-decoration: underline;">The &#8220;Convince Your Manager&#8221; Toolkit</span></strong></h2>
-<p class="has-text-align-center"><strong>We know that building a business case while managing a full ticket queue is a tall order.&nbsp; To help you get there, we’ve provided two paths to approval:</strong></p>
-<div style="height:15px" aria-hidden="true" class="wp-block-spacer"></div>
-<h2 class="wp-block-heading has-text-align-center" id="h-1-the-classic-template-plug-amp-play"><strong>1. The Classic Template (Plug &amp; Play)</strong> </h2>
-<p>Download our branded, customizable justification letter. It&#8217;s pre-loaded with T&amp;E estimates, a note on the complimentary onsite certification exam voucher included with every Full Event Pass, and the concrete outcomes leadership cares about: de-risking VCF 9 migrations, booking 1:1 time with Broadcom engineers, and testing new workflows in Hands-on Labs.</p>
-<div class="wp-block-buttons is-content-justification-center is-layout-flex wp-container-core-buttons-is-layout-16018d1d wp-block-buttons-is-layout-flex">
-<div class="wp-block-button"><a class="wp-block-button__link has-white-color has-text-color has-background has-link-color has-text-align-center has-custom-font-size wp-element-button" href="https://ent.box.com/s/gy33e2hu91l4prba6h6z0xfnfzxezw99" style="background-color:#1d428a;font-size:17px" target="_blank" rel="noreferrer noopener"><strong>DIRECTLY DOWNLOAD THE TEMPLATE</strong></a></div>
-</div>
-<div style="height:15px" aria-hidden="true" class="wp-block-spacer"></div>
-<h2 class="wp-block-heading has-text-align-center" id="h-2-the-ai-power-move"><strong>2. The AI Power Move</strong></h2>
-<p>Use your favorite AI tool to craft a more personal and specific letter. Simply copy and paste the prompt, plug in your current infrastructure priorities (like VCF upgrades or private AI), and let it build a tailored ROI breakdown for your boss.</p>
-<div class="wp-block-buttons is-content-justification-center is-layout-flex wp-container-core-buttons-is-layout-16018d1d wp-block-buttons-is-layout-flex">
-<div class="wp-block-button"><a class="wp-block-button__link has-white-color has-text-color has-background has-link-color has-text-align-center has-custom-font-size wp-element-button" href="https://ent.box.com/s/jgeq08p3jyu45l49xajlb9nvhnijdloo" style="background-color:#1d428a;font-size:17px" target="_blank" rel="noreferrer noopener"><strong>GET THE AI PROMPT TO COPY/PASTE</strong></a></div>
-</div>
-<div style="height:20px" aria-hidden="true" class="wp-block-spacer"></div>
-<div class="wp-block-image">
-<figure class="aligncenter size-large is-resized"><a href="https://www.vmware.com/explore/us?int_cid=vmwx_exploreblog" target="_blank" rel=" noreferrer noopener"><img loading="lazy" decoding="async" width="800" height="533" src="https://blogs.vmware.com/wp-content/uploads/2026/12/DSC_5912.jpg" alt="Attendee DaShaun Carter at VMware Explore in Las Vegas registration check in." class="wp-image-7319" style="width:652px;height:auto" srcset="https://blogs.vmware.com/explore/wp-content/uploads/sites/139/2026/04/DSC_5912.jpg 800w, https://blogs.vmware.com/explore/wp-content/uploads/sites/139/2026/04/DSC_5912.jpg?resize=300,200 300w, https://blogs.vmware.com/explore/wp-content/uploads/sites/139/2026/04/DSC_5912.jpg?resize=768,512 768w, https://blogs.vmware.com/explore/wp-content/uploads/sites/139/2026/04/DSC_5912.jpg?resize=600,400 600w" sizes="auto, (max-width: 800px) 100vw, 800px" /></a></figure>
-</div>
-<div style="height:15px" aria-hidden="true" class="wp-block-spacer"></div>
-<h2 class="wp-block-heading has-text-align-center" id="h-registration-opens-january-12"><strong>Registration opens January 12. </strong></h2>
-<div style="height:15px" aria-hidden="true" class="wp-block-spacer"></div>
-<div class="wp-block-buttons is-content-justification-center is-layout-flex wp-container-core-buttons-is-layout-16018d1d wp-block-buttons-is-layout-flex">
-<div class="wp-block-button"><a class="wp-block-button__link has-white-color has-text-color has-background has-link-color has-text-align-center has-custom-font-size wp-element-button" href="https://www.addevent.com/event/kfmxg1skz52j" style="background-color:#1d428a;font-size:17px" target="_blank" rel="noreferrer noopener"><strong><strong>SAVE THE REGISTRATION DATE TO MY CALENDAR</strong></strong></a></div>
-</div>
-<div style="height:15px" aria-hidden="true" class="wp-block-spacer"></div>
-<p class="has-text-align-center"><strong>Join us May 10 – 13, 2027, at Resorts World Las Vegas. The Explore hotel block fills up faster than a cache on a high-traffic database—don&#8217;t get left behind. </strong></p>
-<p class="has-text-align-center"><strong>Register before March 2 to lock in </strong><a href="https://www.vmware.com/explore/us/attend/pricing?int_cid=vmwx_exploreblog"><strong>early-bird savings</strong></a><strong> with $200 off the Full Event Pass (plus a complimentary certification exam voucher to use onsite).</strong></p>
-<div style="height:15px" aria-hidden="true" class="wp-block-spacer"></div>
-<div class="wp-block-image">
-<figure class="aligncenter size-large is-resized"><a href="https://www.vmware.com/explore/us?int_cid=vmwx_exploreblog" target="_blank" rel=" noreferrer noopener"><img loading="lazy" decoding="async" width="512" height="384" src="https://blogs.vmware.com/wp-content/uploads/2026/12/welcome-session.jpg" alt="Explore Welcome Session Audience" class="wp-image-5890" style="aspect-ratio:1.7777777777777777;object-fit:cover;width:780px;height:auto" srcset="https://blogs.vmware.com/explore/wp-content/uploads/sites/139/2025/04/welcome-session.jpg 512w, https://blogs.vmware.com/explore/wp-content/uploads/sites/139/2025/04/welcome-session.jpg?resize=300,225 300w" sizes="auto, (max-width: 512px) 100vw, 512px" /></a></figure>
-</div>
-<p>The post <a href="https://blogs.vmware.com/explore/convince-your-manager/">Get the Green Light for VMware Explore 2027: Your Ready-to-Send Justification Kit</a> appeared first on <a href="https://blogs.vmware.com/explore">VMware Explore Blog</a>.</p><p>The post <a href="https://blogs.vmware.com/explore/convince-your-manager/">Get the Green Light for VMware Explore 2027: Your Ready-to-Send Justification Kit</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
-]]></content:encoded>
-					
-		
-		
-		<post-id xmlns="com-wordpress:feed-additions:1">10116959</post-id>	</item>
-		<item>
-		<title>Less Toil, More Control: How GPCC Automates Reports, Purges, and Skew Diagnostics </title>
-		<link>https://blogs.vmware.com/tanzu/less-toil-more-control-how-gpcc-automates-reports-purges-and-skew-diagnostics/</link>
-		
-		<dc:creator><![CDATA[VMware Community]]></dc:creator>
-		<pubDate>Mon, 14 Dec 2026 00:00:00 +0000</pubDate>
-				<category><![CDATA[Modern Apps]]></category>
-		<guid isPermaLink="false">https://blogs.vmware.com/?p=10116741</guid>
-
-					<description><![CDATA[<p>Managing multi-tenant VMware Tanzu Greenplum clusters at scale shouldn&#8217;t require constant manual toil. Yet for DBAs, daily operations quickly turn into a grind. Engineers lose hours manually exporting space usage reports. Tuning retention policies without tanking query performance is a struggle, and finding data skew on a single segment takes complex, multi-step queries. Ultimately, these &#8230; <a href="https://blogs.vmware.com/tanzu/less-toil-more-control-how-gpcc-automates-reports-purges-and-skew-diagnostics/">Continued</a></p>
-<p>The post <a href="https://blogs.vmware.com/tanzu/less-toil-more-control-how-gpcc-automates-reports-purges-and-skew-diagnostics/">Less Toil, More Control: How GPCC Automates Reports, Purges, and Skew Diagnostics </a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
-]]></description>
-										<content:encoded><![CDATA[<div><img loading="lazy" width="300" height="157" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vmw-blogtile-illustraion-tanzu-Path-to-Production.png" class="attachment-medium size-medium wp-post-image" alt="" style="margin-bottom: 10px;" decoding="async" srcset="https://blogs.vmware.com/tanzu/wp-content/uploads/sites/154/2025/03/vmw-blogtile-illustraion-tanzu-Path-to-Production.png 1200w, https://blogs.vmware.com/tanzu/wp-content/uploads/sites/154/2025/03/vmw-blogtile-illustraion-tanzu-Path-to-Production.png?resize=300,157 300w, https://blogs.vmware.com/tanzu/wp-content/uploads/sites/154/2025/03/vmw-blogtile-illustraion-tanzu-Path-to-Production.png?resize=768,402 768w, https://blogs.vmware.com/tanzu/wp-content/uploads/sites/154/2025/03/vmw-blogtile-illustraion-tanzu-Path-to-Production.png?resize=1024,536 1024w, https://blogs.vmware.com/tanzu/wp-content/uploads/sites/154/2025/03/vmw-blogtile-illustraion-tanzu-Path-to-Production.png?resize=600,314 600w" sizes="auto, (max-width: 300px) 100vw, 300px" /></div>
-<p>Managing multi-tenant VMware Tanzu Greenplum clusters at scale shouldn&#8217;t require constant manual toil. Yet for DBAs, daily operations quickly turn into a grind. Engineers lose hours manually exporting space usage reports. Tuning retention policies without tanking query performance is a struggle, and finding data skew on a single segment takes complex, multi-step queries. Ultimately, these &#8230; <a href="https://blogs.vmware.com/tanzu/less-toil-more-control-how-gpcc-automates-reports-purges-and-skew-diagnostics/">Continued</a></p>
-<p>The post <a href="https://blogs.vmware.com/tanzu/less-toil-more-control-how-gpcc-automates-reports-purges-and-skew-diagnostics/">Less Toil, More Control: How GPCC Automates Reports, Purges, and Skew Diagnostics </a> appeared first on <a href="https://blogs.vmware.com/tanzu">Tanzu</a>.</p><p>The post <a href="https://blogs.vmware.com/tanzu/less-toil-more-control-how-gpcc-automates-reports-purges-and-skew-diagnostics/">Less Toil, More Control: How GPCC Automates Reports, Purges, and Skew Diagnostics </a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
-]]></content:encoded>
-					
-		
-		
-		<post-id xmlns="com-wordpress:feed-additions:1">10116741</post-id>	</item>
-		<item>
-		<title>VCF Breakroom Chats &#124; Episode 101 – Day 2 Kubernetes Protection Without the Guesswork: Veeam Kasten on VMware vSphere Kubernetes Service (VKS)</title>
-		<link>https://blogs.vmware.com/cloud-foundation/2026/12/11/vcf-breakroom-chats-episode-101-day-2-kubernetes-protection-without-the-guesswork-veeam-kasten-on-vks/</link>
-		
-		<dc:creator><![CDATA[anika suri]]></dc:creator>
-		<pubDate>Sat, 12 Dec 2026 03:32:30 +0000</pubDate>
-				<category><![CDATA[Cloud Infrastructure]]></category>
-		<guid isPermaLink="false">https://blogs.vmware.com/?p=10116336</guid>
-
-					<description><![CDATA[<img width="298" height="168" src="https://blogs.vmware.com/wp-content/uploads/2026/10/VCF-Breakroom-Chats-Final-Selected-featured-image.png?w=298" class="attachment-large size-large wp-post-image" alt="" decoding="async" loading="lazy" /><p>Running VMs and containers side by side shouldn’t mean managing siloed backup strategies—welcome back to VCF Breakroom Chats! In this episode, Anika Suri (Product Marketing Engineer at Broadcom) and Matt Slotten (Principal Solutions Architect for Technical Partnerships at Veeam Kasten) talk about the joint validation of Veeam Kasten on VMware vSphere Kubernetes Service (VKS), focusing &#8230; <a href="https://blogs.vmware.com/cloud-foundation/2026/12/11/vcf-breakroom-chats-episode-101-day-2-kubernetes-protection-without-the-guesswork-veeam-kasten-on-vks/">Continued</a></p>
-<p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/11/vcf-breakroom-chats-episode-101-day-2-kubernetes-protection-without-the-guesswork-veeam-kasten-on-vks/">VCF Breakroom Chats | Episode 101 – Day 2 Kubernetes Protection Without the Guesswork: Veeam Kasten on VMware vSphere Kubernetes Service (VKS)</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
-]]></description>
-										<content:encoded><![CDATA[<img width="298" height="168" src="https://blogs.vmware.com/wp-content/uploads/2026/10/VCF-Breakroom-Chats-Final-Selected-featured-image.png?w=298" class="attachment-large size-large wp-post-image" alt="" decoding="async" loading="lazy" /><div><img loading="lazy" width="300" height="169" src="https://blogs.vmware.com/wp-content/uploads/2026/10/VCF-Breakroom-Chats-Final-Selected-featured-image.png" class="attachment-medium size-medium wp-post-image" alt="" style="margin-bottom: 10px;" decoding="async" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2025/12/VCF-Breakroom-Chats-Final-Selected-featured-image.png 1920w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2025/12/VCF-Breakroom-Chats-Final-Selected-featured-image.png?resize=300,169 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2025/12/VCF-Breakroom-Chats-Final-Selected-featured-image.png?resize=768,432 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2025/12/VCF-Breakroom-Chats-Final-Selected-featured-image.png?resize=1024,577 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2025/12/VCF-Breakroom-Chats-Final-Selected-featured-image.png?resize=1536,865 1536w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2025/12/VCF-Breakroom-Chats-Final-Selected-featured-image.png?resize=752,423 752w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2025/12/VCF-Breakroom-Chats-Final-Selected-featured-image.png?resize=576,324 576w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2025/12/VCF-Breakroom-Chats-Final-Selected-featured-image.png?resize=600,338 600w" sizes="auto, (max-width: 300px) 100vw, 300px" /></div>
-<p>Running VMs and containers side by side shouldn’t mean managing siloed backup strategies—welcome back to VCF Breakroom Chats!</p>
-<p>In this episode, <strong><a href="http://www.linkedin.com/in/anika-suri-294917a">Anika Suri </a></strong>(<strong>Product Marketing Engineer at Broadcom</strong>) and <strong><a href="https://www.linkedin.com/in/matt-slotten/">Matt Slotten</a></strong> (<strong>Principal Solutions Architect for Technical Partnerships at Veeam Kasten</strong>) talk about the joint validation of<strong> Veeam Kasten on VMware vSphere Kubernetes Service (VKS)</strong>, focusing on CI/CD-tested reliability, vSphere CSI optimizations, and unified, ransomware-ready data resilience across VMs and containers. Watch the full video below to catch the complete conversation!</p>
-<figure class="wp-block-image size-large"><a href="https://youtu.be/cqpZJN2o7iU" target="_blank" rel=" noreferrer noopener"><img loading="lazy" decoding="async" height="576" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/Copy-of-breakroom-Chat_Endcap-Slide-1.png" alt="" class="wp-image-37730" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Copy-of-breakroom-Chat_Endcap-Slide-1.png 1920w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Copy-of-breakroom-Chat_Endcap-Slide-1.png?resize=300,169 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Copy-of-breakroom-Chat_Endcap-Slide-1.png?resize=768,432 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Copy-of-breakroom-Chat_Endcap-Slide-1.png?resize=1024,576 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Copy-of-breakroom-Chat_Endcap-Slide-1.png?resize=1536,864 1536w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Copy-of-breakroom-Chat_Endcap-Slide-1.png?resize=752,423 752w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Copy-of-breakroom-Chat_Endcap-Slide-1.png?resize=576,324 576w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Copy-of-breakroom-Chat_Endcap-Slide-1.png?resize=600,338 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /></a></figure>
-<p>Ready to dive deeper into Kubernetes backup and disaster recovery on vMware Cloud Foundation (VCF)? Check out the <a href="https://docs.kasten.io/latest/operating/support/" target="_blank" rel="noreferrer noopener">Veeam Kasten documentation</a> for supported Kubernetes versions and installation guides, or deploy a free trial on your VKS cluster via Helm using the pre-bundled starter license (fully featured for up to 5 nodes). You can also learn more about our joint solution on the <a href="https://www.veeam.com/environments/virtual-machines/vmware-backup">Veeam and Broadcom partnership</a> page. </p>
-<p><strong>About the VCF Breakroom Chat Series</strong></p>
-<p><em>In this series, we share vlogs with industry-recognized experts from Broadcom and Broadcom partners and customers. These vlogs are concise, like meeting in a breakroom and getting great information from a quick conversation. This series is for you if you are an IT practitioner: IT admin, cloud or platform architect, platform engineer, developer, DevOps, senior IT manager, IT executive, or AI/ML professional.</em></p>
-<p><em>If you are new to the series, please check out <a target="_blank" rel="noreferrer noopener" href="https://blogs.vmware.com/cloud-foundation/?s=breakroom+chats">our previous episodes</a>.</em></p>
-<p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/11/vcf-breakroom-chats-episode-101-day-2-kubernetes-protection-without-the-guesswork-veeam-kasten-on-vks/">VCF Breakroom Chats | Episode 101 – Day 2 Kubernetes Protection Without the Guesswork: Veeam Kasten on VMware vSphere Kubernetes Service (VKS)</a> appeared first on <a href="https://blogs.vmware.com/cloud-foundation">VMware Cloud Foundation (VCF) Blog</a>.</p><p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/11/vcf-breakroom-chats-episode-101-day-2-kubernetes-protection-without-the-guesswork-veeam-kasten-on-vks/">VCF Breakroom Chats | Episode 101 – Day 2 Kubernetes Protection Without the Guesswork: Veeam Kasten on VMware vSphere Kubernetes Service (VKS)</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
-]]></content:encoded>
-					
-		
-		
-		<post-id xmlns="com-wordpress:feed-additions:1">10116336</post-id>	</item>
 	</channel>
 </rss>
