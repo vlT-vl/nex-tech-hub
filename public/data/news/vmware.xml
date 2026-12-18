@@ -12,7 +12,7 @@
 	<atom:link href="https://blogs.vmware.com/feed" rel="self" type="application/rss+xml" />
 	<link>https://blogs.vmware.com/</link>
 	<description>VMware Blogs</description>
-	<lastBuildDate>Fri, 18 Dec 2026 05:02:14 +0000</lastBuildDate>
+	<lastBuildDate>Fri, 18 Dec 2026 13:17:23 +0000</lastBuildDate>
 	<language>en-US</language>
 	<sy:updatePeriod>
 	hourly	</sy:updatePeriod>
@@ -20,6 +20,286 @@
 	1	</sy:updateFrequency>
 	<generator>https://wordpress.org/?v=6.8.13</generator>
 <site xmlns="com-wordpress:feed-additions:1">237817777</site>	<item>
+		<title>VCF 9.1 VPC Networking, Part 6: The VPC North-South Firewall and Its Coverage</title>
+		<link>https://blogs.vmware.com/cloud-foundation/2026/12/18/vcf-9-1-vpc-networking-part-6-the-vpc-north-south-firewall-and-its-coverage/</link>
+		
+		<dc:creator><![CDATA[vmwareblogs]]></dc:creator>
+		<pubDate>Fri, 18 Dec 2026 13:07:50 +0000</pubDate>
+				<category><![CDATA[Cloud Infrastructure]]></category>
+		<guid isPermaLink="false">https://blogs.vmware.com/?p=10117912</guid>
+
+					<description><![CDATA[<img width="300" height="168" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc-part6-opt6-possible-vs-allowed.png?w=300" class="attachment-large size-large wp-post-image" alt="" decoding="async" fetchpriority="high" /><p>Series · Part 6 of 6 The VCF 9.1 VPC Networking Mental Model 1VCF 9.1 VPC Networking, Part 1: From External Connection to VPC 2VCF 9.1 VPC Networking, Part 2: IP Blocks, External Connections, Transit Gateways, Subnets, and NAT 3VCF 9.1 VPC Networking, Part 3: The Distributed Transit Gateway 4VCF 9.1 VPC Networking, Part 4: &#8230; <a href="https://blogs.vmware.com/cloud-foundation/2026/12/18/vcf-9-1-vpc-networking-part-6-the-vpc-north-south-firewall-and-its-coverage/">Continued</a></p>
+<p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/18/vcf-9-1-vpc-networking-part-6-the-vpc-north-south-firewall-and-its-coverage/">VCF 9.1 VPC Networking, Part 6: The VPC North-South Firewall and Its Coverage</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[<img width="300" height="168" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc-part6-opt6-possible-vs-allowed.png?w=300" class="attachment-large size-large wp-post-image" alt="" decoding="async" /><div><img width="300" height="169" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc-part6-opt6-possible-vs-allowed.png" class="attachment-medium size-medium wp-post-image" alt="" style="margin-bottom: 10px;" decoding="async" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/vpc-part6-opt6-possible-vs-allowed.png 2400w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/vpc-part6-opt6-possible-vs-allowed.png?resize=300,169 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/vpc-part6-opt6-possible-vs-allowed.png?resize=768,432 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/vpc-part6-opt6-possible-vs-allowed.png?resize=1024,576 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/vpc-part6-opt6-possible-vs-allowed.png?resize=1536,864 1536w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/vpc-part6-opt6-possible-vs-allowed.png?resize=2048,1152 2048w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/vpc-part6-opt6-possible-vs-allowed.png?resize=752,423 752w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/vpc-part6-opt6-possible-vs-allowed.png?resize=576,324 576w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/vpc-part6-opt6-possible-vs-allowed.png?resize=600,338 600w" sizes="(max-width: 300px) 100vw, 300px" /></div>
+<figure style="margin:0 0 1.3em"><img decoding="async" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc6-header-card.png" alt="The VPC north-south firewall and its coverage in VCF 9.1" style="max-width:100%;height:auto;display:block;border-radius:8px" /></figure>
+<div style="margin:1.3em 0;background:#f4f6f8;border:1px solid #e1e5ea;border-top:3px solid #0091da;border-radius:10px;padding:26px 30px 18px;box-sizing:border-box">
+<div style="font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#0072a3;margin:0 0 6px;font-family:Inter,-apple-system,&#039;Segoe UI&#039;,Roboto,Helvetica,Arial,sans-serif">Series · Part 6 of 6</div>
+<div style="font-size:24px;font-weight:700;color:#1a1a1a;margin:0 0 18px;line-height:1.25;font-family:Inter,-apple-system,&#039;Segoe UI&#039;,Roboto,Helvetica,Arial,sans-serif">The VCF 9.1 VPC Networking Mental Model</div>
+<div style="display:flex;align-items:flex-start;gap:16px;padding:14px 18px;margin:0 0 6px"><span style="flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:#fff;border:1.5px solid #0091da;color:#0072a3;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:Inter,-apple-system,&#039;Segoe UI&#039;,Roboto,Helvetica,Arial,sans-serif">1</span><span style="flex:1 1 auto;min-width:0"><a href="https://blogs.vmware.com/cloud-foundation/2026/11/18/vcf-9-1-vpc-networking-part-1-from-external-connection-to-virtual-private-cloud/" style="display:block;font-size:19px;font-weight:700;color:#0072a3;line-height:1.3;text-decoration:none;font-family:Inter,-apple-system,&#039;Segoe UI&#039;,Roboto,Helvetica,Arial,sans-serif">VCF 9.1 VPC Networking, Part 1: From External Connection to VPC</a></span></div>
+<div style="display:flex;align-items:flex-start;gap:16px;padding:14px 18px;margin:0 0 6px"><span style="flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:#fff;border:1.5px solid #0091da;color:#0072a3;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:Inter,-apple-system,&#039;Segoe UI&#039;,Roboto,Helvetica,Arial,sans-serif">2</span><span style="flex:1 1 auto;min-width:0"><a href="https://blogs.vmware.com/cloud-foundation/2026/11/19/vcf-9-1-vpc-networking-part-2-ip-blocks-external-connections-transit-gateways-subnets-and-nat/" style="display:block;font-size:19px;font-weight:700;color:#0072a3;line-height:1.3;text-decoration:none;font-family:Inter,-apple-system,&#039;Segoe UI&#039;,Roboto,Helvetica,Arial,sans-serif">VCF 9.1 VPC Networking, Part 2: IP Blocks, External Connections, Transit Gateways, Subnets, and NAT</a></span></div>
+<div style="display:flex;align-items:flex-start;gap:16px;padding:14px 18px;margin:0 0 6px"><span style="flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:#fff;border:1.5px solid #0091da;color:#0072a3;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:Inter,-apple-system,&#039;Segoe UI&#039;,Roboto,Helvetica,Arial,sans-serif">3</span><span style="flex:1 1 auto;min-width:0"><a href="https://blogs.vmware.com/cloud-foundation/2026/11/22/vcf-9-1-vpc-networking-part-3-the-distributed-transit-gateway/" style="display:block;font-size:19px;font-weight:700;color:#0072a3;line-height:1.3;text-decoration:none;font-family:Inter,-apple-system,&#039;Segoe UI&#039;,Roboto,Helvetica,Arial,sans-serif">VCF 9.1 VPC Networking, Part 3: The Distributed Transit Gateway</a></span></div>
+<div style="display:flex;align-items:flex-start;gap:16px;padding:14px 18px;margin:0 0 6px"><span style="flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:#fff;border:1.5px solid #0091da;color:#0072a3;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:Inter,-apple-system,&#039;Segoe UI&#039;,Roboto,Helvetica,Arial,sans-serif">4</span><span style="flex:1 1 auto;min-width:0"><a href="https://blogs.vmware.com/cloud-foundation/2026/12/03/vcf-9-1-vpc-networking-part-4-vlan-extension-under-the-hood/" style="display:block;font-size:19px;font-weight:700;color:#0072a3;line-height:1.3;text-decoration:none;font-family:Inter,-apple-system,&#039;Segoe UI&#039;,Roboto,Helvetica,Arial,sans-serif">VCF 9.1 VPC Networking, Part 4: VLAN Extension Under the Hood</a></span></div>
+<div style="display:flex;align-items:flex-start;gap:16px;padding:14px 18px;margin:0 0 6px"><span style="flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:#fff;border:1.5px solid #0091da;color:#0072a3;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:Inter,-apple-system,&#039;Segoe UI&#039;,Roboto,Helvetica,Arial,sans-serif">5</span><span style="flex:1 1 auto;min-width:0"><a href="https://blogs.vmware.com/cloud-foundation/2026/12/09/vcf-9-1-vpc-networking-part-5-four-gates-for-vpc-traffic/" style="display:block;font-size:19px;font-weight:700;color:#0072a3;line-height:1.3;text-decoration:none;font-family:Inter,-apple-system,&#039;Segoe UI&#039;,Roboto,Helvetica,Arial,sans-serif">VCF 9.1 VPC Networking, Part 5: Four Gates for VPC Traffic</a></span></div>
+<div style="display:flex;align-items:flex-start;gap:16px;background:#fff;border-left:3px solid #0091da;border-radius:6px;padding:14px 18px 14px 15px;margin:0 0 14px"><span style="flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:#0091da;color:#fff;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:Inter,-apple-system,&#039;Segoe UI&#039;,Roboto,Helvetica,Arial,sans-serif">6</span><span style="flex:1 1 auto;min-width:0"><span style="display:block;font-size:19px;font-weight:700;color:#1a1a1a;line-height:1.3;font-family:Inter,-apple-system,&#039;Segoe UI&#039;,Roboto,Helvetica,Arial,sans-serif">VCF 9.1 VPC Networking, Part 6: The VPC North-South Firewall and Its Coverage</span><span style="display:block;font-size:15px;color:#0072a3;margin-top:4px;font-family:Inter,-apple-system,&#039;Segoe UI&#039;,Roboto,Helvetica,Arial,sans-serif">You are here</span></span></div>
+</div>
+<p>This is Part 6, the last part of the series The VCF 9.1 VPC Networking Mental Model. <a href="https://blogs.vmware.com/cloud-foundation/2026/12/09/vcf-9-1-vpc-networking-part-5-four-gates-for-vpc-traffic/">Part 5</a> laid out the four gates a packet can pass in a Virtual Private Cloud (VPC) design: the subnet access mode, connectivity policies on the Transit Gateway, the VPC north-south firewall and the distributed firewall (DFW). It covered gates 1, 2 and 4, what a new VPC&#8217;s default rules do (out is allowed, in is dropped), and the order of the DFW categories: provider, then project, then VPC.</p>
+<p>This part covers gate 3, the VPC north-south firewall, and what changes on a Distributed Transit Gateway (DTGW). Then it puts all four gates together in a worked example, looks at the paths outside VPC firewall coverage, and connects the model to microsegmentation.</p>
+<h2 id="core-idea"><img decoding="async" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc6-icon-core-idea.png" alt="" style="height:1.15em;width:auto;vertical-align:-0.22em;margin-right:0.45em;border-radius:4px" />Core idea</h2>
+<p>The VPC north-south firewall is an extra layer at the VPC edge, good for coarse guard rails. It needs two switches on, and on a Distributed Transit Gateway it only sees traffic that is sent to the Virtual Network Appliance (VNA). The DFW is on every path. Routing decides what is possible. Policy decides what is allowed. The VPC model gives each one a clear owner, but it only closes the outer door by default.</p>
+<h2 id="gate-3-the-vpc-north-south-firewall-and-what-changes-on-a-dtgw"><img decoding="async" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc6-icon-gate-3-the-vpc-north-south-firewall-and-what-changes-on-a-dtgw.png" alt="" style="height:1.15em;width:auto;vertical-align:-0.22em;margin-right:0.45em;border-radius:4px" />Gate 3: the VPC north-south firewall, and what changes on a DTGW</h2>
+<p>The VPC north-south firewall is a gateway firewall on the VPC&#8217;s centralized services. Two switches control it, and both have to be on:</p>
+<ul>
+<li>N-S Services, in the VPC Connectivity Profile, brings centralized services such as north-south firewall, NAT and gateway QoS into the VPC.</li>
+<li>Gateway Firewall Activation is set on the VPC Security Profile the VPC uses. Each project lists five system security profiles, and each VPC is assigned one of them. System Security Profile 1 is the default. The switch is set per profile, not per project, so two VPCs in the same project can differ. In the lab the default profile has it on in a custom project and off in the Default project, and the page offers no way to add a profile of your own.</li>
+</ul>
+<p>Each security profile also carries a security strategy. Pick a strategy other than None and NSX writes and manages a small set of rules for you in the distributed firewall&#8217;s Environment category, applied to the VPC&#8217;s default group. Traffic those rules allow jumps on to the Application category, so the VPC owner&#8217;s own rules still decide the details. These are the five profiles and what each one generates:</p>
+<div style="border:1px solid #e1e5ea;border-radius:8px;overflow:hidden;margin:1.3em 0">
+<table style="width:100%;border-collapse:collapse;margin:0;font-size:15px">
+<thead>
+<tr>
+<th style="padding:8px 12px;text-align:left;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#1a1a1a;background:#f4f6f8;border-bottom:2px solid #cfd5dc">Profile</th>
+<th style="padding:8px 12px;text-align:left;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#1a1a1a;background:#f4f6f8;border-bottom:2px solid #cfd5dc">Strategy</th>
+<th style="padding:8px 12px;text-align:left;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#1a1a1a;background:#f4f6f8;border-bottom:2px solid #cfd5dc">What the generated rules do</th>
+</tr>
+</thead>
+<tbody>
+<tr style="">
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">System Security Profile 1 (default)</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">None</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">No generated rules. The VPC keeps the default rules described in <a href="https://blogs.vmware.com/cloud-foundation/2026/12/09/vcf-9-1-vpc-networking-part-5-four-gates-for-vpc-traffic/">Part 5</a>.</td>
+</tr>
+<tr style="background:#f9fafb;">
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">System Security Profile 2</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">VPC Isolation</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">Traffic within the VPC goes on to the Application category. Everything else is dropped: no traffic to or from other VPCs in the project, and no traffic to or from the external network.</td>
+</tr>
+<tr style="">
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">System Security Profile 3</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">VPC Isolation with Essential Services</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">As VPC Isolation, plus DHCP, ICMP, DNS and NTP sent from the VPC to any destination, which also go on to the Application category.</td>
+</tr>
+<tr style="background:#f9fafb;">
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">System Security Profile 4</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">VPC External Connectivity</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">Essential services, plus outbound traffic to the external network, go on to Application. Everything else is dropped, including inbound connections from outside and traffic to and from other VPCs.</td>
+</tr>
+<tr style="">
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top;border-bottom:0">System Security Profile 5</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top;border-bottom:0">VPC Secure Connection</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top;border-bottom:0">Essential services, plus anything from the project default group, go on to Application. Everything else arriving is dropped, so VPCs in the same project can talk but outside connections cannot come in.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<figure style="margin:1.3em 0"><img decoding="async" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc6-figure-01.png" alt="In the lab: the five system security profiles in one project. Only the default profile has Gateway Firewall Activation on, and both VPCs use it." style="border:1px solid #e1e5ea;border-radius:8px;max-width:100%;height:auto;display:block" /><figcaption style="font-size:13.5px;color:#6b7682;margin-top:8px">Figure 1. In the lab: the five system security profiles in one project. Only the default profile has Gateway Firewall Activation on, and both VPCs use it.</figcaption></figure>
+<p>Two things to keep in mind. Strategies and connectivity policies are different tools. A connectivity policy decides which VPCs can reach each other on the Transit Gateway. A strategy writes DFW rules for each VPC that you can see and log. And strategies depend on the vDefend Firewall licence. Without the licence a project is restricted to the security profile whose strategy is None, and if the licence expires, new VPCs get the None profile. The lab, with an expired licence, shows a banner saying only the None security profile can be used.</p>
+<p>Stateless north-south rules are part of the base entitlement. Stateful rules need the firewall security licence. When NAT is in play, each NAT rule also says whether the firewall should match the internal address, match the external address or bypass the firewall. That changes what your rule&#8217;s destination has to be.</p>
+<p>Now connect this to <a href="https://blogs.vmware.com/cloud-foundation/2026/11/22/vcf-9-1-vpc-networking-part-3-the-distributed-transit-gateway/">Part 3</a>. On a DTGW, N-S Services needs a Virtual Network Appliance (VNA) cluster, and the VPC&#8217;s north-south services run there. The VCF 9.1 design guide lists the stateful services of the Distributed VLAN model as Default Outbound NAT (Auto-SNAT), custom NAT, External IPs (stateless 1:1 NAT) and load balancing. It does not list Gateway Firewall, which it does list for the Centralized model. The same guide says only traffic sourced from Private-VPC or Private-TGW subnets is forwarded to the VNA.</p>
+<p>Public subnet and External IP traffic is not forwarded to the VNA. So on a DTGW the DFW is the firewall that sees it. For the details, see the <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/advanced-network-management/setting-up-network-connectivity/set-up-distributed-network-connectivity/create-a-virtual-network-appliance-cluster.html">Broadcom documentation on Virtual Network Appliance clusters</a>.</p>
+<div style="border:1px solid #e1e5ea;border-radius:8px;overflow:hidden;margin:1.3em 0">
+<table style="width:100%;border-collapse:collapse;margin:0;font-size:15px">
+<thead>
+<tr>
+<th style="padding:8px 12px;text-align:left;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#1a1a1a;background:#f4f6f8;border-bottom:2px solid #cfd5dc"></th>
+<th style="padding:8px 12px;text-align:left;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#1a1a1a;background:#f4f6f8;border-bottom:2px solid #cfd5dc">Centralized TGW (Edge)</th>
+<th style="padding:8px 12px;text-align:left;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#1a1a1a;background:#f4f6f8;border-bottom:2px solid #cfd5dc">Distributed TGW</th>
+</tr>
+</thead>
+<tbody>
+<tr style="">
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">Where north-south traffic is filtered</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">VPC north-south gateway firewall on the Edge, and the DFW</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">The DFW. The design guide does not list Gateway Firewall for the Distributed VLAN model</td>
+</tr>
+<tr style="background:#f9fafb;">
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">Stateful north-south gateway firewall rules</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">With the vDefend Firewall licence</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">Not listed in the design guide for the Distributed VLAN model</td>
+</tr>
+<tr style="">
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">What a VPC owner must do for inbound access</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">Allow it in the DFW and, if restricted, in the N-S firewall</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">Allow it in the DFW</td>
+</tr>
+<tr style="background:#f9fafb;">
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top;border-bottom:0">Main risk</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top;border-bottom:0">Rules in two places that drift apart</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top;border-bottom:0">Assuming a gateway firewall covers public subnets</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Either way, the DFW is on every path. The north-south firewall, where you have it, is an extra layer at the VPC edge. It is good for coarse guard rails such as &#8220;nothing inbound except 443 to the web group&#8221;. It is not a replacement for rules at the VM.</p>
+<h3 id="worked-example-the-part-3-vpcs-now-with-security"><img decoding="async" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc6-icon-worked-example-the-part-3-vpcs-now-with-security.png" alt="" style="height:1.15em;width:auto;vertical-align:-0.22em;margin-right:0.45em;border-radius:4px" />Worked example: the Part 3 VPCs, now with security</h3>
+<p>Take the setup from <a href="https://blogs.vmware.com/cloud-foundation/2026/11/22/vcf-9-1-vpc-networking-part-3-the-distributed-transit-gateway/">Part 3</a> and add one VPC. VPC-A has a web VM on a Public subnet at 10.50.0.70, an app VM on a Private-VPC subnet at 172.16.10.10 with External IP 10.50.0.100, and a db VM on another Private-VPC subnet at 172.16.20.10. VPC-B has a VM on a Public subnet at 10.50.0.85. The new VPC-S holds shared DNS on a Private-TGW subnet at 172.20.0.53. All three VPCs sit on one DTGW.</p>
+<p>The security set-up is small. A connectivity policy puts VPC-A and VPC-B in an Isolated group and VPC-S in a Promiscuous one. The provider has one Infrastructure rule: allow DNS from any source to the DNS group. VPC-A&#8217;s owner has one Application rule: allow TCP 443 from anywhere to the web VM. Nothing else has been written.</p>
+<figure style="margin:1.3em 0"><img decoding="async" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc6-figure-02.png" alt="Worked example: five flows and the gate that decides each one." style="border:1px solid #e1e5ea;border-radius:8px;max-width:100%;height:auto;display:block" /><figcaption style="font-size:13.5px;color:#6b7682;margin-top:8px">Figure 2. Worked example: five flows and the gate that decides each one.</figcaption></figure>
+<ol>
+<li>A client outside to the web VM on TCP 443 is allowed. The address is Public, so it is routed (gate 1). Connectivity policies do not apply to north-south traffic (gate 2). On a DTGW only traffic from private subnets is forwarded to the VNA, so no VNA service is in this flow&#8217;s path (gate 3). The VPC&#8217;s default rules drop incoming traffic, so VPC-A&#8217;s 443 rule is what lets this flow in (gate 4). Without that one rule, this flow would be dropped even though everything else about it is correct.</li>
+<li>The app VM to DNS in VPC-S is allowed. The destination is Private-TGW, so VPC-A can route to it. VPC-S is Promiscuous, so the Transit Gateway lets it through. At the DFW, the provider&#8217;s DNS rule in the Infrastructure category is evaluated first and allows it. If the provider had not written that rule, VPC-S&#8217;s default rules would drop the query, because they drop all incoming traffic to the VPC. One more point from the vDefend docs: traffic from a Private-VPC subnet is NAT-translated at the VPC Gateway, so a group built on the app VM&#8217;s internal address 172.16.10.10 would not match the packet arriving at VPC-S. The provider&#8217;s rule uses any source, so it still matches.</li>
+<li>The VPC-B VM to the web VM is blocked at gate 2. Both addresses are Public and on the same DTGW, so a route exists. But VPC-A and VPC-B are both Isolated, so the Transit Gateway refuses the path. The 443 rule on the web VM never comes into play. Without the connectivity policy, VPC-B would get in, because that rule allows 443 from anywhere. That is a good reason to scope the source more tightly.</li>
+<li>The db VM to the web VM inside VPC-A is the VPC admin&#8217;s job. Same VPC, so gates 1 to 3 do not apply. The VPC&#8217;s default rules are written at the VPC boundary. They allow all outgoing traffic from the VPC&#8217;s workloads and drop incoming traffic to the VPC. Rules that protect east-west traffic between objects within the VPC sit in the Application category, written by the VPC admin. Until those rules exist, do not count on the defaults to keep the tiers apart. This is the traffic that microsegmentation exists for (see Where this meets microsegmentation, below).</li>
+<li>Anything from the data center to the db VM is blocked at gate 1. The db subnet is Private-VPC, so there is no route to 172.16.20.10 outside VPC-A. No firewall rule is needed, and no firewall mistake can open it.</li>
+</ol>
+<p>Each flow was decided by a different gate. That is the point of the layering. The cheap gates removed whole classes of traffic. The firewall did the rest, and its defaults closed the inbound direction before anyone wrote a rule.</p>
+<h2 id="paths-outside-vpc-firewall-coverage"><img decoding="async" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc6-icon-paths-outside-vpc-firewall-coverage.png" alt="" style="height:1.15em;width:auto;vertical-align:-0.22em;margin-right:0.45em;border-radius:4px" />Paths outside VPC firewall coverage</h2>
+<p>The VPC firewall rules protect VMs on VPC subnets. <a href="https://blogs.vmware.com/cloud-foundation/2026/11/22/vcf-9-1-vpc-networking-part-3-the-distributed-transit-gateway/">Parts 3</a> and <a href="https://blogs.vmware.com/cloud-foundation/2026/12/03/vcf-9-1-vpc-networking-part-4-vlan-extension-under-the-hood/">4</a> introduced two places where traffic touches something that is not a VPC VM. Both need their own answer.</p>
+<ul>
+<li>VLAN-extended subnets: bare-metal servers and appliances on the extended VLAN share a broadcast domain with the overlay VMs, but they have no DFW. Traffic between two of them never passes an NSX rule, and traffic from them to a VPC VM is filtered only at the VM end. In Layer 2 plus Layer 3 mode the VLAN-side hosts also leave through the physical gateway, not through the VPC. Write physical ACLs for that side, and treat the extended VLAN as a migration tool with an end date, not as a security zone.</li>
+<li>The external transit VLAN: Part 3 recommended keeping servers off the DTGW&#8217;s transit VLAN to avoid asymmetric paths. It is also a security rule. Anything placed there sits outside every VPC control, next to the gateway every VPC uses.</li>
+</ul>
+<h2 id="where-this-meets-microsegmentation"><img decoding="async" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc6-icon-where-this-meets-microsegmentation.png" alt="" style="height:1.15em;width:auto;vertical-align:-0.22em;margin-right:0.45em;border-radius:4px" />Where this meets microsegmentation</h2>
+<p>In Figure 2, flow 4 is the reason the VPC model does not replace microsegmentation. A VPC draws a boundary around an application, and its defaults close that boundary from the outside. Rules for traffic between tiers inside it are written by the VPC admin in the Application category.</p>
+<p>A microsegmentation rollout usually runs in four phases: infrastructure, environment, application, and lockdown. They map onto the firewall categories and owners from Part 5:</p>
+<div style="border:1px solid #e1e5ea;border-radius:8px;overflow:hidden;margin:1.3em 0">
+<table style="width:100%;border-collapse:collapse;margin:0;font-size:15px">
+<thead>
+<tr>
+<th style="padding:8px 12px;text-align:left;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#1a1a1a;background:#f4f6f8;border-bottom:2px solid #cfd5dc">Microsegmentation phase</th>
+<th style="padding:8px 12px;text-align:left;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#1a1a1a;background:#f4f6f8;border-bottom:2px solid #cfd5dc">Natural owner in a VPC design</th>
+<th style="padding:8px 12px;text-align:left;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#1a1a1a;background:#f4f6f8;border-bottom:2px solid #cfd5dc">What it uses</th>
+</tr>
+</thead>
+<tbody>
+<tr style="">
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top;white-space:nowrap">Infrastructure</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">Provider, default space</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">Shared services groups, rules every VPC inherits</td>
+</tr>
+<tr style="background:#f9fafb;">
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top;white-space:nowrap">Environment</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">Project, or provider for cross-project rules</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">VPC default groups, plus connectivity policies for the coarse cut</td>
+</tr>
+<tr style="">
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top;white-space:nowrap">Application</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">VPC owner</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top">VPC groups per tier, a logged catch-all while you learn</td>
+</tr>
+<tr style="background:#f9fafb;">
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top;border-bottom:0;white-space:nowrap">Lockdown</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top;border-bottom:0">VPC owner, then project</td>
+<td style="padding:8px 12px;color:#4a5562;border-bottom:1px solid #e1e5ea;vertical-align:top;border-bottom:0">Close the catch-all. The VPC default drop is already in place for inbound</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Two things are easier in a VPC than in a flat data center. The environment boundary comes almost for free, because each VPC already has a default group and a default inbound drop. And the application owner can do the Application phase themselves, inside a frame the provider set. That is exactly what the tier ordering is for.</p>
+<p>One thing needs care. The VPC&#8217;s default rules allow all outgoing traffic, so anything your own rules do not cover leaves quietly. Put the logged catch-all from the Application phase in your own VPC rules, or you will never see the flows you are trying to learn.</p>
+<h2 id="design-checks-before-production"><img decoding="async" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc6-icon-design-checks-before-production.png" alt="" style="height:1.15em;width:auto;vertical-align:-0.22em;margin-right:0.45em;border-radius:4px" />Design checks before production</h2>
+<ul>
+<li>Is the vDefend Firewall licence applied, and is Activate Default E-W Firewall Rules on for each VPC? VPCs that existed before the licence was applied keep it off until someone turns it on.</li>
+<li>Does every Public subnet have a reason to be Public, and every Private-TGW subnet a reason to be reachable from other VPCs?</li>
+<li>Is every VPC placed in a connectivity policy on purpose, rather than falling into the default Community?</li>
+<li>Does every VPC use the security profile you meant it to, rather than the default None strategy? Does that strategy agree with its connectivity policy?</li>
+<li>Are shared services in Promiscuous VPCs, and do they also have DFW rules that let other VPCs in?</li>
+<li>Have you written the provider guard rails (shared services, management networks) in the Infrastructure category of the default space, which is evaluated before project and VPC rules?</li>
+<li>On a centralized Transit Gateway: is N-S Services on in the connectivity profile, is Gateway Firewall Activation on in the VPC&#8217;s security profile, and do the N-S and DFW rules agree?</li>
+<li>On a DTGW: is everyone clear that only traffic from private subnets is forwarded to the VNA, that the design guide does not list Gateway Firewall for this model, and so public and External IP traffic is filtered by the DFW?</li>
+<li>For NAT rules: is the firewall match (internal, external, or bypass) the one your rules were written for?</li>
+<li>Are VLAN-extended hosts and anything on the transit VLAN covered by physical ACLs?</li>
+<li>Is there a plan, and an owner, for rules inside each VPC?</li>
+</ul>
+<h2 id="final-mental-model"><img decoding="async" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc6-icon-final-mental-model.png" alt="" style="height:1.15em;width:auto;vertical-align:-0.22em;margin-right:0.45em;border-radius:4px" />Final mental model</h2>
+<ul>
+<li>Subnet access mode: whether a route exists. The cheapest control, and impossible to misconfigure into an allow.</li>
+<li>Connectivity policy: which VPCs on a Transit Gateway may talk. Coarse, east-west only, and Community by default.</li>
+<li>VPC north-south firewall: a guard rail at the VPC edge on a centralized Transit Gateway. On a DTGW, only traffic from private subnets goes to the VNA, and the design guide does not list Gateway Firewall for that model.</li>
+<li>Distributed firewall: on every path. Provider rules first, then project, then VPC.</li>
+<li>VPC defaults: out is allowed, in is dropped.</li>
+</ul>
+<p>Routing decides what is possible. Policy decides what is allowed. The VPC model gives each one a clear owner, but it only closes the outer door by default. The inner doors are still yours to close.</p>
+<h2 id="whats-next"><img decoding="async" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vpc6-icon-whats-next.png" alt="" style="height:1.15em;width:auto;vertical-align:-0.22em;margin-right:0.45em;border-radius:4px" />What&#8217;s next</h2>
+<p>This closes the series. If you are starting a VPC design, read the parts in order from <a href="https://blogs.vmware.com/cloud-foundation/2026/11/18/vcf-9-1-vpc-networking-part-1-from-external-connection-to-virtual-private-cloud/">Part 1</a>.</p>
+<p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/18/vcf-9-1-vpc-networking-part-6-the-vpc-north-south-firewall-and-its-coverage/">VCF 9.1 VPC Networking, Part 6: The VPC North-South Firewall and Its Coverage</a> appeared first on <a href="https://blogs.vmware.com/cloud-foundation">VMware Cloud Foundation (VCF) Blog</a>.</p><p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/18/vcf-9-1-vpc-networking-part-6-the-vpc-north-south-firewall-and-its-coverage/">VCF 9.1 VPC Networking, Part 6: The VPC North-South Firewall and Its Coverage</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
+]]></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">10117912</post-id>	</item>
+		<item>
+		<title>A Brief Look at VCF Agentic AI Hub (Technology Preview Edition) with vSAN</title>
+		<link>https://blogs.vmware.com/cloud-foundation/2026/12/18/a-brief-look-at-vcf-agentic-ai-hub-technology-preview-edition-with-vsan/</link>
+		
+		<dc:creator><![CDATA[pete koehler and sravanti akella]]></dc:creator>
+		<pubDate>Fri, 18 Dec 2026 13:00:00 +0000</pubDate>
+				<category><![CDATA[Cloud Infrastructure]]></category>
+		<guid isPermaLink="false">https://blogs.vmware.com/?p=10117900</guid>
+
+					<description><![CDATA[<img width="300" height="150" src="https://blogs.vmware.com/wp-content/uploads/2026/12/VCF-AIHUB-vSAN-FI-Enhanced.jpeg?w=300" class="attachment-large size-large wp-post-image" alt="" decoding="async" loading="lazy" /><p>AI coding assistants seem to be a perfect fit at helping with this complexity of modern data centers. Yet, if you ask a general-purpose LLM in a generic chat window to write a script for your environment powered by VMware Cloud Foundation (VCF), your results may include non-existent PowerCLI cmdlets, outdated REST API endpoints, or &#8230; <a href="https://blogs.vmware.com/cloud-foundation/2026/12/18/a-brief-look-at-vcf-agentic-ai-hub-technology-preview-edition-with-vsan/">Continued</a></p>
+<p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/18/a-brief-look-at-vcf-agentic-ai-hub-technology-preview-edition-with-vsan/">A Brief Look at VCF Agentic AI Hub (Technology Preview Edition) with vSAN</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[<img width="300" height="150" src="https://blogs.vmware.com/wp-content/uploads/2026/12/VCF-AIHUB-vSAN-FI-Enhanced.jpeg?w=300" class="attachment-large size-large wp-post-image" alt="" decoding="async" loading="lazy" /><div><img loading="lazy" width="300" height="150" src="https://blogs.vmware.com/wp-content/uploads/2026/12/VCF-AIHUB-vSAN-FI-Enhanced.jpeg" class="attachment-medium size-medium wp-post-image" alt="VCF AI Hub" style="margin-bottom: 10px;" decoding="async" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/VCF-AIHUB-vSAN-FI-Enhanced.jpeg 2400w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/VCF-AIHUB-vSAN-FI-Enhanced.jpeg?resize=300,150 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/VCF-AIHUB-vSAN-FI-Enhanced.jpeg?resize=768,384 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/VCF-AIHUB-vSAN-FI-Enhanced.jpeg?resize=1024,512 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/VCF-AIHUB-vSAN-FI-Enhanced.jpeg?resize=1536,768 1536w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/VCF-AIHUB-vSAN-FI-Enhanced.jpeg?resize=2048,1024 2048w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/VCF-AIHUB-vSAN-FI-Enhanced.jpeg?resize=600,300 600w" sizes="auto, (max-width: 300px) 100vw, 300px" /></div>
+<p>AI coding assistants seem to be a perfect fit at helping with this complexity of modern data centers. Yet, if you ask a general-purpose LLM in a generic chat window to write a script for your environment powered by VMware Cloud Foundation (VCF), your results may include non-existent PowerCLI cmdlets, outdated REST API endpoints, or mismatched SDK parameters, all with the strange level of certitude that only comes from AI. The lack of good visibility into your production clusters leaves you questioning the result, and if it will help or hurt your environment.</p>
+<p>Enter the <strong>VCF Agentic AI Hub (VCF-AI) </strong>Fling from Broadcom. Delivered as a standalone, Kubernetes-based virtual appliance built on VCF Management Services, VCF-AI bridges the gap between modern AI agents and real VCF infrastructure. Initially debuting (version 0.1.1) as a model context protocol (MCP) server for just offline code assistance, version 0.2.0 turns it into a full-fledged operational hub. It provides a built-in web UI, bring-your-own-LLM support, and live diagnostic agents spanning networking, logs, and vSAN.</p>
+<h2 class="wp-block-heading" id="h-a-primer-on-the-vcf-agentic-ai-hub">A Primer on the VCF Agentic AI Hub</h2>
+<p>At the heart of VCF-AI is the <strong>Script Assistant (Code Assist) MCP Server</strong>. Rather than relying on an LLM&#8217;s stale training data, the appliance bundles official OpenAPI specifications, SDK documentation, and VCF Engineering skill files, exposing semantic search over those resources directly to your AI client.</p>
+<p>Out of the box, the Script Assistant grounds code generation across two major automation stacks:</p>
+<ul class="wp-block-list">
+<li><strong>VCF PowerCLI:</strong> vCenter Server, vSAN, VCF Operations, SDDC Manager, NSX, vSphere Supervisor, HCX, and SRM</li>
+<li><strong>VCF Python SDK:</strong> vCenter Server, vSAN, vSAN Data Protection, VCF Operations, VCF Installer, SDDC Manager, NSX, vSphere Supervisor, VCF Operations for Networks, Log Management, and VCF Fleet and SDDC LCM</li>
+</ul>
+<p>The use of purpose-built MCP servers means that the framework can be extended easily for domain-specific intelligence. See the post: “<a href="https://blogs.vmware.com/cloud-foundation/2026/11/23/agentic-ai-for-enhanced-network-operations-in-vmware-cloud-foundation/" target="_blank" rel="noreferrer noopener">Agentic AI for Enhanced Network Operations in VMware Cloud Foundation</a>” for a great example of how VCF-AI Hub can be used for network operations. The framework also allows for model flexibility. Administrators can register any OpenAI-compatible LLM provider including on-premises endpoints to ensure sensitive infrastructure-related metadata never leaves your environment.</p>
+<p>With the 0.2.0 release, the appliance provides a built-in <strong>VCF Assistant</strong> web interface powered by four specialized intelligent agents:</p>
+<ul class="wp-block-list">
+<li><strong>vsan-agent: </strong>A dedicated assistant for vSAN cluster health, storage inspection, and diagnostics&#8217;</li>
+<li><strong>nsx-query-agent: </strong>An inventory, observability, and discovery agent covering NSX gateways, segments, VPCs, transport zones, and edge clusters&#8217;</li>
+<li><strong>vcf-networking-assistant: </strong>A skill-driven troubleshooting agent for BGP peering, NSX Manager upgrade prechecks, and datapath analysis via Traceflow and LiveTrace&#8217;</li>
+<li><strong>netops-assistant:</strong> A flow analysis agent that translates natural-language questions into validated VCF Operations for Networks queries to surface top talkers, traffic drops, and anomalies&#8217;</li>
+</ul>
+<p>Note that in 0.2.0, <strong>the vSAN MCP Server is reserved for the built-in vsan-agent inside the VCF Assistant UI </strong>rather than exposed to external coding clients.</p>
+<p>Behind the scenes, these agents coordinate across six MCP servers: Script Assistant, NSX, VCF Operations for Networks, Log Insight, vSAN, and a Python Sandbox MCP Server. The Python Sandbox is enabled by default, and executes short Python scripts and can call peer MCP tools through the AI Gateway to correlate data across multiple VCF components.</p>
+<h2 class="wp-block-heading" id="h-vsan-mcp-server-expert-level-health-diagnostics-in-action">vSAN MCP Server – Expert-Level Health Diagnostics in Action</h2>
+<p>The vSAN MCP server will provide dedicated coverage for vSAN. It connects directly to a vCenter Server endpoint (requiring vSAN 9.0+ and vCenter/ESX 9.0.0+) and operates strictly in read-only inspection and diagnosis mode. It will not modify your cluster configuration or silently execute remediation procedures.</p>
+<p>Once the vSAN MCP Server is enabled, add your vCenter FQDN and credentials, and configure certificate verification, you can select “vsan-agent” in the VCF Assistant chat and ask a straightforward question: <em>&#8220;What is the status of my vSAN cluster health in vc-0?&#8221;</em></p>
+<p>What happens next goes far beyond dumping raw health-check JSON. The agent exposes its live reasoning chain. It can discover hardware configurations, assessing cluster health, formulating mitigation strategies, and validating virtualization status. Then, it will return a clean, structured vSAN Cluster Health Overview.</p>
+<figure class="wp-block-image size-full"><img fetchpriority="high" decoding="async" width="960" height="540" src="https://blogs.vmware.com/wp-content/uploads/2026/12/VCF-AI-Hub-04.gif" alt="VCF Assistant" class="wp-image-37921" /></figure>
+<p>Figure 1. VCF Assistant in action reporting on the health status of a cluster.</p>
+<p>In the example above, the assistant reported an overall <strong>Yellow (Warning)</strong> status with a <strong>98/100</strong> health score (54 checks passed, 2 warnings) and broke down each issue with proper operational context:</p>
+<ul class="wp-block-list">
+<li><strong>Resync Traffic Optimization Not Enabled:</strong> The agent listed all four affected ESXi hosts, explained why unthrottled resynchronization traffic on a 10GbE vSAN ESA network can impact VM I/O during maintenance or policy changes, and surfaced the specific DOMNetworkSchedulerThrottleComponent advanced configuration guidance for 10GbE versus 25GbE+ environments.</li>
+<li><strong>NVMe Hardware Compatibility Warning: </strong>Rather than blindly telling the admin to replace four drives, the agent inspected the exact controller (vmhba1) and PCI ID (15ad:07f0), recognized it as a VMware Virtual NVMe Controller indicative of a nested lab, and tailored its recommendation accordingly—suggesting silencing the alert if it is a test lab, or verifying certified NVMe drives against the <a href="https://compatibilityguide.broadcom.com/" target="_blank" rel="noreferrer noopener">Broadcom Compatibility Guide</a> (BCG) for vSAN.</li>
+</ul>
+<p>Pair that with the Log Insight MCP Server for deeper log correlation, and <strong>administrators gain a fast, plain-English triage partner </strong>that understands vSAN nuances and hardware context on day one.</p>
+<h2 class="wp-block-heading" id="h-deployment-sizing-and-lab-guardrails">Deployment, Sizing, and Lab Guardrails</h2>
+<p>Deploying VCF-AI Hub is flexible enough to suit both GUI-first and automation-first administrators. You can run the platform-specific graphical installer from a workstation with browser access, or use the Linux CLI binary (vcf-ai-installer-linux-amd64 deploy) driven by environment variables for repeatable, unattended lab deployments. In either case, the installer spins up a temporary bootstrap VM, deploys the VCFMS-based appliance, and automatically cleans up the bootstrap VM once the services come online.</p>
+<p>Before you deploy, make sure your lab meets the footprint requirements:</p>
+<ul class="wp-block-list">
+<li><strong>Compute and Storage:</strong> Version 0.2.0 requires 20 vCPUs, 40 GiB of RAM, and 426 GB of disk on vCenter 8.0 or later.</li>
+<li><strong>Networking and DNS:</strong> Four static IPv4 addresses (bootstrap VM, platform VIP, node IP, and external hub address) plus forward and reverse DNS records for the Hub&#8217;s FQDN.</li>
+<li><strong>Access Control: </strong>Embedded Keycloak provides role-based access (administrator and read-only vcf-viewer roles) across both the UI and direct MCP access.</li>
+</ul>
+<p>Keep in mind that at this time, the VCF Agentic AI Hub is an experimental Fling intended strictly for lab and non-production environments, with no SLA or production support contract.</p>
+<h2 class="wp-block-heading" id="h-summary">Summary</h2>
+<p>The VCF Agentic AI Hub Fling offers a clear glimpse into the future of day-to-day operations of your VCF environment. With the vSAN MCP server, it could conceivably allow you to draft capacity reports, policy audits, or lifecycle scripts without constantly correcting hallucinated cmdlets and syntax. Because the Hub speaks standard MCP, you can connect many of the popular coding tools like Claude Code, Cursor, and Codex right to the appliance. <strong>VCF Agentic AI Hub can be like having your own Global Support Engineer sitting right next to you helping you with your environment.</strong></p>
+<p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/18/a-brief-look-at-vcf-agentic-ai-hub-technology-preview-edition-with-vsan/">A Brief Look at VCF Agentic AI Hub (Technology Preview Edition) with vSAN</a> appeared first on <a href="https://blogs.vmware.com/cloud-foundation">VMware Cloud Foundation (VCF) Blog</a>.</p><p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/18/a-brief-look-at-vcf-agentic-ai-hub-technology-preview-edition-with-vsan/">A Brief Look at VCF Agentic AI Hub (Technology Preview Edition) with vSAN</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
+]]></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">10117900</post-id>	</item>
+		<item>
+		<title>Data Orchestration in the Age of Agentic AI Using Tanzu Data Flow</title>
+		<link>https://blogs.vmware.com/tanzu/data-orchestration-in-the-age-of-agentic-ai-using-tanzu-data-flow/</link>
+		
+		<dc:creator><![CDATA[gregory green]]></dc:creator>
+		<pubDate>Fri, 18 Dec 2026 12:00:00 +0000</pubDate>
+				<category><![CDATA[Modern Apps]]></category>
+		<guid isPermaLink="false">https://blogs.vmware.com/?p=10117908</guid>
+
+					<description><![CDATA[<p>Most early artificial intelligence (AI) initiatives fell short of expectations. To move agentic AI past basic use cases, like simple coding assistants, we need to rely on proven data patterns that enable continuous improvement and enterprise-grade reliability. Agentic AI refers to systems, or “agents,” that autonomously reason, plan, and act to achieve specific goals. Think &#8230; <a href="https://blogs.vmware.com/tanzu/data-orchestration-in-the-age-of-agentic-ai-using-tanzu-data-flow/">Continued</a></p>
+<p>The post <a href="https://blogs.vmware.com/tanzu/data-orchestration-in-the-age-of-agentic-ai-using-tanzu-data-flow/">Data Orchestration in the Age of Agentic AI Using Tanzu Data Flow</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[<div><img loading="lazy" width="300" height="156" src="https://blogs.vmware.com/wp-content/uploads/2026/12/vmw-blogtile-illustraion-tanzu-Data.png" class="attachment-medium size-medium wp-post-image" alt="" style="margin-bottom: 10px;" decoding="async" srcset="https://blogs.vmware.com/tanzu/wp-content/uploads/sites/154/2025/03/vmw-blogtile-illustraion-tanzu-Data.png 1200w, https://blogs.vmware.com/tanzu/wp-content/uploads/sites/154/2025/03/vmw-blogtile-illustraion-tanzu-Data.png?resize=300,156 300w, https://blogs.vmware.com/tanzu/wp-content/uploads/sites/154/2025/03/vmw-blogtile-illustraion-tanzu-Data.png?resize=768,399 768w, https://blogs.vmware.com/tanzu/wp-content/uploads/sites/154/2025/03/vmw-blogtile-illustraion-tanzu-Data.png?resize=1024,532 1024w, https://blogs.vmware.com/tanzu/wp-content/uploads/sites/154/2025/03/vmw-blogtile-illustraion-tanzu-Data.png?resize=600,312 600w" sizes="auto, (max-width: 300px) 100vw, 300px" /></div>
+<p>Most early artificial intelligence (AI) initiatives fell short of expectations. To move agentic AI past basic use cases, like simple coding assistants, we need to rely on proven data patterns that enable continuous improvement and enterprise-grade reliability. Agentic AI refers to systems, or “agents,” that autonomously reason, plan, and act to achieve specific goals. Think &#8230; <a href="https://blogs.vmware.com/tanzu/data-orchestration-in-the-age-of-agentic-ai-using-tanzu-data-flow/">Continued</a></p>
+<p>The post <a href="https://blogs.vmware.com/tanzu/data-orchestration-in-the-age-of-agentic-ai-using-tanzu-data-flow/">Data Orchestration in the Age of Agentic AI Using Tanzu Data Flow</a> appeared first on <a href="https://blogs.vmware.com/tanzu">Tanzu</a>.</p><p>The post <a href="https://blogs.vmware.com/tanzu/data-orchestration-in-the-age-of-agentic-ai-using-tanzu-data-flow/">Data Orchestration in the Age of Agentic AI Using Tanzu Data Flow</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
+]]></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">10117908</post-id>	</item>
+		<item>
 		<title>Defend Your Infrastructure at the Speed of AI-Accelerated Threats</title>
 		<link>https://blogs.vmware.com/cloud-foundation/2026/12/17/defend-your-infrastructure-at-the-speed-of-ai-accelerated-threats/</link>
 		
@@ -28,10 +308,10 @@
 				<category><![CDATA[Cloud Infrastructure]]></category>
 		<guid isPermaLink="false">https://blogs.vmware.com/?p=10117848</guid>
 
-					<description><![CDATA[<img width="300" height="218" src="https://blogs.vmware.com/wp-content/uploads/2026/12/Screenshot-2026-12-17-at-2.48.19-PM.png?w=300" class="attachment-large size-large wp-post-image" alt="" decoding="async" fetchpriority="high" srcset="https://blogs.vmware.com/wp-content/uploads/2026/12/Screenshot-2026-12-17-at-2.48.19-PM.png 300w, https://blogs.vmware.com/wp-content/uploads/2026/12/Screenshot-2026-12-17-at-2.48.19-PM.png?resize=289,210 289w" sizes="(max-width: 300px) 100vw, 300px" /><p>AI has fundamentally changed the threat landscape. The volume, velocity, and variety of cyberattacks have each climbed exponentially. The volume of published Common Vulnerabilities and Exposures (CVEs) has increased dramatically since the “Mythos Moment.” In October 2026, 17,057 CVEs were published, compared with 4,274 in October 2025, nearly a 300% increase. (1) The average time &#8230; <a href="https://blogs.vmware.com/cloud-foundation/2026/12/17/defend-your-infrastructure-at-the-speed-of-ai-accelerated-threats/">Continued</a></p>
+					<description><![CDATA[<img width="300" height="218" src="https://blogs.vmware.com/wp-content/uploads/2026/12/Screenshot-2026-12-17-at-2.48.19-PM.png?w=300" class="attachment-large size-large wp-post-image" alt="" decoding="async" loading="lazy" srcset="https://blogs.vmware.com/wp-content/uploads/2026/12/Screenshot-2026-12-17-at-2.48.19-PM.png 300w, https://blogs.vmware.com/wp-content/uploads/2026/12/Screenshot-2026-12-17-at-2.48.19-PM.png?resize=289,210 289w" sizes="auto, (max-width: 300px) 100vw, 300px" /><p>AI has fundamentally changed the threat landscape. The volume, velocity, and variety of cyberattacks have each climbed exponentially. The volume of published Common Vulnerabilities and Exposures (CVEs) has increased dramatically since the “Mythos Moment.” In October 2026, 17,057 CVEs were published, compared with 4,274 in October 2025, nearly a 300% increase. (1) The average time &#8230; <a href="https://blogs.vmware.com/cloud-foundation/2026/12/17/defend-your-infrastructure-at-the-speed-of-ai-accelerated-threats/">Continued</a></p>
 <p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/17/defend-your-infrastructure-at-the-speed-of-ai-accelerated-threats/">Defend Your Infrastructure at the Speed of AI-Accelerated Threats</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
 ]]></description>
-										<content:encoded><![CDATA[<img width="300" height="218" src="https://blogs.vmware.com/wp-content/uploads/2026/12/Screenshot-2026-12-17-at-2.48.19-PM.png?w=300" class="attachment-large size-large wp-post-image" alt="" decoding="async" srcset="https://blogs.vmware.com/wp-content/uploads/2026/12/Screenshot-2026-12-17-at-2.48.19-PM.png 300w, https://blogs.vmware.com/wp-content/uploads/2026/12/Screenshot-2026-12-17-at-2.48.19-PM.png?resize=289,210 289w" sizes="(max-width: 300px) 100vw, 300px" /><div><img width="300" height="218" src="https://blogs.vmware.com/wp-content/uploads/2026/12/Screenshot-2026-12-17-at-2.48.19-PM.png" class="attachment-medium size-medium wp-post-image" alt="" style="margin-bottom: 10px;" decoding="async" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Screenshot-2026-12-17-at-2.48.19-PM.png 437w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Screenshot-2026-12-17-at-2.48.19-PM.png?resize=300,218 300w" sizes="(max-width: 300px) 100vw, 300px" /></div>
+										<content:encoded><![CDATA[<img width="300" height="218" src="https://blogs.vmware.com/wp-content/uploads/2026/12/Screenshot-2026-12-17-at-2.48.19-PM.png?w=300" class="attachment-large size-large wp-post-image" alt="" decoding="async" loading="lazy" srcset="https://blogs.vmware.com/wp-content/uploads/2026/12/Screenshot-2026-12-17-at-2.48.19-PM.png 300w, https://blogs.vmware.com/wp-content/uploads/2026/12/Screenshot-2026-12-17-at-2.48.19-PM.png?resize=289,210 289w" sizes="auto, (max-width: 300px) 100vw, 300px" /><div><img loading="lazy" width="300" height="218" src="https://blogs.vmware.com/wp-content/uploads/2026/12/Screenshot-2026-12-17-at-2.48.19-PM.png" class="attachment-medium size-medium wp-post-image" alt="" style="margin-bottom: 10px;" decoding="async" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Screenshot-2026-12-17-at-2.48.19-PM.png 437w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Screenshot-2026-12-17-at-2.48.19-PM.png?resize=300,218 300w" sizes="auto, (max-width: 300px) 100vw, 300px" /></div>
 <p>AI has fundamentally changed the threat landscape. The volume, velocity, and variety of cyberattacks have each climbed exponentially. The volume of published Common Vulnerabilities and Exposures (CVEs) has increased dramatically since the “Mythos Moment.” In October 2026, 17,057 CVEs were published, compared with 4,274 in October 2025, nearly a 300% increase. (1) The average time from disclosure to exploitation was five days in 2023. The latest estimate of that figure is now negative: an average of seven days before a patch is available. But the median time to fully remediate a known exploited vulnerability was 43 days. (2, 3, 4) A landmark 2017 RAND study found that weaponizing a vulnerability took a human expert a median of 22 days. In October 2026, Anthropic reported an unreleased model wrote a remote, no-login exploit for a Linux kernel bug in 53 minutes. (5, 6)</p>
 <p>Exploitation now runs on machine time, not human time. When attacks come at machine speed, reactive detection and patching are no longer enough.</p>
 <h2 class="wp-block-heading" id="h-defense-in-depth-across-vcf"><strong>Defense in Depth Across VCF</strong></h2>
@@ -507,839 +787,5 @@
 		
 		
 		<post-id xmlns="com-wordpress:feed-additions:1">10117433</post-id>	</item>
-		<item>
-		<title>Kerberos Integrated Authentication for vCenter Server Using VCF PowerCLI</title>
-		<link>https://blogs.vmware.com/cloud-foundation/2026/12/16/kerberos-integrated-authentication-for-vcenter-server-using-vcf-powercli/</link>
-		
-		<dc:creator><![CDATA[vmwareblogs]]></dc:creator>
-		<pubDate>Wed, 16 Dec 2026 09:58:23 +0000</pubDate>
-				<category><![CDATA[Cloud Infrastructure]]></category>
-		<guid isPermaLink="false">https://blogs.vmware.com/?p=10117440</guid>
-
-					<description><![CDATA[<img width="299" height="168" src="https://blogs.vmware.com/wp-content/uploads/2026/12/Kerbros.png?w=299" class="attachment-large size-large wp-post-image" alt="" decoding="async" loading="lazy" /><p>VMware Cloud Foundation (VCF) Single Sign-On (SSO) supports multiple identity providers, giving organizations the flexibility to choose an authentication mechanism that aligns with their enterprise identity and security requirements. For automation and programmatic workflows, VCF SSO also supports the creation of API clients, enabling non-interactive authentication without relying on individual user credentials. This approach was &#8230; <a href="https://blogs.vmware.com/cloud-foundation/2026/12/16/kerberos-integrated-authentication-for-vcenter-server-using-vcf-powercli/">Continued</a></p>
-<p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/16/kerberos-integrated-authentication-for-vcenter-server-using-vcf-powercli/">Kerberos Integrated Authentication for vCenter Server Using VCF PowerCLI</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
-]]></description>
-										<content:encoded><![CDATA[<img width="299" height="168" src="https://blogs.vmware.com/wp-content/uploads/2026/12/Kerbros.png?w=299" class="attachment-large size-large wp-post-image" alt="" decoding="async" loading="lazy" /><div><img width="300" height="169" src="https://blogs.vmware.com/wp-content/uploads/2026/12/Kerbros.png" class="attachment-medium size-medium wp-post-image" alt="" style="margin-bottom: 10px;" decoding="async" loading="lazy" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Kerbros.png 2559w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Kerbros.png?resize=300,169 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Kerbros.png?resize=768,432 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Kerbros.png?resize=1024,576 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Kerbros.png?resize=1536,864 1536w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Kerbros.png?resize=2048,1152 2048w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Kerbros.png?resize=752,423 752w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Kerbros.png?resize=576,324 576w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Kerbros.png?resize=600,338 600w" sizes="auto, (max-width: 300px) 100vw, 300px" /></div>
-<p>VMware Cloud Foundation (VCF) Single Sign-On (SSO) supports multiple identity providers, giving organizations the flexibility to choose an authentication mechanism that aligns with their enterprise identity and security requirements.</p>
-<p>For automation and programmatic workflows, VCF SSO also supports the creation of API clients, enabling non-interactive authentication without relying on individual user credentials. This approach was covered in my previous blog post on <a href="https://blogs.vmware.com/cloud-foundation/2026/06/01/oauth-2-0-authentication-using-vmware-cloud-foundation-powercli-9-1/">OIDC and OAuth 2.0 authentication with VCF PowerCLI 9.1.</a></p>
-<p>While API clients eliminate the dependency on individual user passwords, Integrated Windows Authentication (IWA) using Kerberos takes a different approach by leveraging a user&#8217;s existing authenticated active directory (AD) domain identity.&nbsp;</p>
-<p>Historically, vSphere administrators could join vCenter Server directly to an Active Directory domain and configure IWA to enable seamless authentication. However, legacy IWA was deprecated as part of the transition away from OS-level domain joins toward modern authentication mechanisms, such as LDAPS and identity federation using OIDC and OAuth 2.0.</p>
-<p>With VMware Identity Broker (VIDB), VCF introduces a centralized approach to identity and access management, enabling cloud administrators to consistently manage authentication and access across the VCF fleet.</p>
-<figure data-wp-context="{&quot;imageId&quot;:&quot;6b226a4ea2a65&quot;}" data-wp-interactive="core/image" class="wp-block-image size-large wp-lightbox-container"><img loading="lazy" decoding="async" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" height="550" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_fc3ec1.png" alt="VCF SSO" class="wp-image-37818" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_fc3ec1.png 1974w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_fc3ec1.png?resize=300,161 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_fc3ec1.png?resize=768,413 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_fc3ec1.png?resize=1024,550 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_fc3ec1.png?resize=1536,826 1536w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_fc3ec1.png?resize=600,322 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /><button class="lightbox-trigger" type="button" aria-haspopup="dialog" aria-label="Enlarge" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop"><br />
-			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewbox="0 0 12 12">
-				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
-			</svg><br />
-		</button><figcaption class="wp-element-caption">Illustration: VCF SSO Identity Providers</figcaption></figure>
-<p>With VCF 9.1.2, administrators can now configure Kerberos-based Integrated Windows Authentication through VMware Identity Broker. Complementing this enhancement, VCF PowerCLI 9.1.2.0 introduces support for Kerberos-based authentication<sup data-fn="21aad177-fea6-478e-8187-3c4cf18dacef" class="fn"><a id="21aad177-fea6-478e-8187-3c4cf18dacef-link" href="#21aad177-fea6-478e-8187-3c4cf18dacef">1</a></sup>.</p>
-<p>In this blog post, we will explore how to configure a directory-based identity provider with Integrated Windows Authentication in VCF SSO and leverage Kerberos-based authentication with VCF PowerCLI.</p>
-<h2 class="wp-block-heading" id="h-what-does-this-mean-for-powercli-users">What does this mean for PowerCLI users?</h2>
-<ul class="wp-block-list">
-<li><strong>Zero Credential Exposure:</strong> Passwords never touch your terminal history, scripts, or local credential stores. Authentication relies entirely on the active Kerberos Ticket Granting Ticket (TGT) already issued by Active Directory to your workstation session.</li>
-<li><strong>Frictionless Daily Operations:</strong> Domain-joined administrators can open PowerShell and connect to federated vCenter instances in a single command.&nbsp;</li>
-<li><strong>Built-In Governance:</strong> Because authentication flows through VIDB and Active Directory. Administrators can centrally manage and govern identity and access directly from VCF SSO or Active Directory.</li>
-</ul>
-<h2 class="wp-block-heading" id="h-the-scenario">The Scenario</h2>
-<p>I have a domain-joined Windows workstation, a vCenter Server, and an Active Directory domain (Note: Integrated Windows Authentication with Kerberos relies on a domain-joined workstation session holding a valid Ticket Granting Ticket). I want Connect-VIServer to work without requiring a username and password, relying instead on Integrated Windows Authentication configured in VCF SSO.</p>
-<p>The diagram below provides a high-level overview of Kerberos authentication with VCF.</p>
-<figure data-wp-context="{&quot;imageId&quot;:&quot;6b226a4ea30d5&quot;}" data-wp-interactive="core/image" class="wp-block-image size-large wp-lightbox-container"><img loading="lazy" decoding="async" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" height="430" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_c7f010.png" alt="Kerberos Authentication With VCF SSO" class="wp-image-37820" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_c7f010.png 2048w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_c7f010.png?resize=300,126 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_c7f010.png?resize=768,323 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_c7f010.png?resize=1024,430 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_c7f010.png?resize=1536,645 1536w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_c7f010.png?resize=600,252 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /><button class="lightbox-trigger" type="button" aria-haspopup="dialog" aria-label="Enlarge" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop"><br />
-			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewbox="0 0 12 12">
-				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
-			</svg><br />
-		</button><figcaption class="wp-element-caption">Illustration: Kerberos Authentication with VCF SSO</figcaption></figure>
-<ol class="wp-block-list">
-<li><strong>Request service ticket: </strong>The workstation uses its Ticket Granting Ticket (TGT) to request a service ticket from the Key Distribution Center (KDC) for the broker&#8217;s Service Principal Name (SPN).</li>
-<li><strong>Kerberos ticket: </strong>PowerCLI presents that ticket to the VMware Identity Broker.</li>
-<li><strong>Validate with keytab: </strong>The broker decrypts the ticket using its keytab and validates your identity against Active Directory.</li>
-<li><strong>Authenticated session: </strong>The federated vCenter Server trusts the broker and grants PowerCLI an authenticated session as your user.</li>
-</ol>
-<h2 class="wp-block-heading">Configure IWA in VCF SSO</h2>
-<p>Before testing Kerberos authentication in PowerCLI, ensure your vCenter Server is federated with VMware Identity Broker and configured for Integrated Windows Authentication. For step-by-step instructions on generating the Kerberos keytab, binding your Active Directory service account, and setting up directory provisioning, follow the official Broadcom documentation: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/fleet-management/managing-identity-and-access-using-vcf-single-sign-on/what-is/setting-up-sso/cofigure-vmware-cloud-foundation-identity-provider/configure-iwa-as-an-identity-provider.html">Configure IWA as an Identity Provider</a>.</p>
-<p>Once IWA is configured and vCenter Server is federated, you are ready to validate your PowerCLI environment and connect without passwords.</p>
-<h2 class="wp-block-heading">Step 1: Validate PowerShell and PowerCLI Environments for Kerberos Authentication with vCenter Server</h2>
-<p>Before testing passwordless logins, make sure your workstation meets the updated runtime requirements. VCF PowerCLI 9.1.2 raises the minimum supported version to <strong>PowerShell 7.4.0</strong>.</p>
-<p>Open PowerShell 7 (<code>pwsh</code>) and verify both your PowerShell and <code>VCF.PowerCLI</code><sup data-fn="d9b03ccd-367f-4a64-aebf-3a44bd84f3b4" class="fn"><a id="d9b03ccd-367f-4a64-aebf-3a44bd84f3b4-link" href="#d9b03ccd-367f-4a64-aebf-3a44bd84f3b4">2</a></sup> module versions:</p>
-<div class="code-card">
-  <button class="copy-btn" type="button" aria-label="Copy code" title="Copy"><br />
-    <svg aria-hidden="true" viewbox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="9" y="9" width="13" height="13" rx="2"></rect>
-      <rect x="2" y="2" width="13" height="13" rx="2"></rect>
-    </svg><br />
-    <span class="sr-only">Copy</span><br />
-  </button><br />
-  <textarea class="code-textarea" readonly wrap="off"><br />
-$PSVersionTable.PSVersion<br />
-Get-Module -Name VCF.PowerCLI -ListAvailable | Select-Object Name, Version<br />
-  </textarea>
-</div>
-<style>
-  .code-card{
-    position:relative;
-    background:#2b2b2b;
-    border-radius:10px;
-    overflow:hidden;
-    box-shadow:0 4px 12px rgba(0,0,0,.15);
-    max-width:100%;
-  }
-  .code-textarea{
-    width:100%;
-    display:block;
-    background:transparent;
-    color:#fff;
-    border:none;
-    resize:none;                 /* user can't stretch it */
-    padding:14px 48px 14px 14px; /* space for the copy btn */
-    line-height:1.45;
-    font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
-    font-size:14px;
-    white-space:pre;
-    overflow:auto;               /* scrolls only if needed */
-    outline:none;
-    box-sizing:border-box;       /* include padding in height calc */
-    scrollbar-width:thin; scrollbar-color:#6b6b6b #2b2b2b;
-  }
-  .code-textarea::-webkit-scrollbar{ height:6px; width:8px; }
-  .code-textarea::-webkit-scrollbar-thumb{ background:#6b6b6b; border-radius:4px; }
-  .code-textarea::-webkit-scrollbar-track{ background:#2b2b2b; }</p>
-<p>  .copy-btn{
-    position:absolute; top:8px; right:8px;
-    width:32px; height:32px;
-    display:inline-flex; align-items:center; justify-content:center;
-    background:#3b3b3b; color:#fff;
-    border:1px solid #4a4a4a; border-radius:6px;
-    cursor:pointer; transition:background .15s ease, transform .05s ease;
-  }
-  .copy-btn:hover{ background:#4a4a4a; }
-  .copy-btn:active{ transform:translateY(1px); }
-  .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
-</style>
-<p><script>
-(function(){
-  // Auto-size all code textareas to fit content exactly
-  function autosize(ta){
-    ta.style.height = '0px';               // reset first
-    ta.style.height = ta.scrollHeight + 'px';
-  }
-  function initCard(card){
-    const ta = card.querySelector('.code-textarea');
-    autosize(ta);
-    // Recompute on resize (responsive layout/font metrics)
-    window.addEventListener('resize', function(){ autosize(ta); });
-    // Some themes load fonts late—recheck once after paint
-    setTimeout(function(){ autosize(ta); }, 0);
-  }
-  document.querySelectorAll('.code-card').forEach(initCard);</p>
-<p>  // Copy handler (icon turns to a check briefly)
-  document.addEventListener('click', function(e){
-    const btn = e.target.closest('.code-card .copy-btn');
-    if(!btn) return;
-    const ta = btn.closest('.code-card').querySelector('.code-textarea');
-    const original = btn.innerHTML;
-    const tick = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';</p>
-<p>    function done(){ btn.innerHTML = tick; setTimeout(()=>btn.innerHTML = original, 1200); }
-    if(navigator.clipboard && window.isSecureContext){
-      navigator.clipboard.writeText(ta.value).then(done).catch(function(){ ta.select(); document.execCommand('copy'); done(); });
-    }else{
-      ta.select(); document.execCommand('copy'); done();
-    }
-    window.getSelection().removeAllRanges();
-  });
-})();
-</script></p>
-<p>Confirm that the PSVersion is <strong>7.4.0 or later</strong> and VCF.PowerCLI reports <strong>9.1.2</strong> (or newer).</p>
-<p><strong>Tip: </strong>While using trusted certificates is always recommended, if you are testing in a lab environment with self-signed or internal certificates that are not yet in your workstation&#8217;s trust store, configure PowerCLI to ignore certificate warnings so they do not block the handshake.</p>
-<div class="code-card">
-  <button class="copy-btn" type="button" aria-label="Copy code" title="Copy"><br />
-    <svg aria-hidden="true" viewbox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="9" y="9" width="13" height="13" rx="2"></rect>
-      <rect x="2" y="2" width="13" height="13" rx="2"></rect>
-    </svg><br />
-    <span class="sr-only">Copy</span><br />
-  </button><br />
-  <textarea class="code-textarea" readonly wrap="off"><br />
-Set-PowerCLIConfiguration -InvalidCertificateAction Ignore -Confirm:$false -Scope Session<br />
-  </textarea>
-</div>
-<style>
-  .code-card{
-    position:relative;
-    background:#2b2b2b;
-    border-radius:10px;
-    overflow:hidden;
-    box-shadow:0 4px 12px rgba(0,0,0,.15);
-    max-width:100%;
-  }
-  .code-textarea{
-    width:100%;
-    display:block;
-    background:transparent;
-    color:#fff;
-    border:none;
-    resize:none;                 /* user can't stretch it */
-    padding:14px 48px 14px 14px; /* space for the copy btn */
-    line-height:1.45;
-    font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
-    font-size:14px;
-    white-space:pre;
-    overflow:auto;               /* scrolls only if needed */
-    outline:none;
-    box-sizing:border-box;       /* include padding in height calc */
-    scrollbar-width:thin; scrollbar-color:#6b6b6b #2b2b2b;
-  }
-  .code-textarea::-webkit-scrollbar{ height:6px; width:8px; }
-  .code-textarea::-webkit-scrollbar-thumb{ background:#6b6b6b; border-radius:4px; }
-  .code-textarea::-webkit-scrollbar-track{ background:#2b2b2b; }</p>
-<p>  .copy-btn{
-    position:absolute; top:8px; right:8px;
-    width:32px; height:32px;
-    display:inline-flex; align-items:center; justify-content:center;
-    background:#3b3b3b; color:#fff;
-    border:1px solid #4a4a4a; border-radius:6px;
-    cursor:pointer; transition:background .15s ease, transform .05s ease;
-  }
-  .copy-btn:hover{ background:#4a4a4a; }
-  .copy-btn:active{ transform:translateY(1px); }
-  .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
-</style>
-<p><script>
-(function(){
-  // Auto-size all code textareas to fit content exactly
-  function autosize(ta){
-    ta.style.height = '0px';               // reset first
-    ta.style.height = ta.scrollHeight + 'px';
-  }
-  function initCard(card){
-    const ta = card.querySelector('.code-textarea');
-    autosize(ta);
-    // Recompute on resize (responsive layout/font metrics)
-    window.addEventListener('resize', function(){ autosize(ta); });
-    // Some themes load fonts late—recheck once after paint
-    setTimeout(function(){ autosize(ta); }, 0);
-  }
-  document.querySelectorAll('.code-card').forEach(initCard);</p>
-<p>  // Copy handler (icon turns to a check briefly)
-  document.addEventListener('click', function(e){
-    const btn = e.target.closest('.code-card .copy-btn');
-    if(!btn) return;
-    const ta = btn.closest('.code-card').querySelector('.code-textarea');
-    const original = btn.innerHTML;
-    const tick = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';</p>
-<p>    function done(){ btn.innerHTML = tick; setTimeout(()=>btn.innerHTML = original, 1200); }
-    if(navigator.clipboard && window.isSecureContext){
-      navigator.clipboard.writeText(ta.value).then(done).catch(function(){ ta.select(); document.execCommand('copy'); done(); });
-    }else{
-      ta.select(); document.execCommand('copy'); done();
-    }
-    window.getSelection().removeAllRanges();
-  });
-})();
-</script></p>
-<h2 class="wp-block-heading">Step 2: Verify Kerberos Tickets with klist</h2>
-<p>Most Kerberos authentication failures occur before PowerCLI sends a request, typically due to DNS mismatches, clock skew, or a missing SPN. Running klist allows you to verify that Active Directory and Kerberos are functioning correctly first.</p>
-<h3 class="wp-block-heading">Check Your Ticket Granting Ticket (TGT)</h3>
-<p>Verify that your logged-in Windows session holds a valid TGT from your Active Directory domain:</p>
-<div class="code-card">
-  <button class="copy-btn" type="button" aria-label="Copy code" title="Copy"><br />
-    <svg aria-hidden="true" viewbox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="9" y="9" width="13" height="13" rx="2"></rect>
-      <rect x="2" y="2" width="13" height="13" rx="2"></rect>
-    </svg><br />
-    <span class="sr-only">Copy</span><br />
-  </button><br />
-  <textarea class="code-textarea" readonly wrap="off"><br />
-klist<br />
-  </textarea>
-</div>
-<style>
-  .code-card{
-    position:relative;
-    background:#2b2b2b;
-    border-radius:10px;
-    overflow:hidden;
-    box-shadow:0 4px 12px rgba(0,0,0,.15);
-    max-width:100%;
-  }
-  .code-textarea{
-    width:100%;
-    display:block;
-    background:transparent;
-    color:#fff;
-    border:none;
-    resize:none;                 /* user can't stretch it */
-    padding:14px 48px 14px 14px; /* space for the copy btn */
-    line-height:1.45;
-    font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
-    font-size:14px;
-    white-space:pre;
-    overflow:auto;               /* scrolls only if needed */
-    outline:none;
-    box-sizing:border-box;       /* include padding in height calc */
-    scrollbar-width:thin; scrollbar-color:#6b6b6b #2b2b2b;
-  }
-  .code-textarea::-webkit-scrollbar{ height:6px; width:8px; }
-  .code-textarea::-webkit-scrollbar-thumb{ background:#6b6b6b; border-radius:4px; }
-  .code-textarea::-webkit-scrollbar-track{ background:#2b2b2b; }</p>
-<p>  .copy-btn{
-    position:absolute; top:8px; right:8px;
-    width:32px; height:32px;
-    display:inline-flex; align-items:center; justify-content:center;
-    background:#3b3b3b; color:#fff;
-    border:1px solid #4a4a4a; border-radius:6px;
-    cursor:pointer; transition:background .15s ease, transform .05s ease;
-  }
-  .copy-btn:hover{ background:#4a4a4a; }
-  .copy-btn:active{ transform:translateY(1px); }
-  .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
-</style>
-<p><script>
-(function(){
-  // Auto-size all code textareas to fit content exactly
-  function autosize(ta){
-    ta.style.height = '0px';               // reset first
-    ta.style.height = ta.scrollHeight + 'px';
-  }
-  function initCard(card){
-    const ta = card.querySelector('.code-textarea');
-    autosize(ta);
-    // Recompute on resize (responsive layout/font metrics)
-    window.addEventListener('resize', function(){ autosize(ta); });
-    // Some themes load fonts late—recheck once after paint
-    setTimeout(function(){ autosize(ta); }, 0);
-  }
-  document.querySelectorAll('.code-card').forEach(initCard);</p>
-<p>  // Copy handler (icon turns to a check briefly)
-  document.addEventListener('click', function(e){
-    const btn = e.target.closest('.code-card .copy-btn');
-    if(!btn) return;
-    const ta = btn.closest('.code-card').querySelector('.code-textarea');
-    const original = btn.innerHTML;
-    const tick = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';</p>
-<p>    function done(){ btn.innerHTML = tick; setTimeout(()=>btn.innerHTML = original, 1200); }
-    if(navigator.clipboard && window.isSecureContext){
-      navigator.clipboard.writeText(ta.value).then(done).catch(function(){ ta.select(); document.execCommand('copy'); done(); });
-    }else{
-      ta.select(); document.execCommand('copy'); done();
-    }
-    window.getSelection().removeAllRanges();
-  });
-})();
-</script></p>
-<p>Look for a cached <code>krbtgt/&lt;YOUR.DOMAIN> </code>entry with a valid future expiration time.</p>
-<figure data-wp-context="{&quot;imageId&quot;:&quot;6b226a4ea3a62&quot;}" data-wp-interactive="core/image" class="wp-block-image size-full wp-lightbox-container"><img loading="lazy" decoding="async" width="1098" height="578" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_6cc04f.png" alt="" class="wp-image-37827" srcset="https://blogs.vmware.com/wp-content/uploads/2026/12/image_6cc04f.png 1098w, https://blogs.vmware.com/wp-content/uploads/2026/12/image_6cc04f.png?resize=300,158 300w, https://blogs.vmware.com/wp-content/uploads/2026/12/image_6cc04f.png?resize=768,404 768w, https://blogs.vmware.com/wp-content/uploads/2026/12/image_6cc04f.png?resize=1024,539 1024w, https://blogs.vmware.com/wp-content/uploads/2026/12/image_6cc04f.png?resize=600,316 600w" sizes="auto, (max-width: 1098px) 100vw, 1098px" /><button class="lightbox-trigger" type="button" aria-haspopup="dialog" aria-label="Enlarge" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop"><br />
-			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewbox="0 0 12 12">
-				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
-			</svg><br />
-		</button></figure>
-<h3 class="wp-block-heading">Request the VIDB Service Ticket Directly</h3>
-<p>Next, test whether your workstation can pull a Kerberos service ticket specifically for your VMware Identity Broker FQDN (for example,<code> vidb-a.site-a.vcf.lab</code>):</p>
-<div class="code-card">
-  <button class="copy-btn" type="button" aria-label="Copy code" title="Copy"><br />
-    <svg aria-hidden="true" viewbox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="9" y="9" width="13" height="13" rx="2"></rect>
-      <rect x="2" y="2" width="13" height="13" rx="2"></rect>
-    </svg><br />
-    <span class="sr-only">Copy</span><br />
-  </button><br />
-  <textarea class="code-textarea" readonly wrap="off"><br />
-klist get HTTP/vidb-a.site-a.vcf.lab<br />
-  </textarea>
-</div>
-<style>
-  .code-card{
-    position:relative;
-    background:#2b2b2b;
-    border-radius:10px;
-    overflow:hidden;
-    box-shadow:0 4px 12px rgba(0,0,0,.15);
-    max-width:100%;
-  }
-  .code-textarea{
-    width:100%;
-    display:block;
-    background:transparent;
-    color:#fff;
-    border:none;
-    resize:none;                 /* user can't stretch it */
-    padding:14px 48px 14px 14px; /* space for the copy btn */
-    line-height:1.45;
-    font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
-    font-size:14px;
-    white-space:pre;
-    overflow:auto;               /* scrolls only if needed */
-    outline:none;
-    box-sizing:border-box;       /* include padding in height calc */
-    scrollbar-width:thin; scrollbar-color:#6b6b6b #2b2b2b;
-  }
-  .code-textarea::-webkit-scrollbar{ height:6px; width:8px; }
-  .code-textarea::-webkit-scrollbar-thumb{ background:#6b6b6b; border-radius:4px; }
-  .code-textarea::-webkit-scrollbar-track{ background:#2b2b2b; }</p>
-<p>  .copy-btn{
-    position:absolute; top:8px; right:8px;
-    width:32px; height:32px;
-    display:inline-flex; align-items:center; justify-content:center;
-    background:#3b3b3b; color:#fff;
-    border:1px solid #4a4a4a; border-radius:6px;
-    cursor:pointer; transition:background .15s ease, transform .05s ease;
-  }
-  .copy-btn:hover{ background:#4a4a4a; }
-  .copy-btn:active{ transform:translateY(1px); }
-  .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
-</style>
-<p><script>
-(function(){
-  // Auto-size all code textareas to fit content exactly
-  function autosize(ta){
-    ta.style.height = '0px';               // reset first
-    ta.style.height = ta.scrollHeight + 'px';
-  }
-  function initCard(card){
-    const ta = card.querySelector('.code-textarea');
-    autosize(ta);
-    // Recompute on resize (responsive layout/font metrics)
-    window.addEventListener('resize', function(){ autosize(ta); });
-    // Some themes load fonts late—recheck once after paint
-    setTimeout(function(){ autosize(ta); }, 0);
-  }
-  document.querySelectorAll('.code-card').forEach(initCard);</p>
-<p>  // Copy handler (icon turns to a check briefly)
-  document.addEventListener('click', function(e){
-    const btn = e.target.closest('.code-card .copy-btn');
-    if(!btn) return;
-    const ta = btn.closest('.code-card').querySelector('.code-textarea');
-    const original = btn.innerHTML;
-    const tick = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';</p>
-<p>    function done(){ btn.innerHTML = tick; setTimeout(()=>btn.innerHTML = original, 1200); }
-    if(navigator.clipboard && window.isSecureContext){
-      navigator.clipboard.writeText(ta.value).then(done).catch(function(){ ta.select(); document.execCommand('copy'); done(); });
-    }else{
-      ta.select(); document.execCommand('copy'); done();
-    }
-    window.getSelection().removeAllRanges();
-  });
-})();
-</script></p>
-<p>A successful response confirms that your SPN mapping, keytab domain, and forward and reverse DNS records are properly aligned:</p>
-<div class="code-card">
-  <button class="copy-btn" type="button" aria-label="Copy code" title="Copy"><br />
-    <svg aria-hidden="true" viewbox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="9" y="9" width="13" height="13" rx="2"></rect>
-      <rect x="2" y="2" width="13" height="13" rx="2"></rect>
-    </svg><br />
-    <span class="sr-only">Copy</span><br />
-  </button><br />
-  <textarea class="code-textarea" readonly wrap="off"><br />
-A ticket to HTTP/vidb-a.site-a.vcf.lab has been retrieved successfully.<br />
-  </textarea>
-</div>
-<style>
-  .code-card{
-    position:relative;
-    background:#2b2b2b;
-    border-radius:10px;
-    overflow:hidden;
-    box-shadow:0 4px 12px rgba(0,0,0,.15);
-    max-width:100%;
-  }
-  .code-textarea{
-    width:100%;
-    display:block;
-    background:transparent;
-    color:#fff;
-    border:none;
-    resize:none;                 /* user can't stretch it */
-    padding:14px 48px 14px 14px; /* space for the copy btn */
-    line-height:1.45;
-    font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
-    font-size:14px;
-    white-space:pre;
-    overflow:auto;               /* scrolls only if needed */
-    outline:none;
-    box-sizing:border-box;       /* include padding in height calc */
-    scrollbar-width:thin; scrollbar-color:#6b6b6b #2b2b2b;
-  }
-  .code-textarea::-webkit-scrollbar{ height:6px; width:8px; }
-  .code-textarea::-webkit-scrollbar-thumb{ background:#6b6b6b; border-radius:4px; }
-  .code-textarea::-webkit-scrollbar-track{ background:#2b2b2b; }</p>
-<p>  .copy-btn{
-    position:absolute; top:8px; right:8px;
-    width:32px; height:32px;
-    display:inline-flex; align-items:center; justify-content:center;
-    background:#3b3b3b; color:#fff;
-    border:1px solid #4a4a4a; border-radius:6px;
-    cursor:pointer; transition:background .15s ease, transform .05s ease;
-  }
-  .copy-btn:hover{ background:#4a4a4a; }
-  .copy-btn:active{ transform:translateY(1px); }
-  .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
-</style>
-<p><script>
-(function(){
-  // Auto-size all code textareas to fit content exactly
-  function autosize(ta){
-    ta.style.height = '0px';               // reset first
-    ta.style.height = ta.scrollHeight + 'px';
-  }
-  function initCard(card){
-    const ta = card.querySelector('.code-textarea');
-    autosize(ta);
-    // Recompute on resize (responsive layout/font metrics)
-    window.addEventListener('resize', function(){ autosize(ta); });
-    // Some themes load fonts late—recheck once after paint
-    setTimeout(function(){ autosize(ta); }, 0);
-  }
-  document.querySelectorAll('.code-card').forEach(initCard);</p>
-<p>  // Copy handler (icon turns to a check briefly)
-  document.addEventListener('click', function(e){
-    const btn = e.target.closest('.code-card .copy-btn');
-    if(!btn) return;
-    const ta = btn.closest('.code-card').querySelector('.code-textarea');
-    const original = btn.innerHTML;
-    const tick = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';</p>
-<p>    function done(){ btn.innerHTML = tick; setTimeout(()=>btn.innerHTML = original, 1200); }
-    if(navigator.clipboard && window.isSecureContext){
-      navigator.clipboard.writeText(ta.value).then(done).catch(function(){ ta.select(); document.execCommand('copy'); done(); });
-    }else{
-      ta.select(); document.execCommand('copy'); done();
-    }
-    window.getSelection().removeAllRanges();
-  });
-})();
-</script></p>
-<figure data-wp-context="{&quot;imageId&quot;:&quot;6b226a4ea4002&quot;}" data-wp-interactive="core/image" class="wp-block-image size-large wp-lightbox-container"><img loading="lazy" decoding="async" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" height="539" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_2e267c.png" alt="Kerberos Successfully Authenticating with vidb endpoint" class="wp-image-37830" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_2e267c.png 1098w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_2e267c.png?resize=300,158 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_2e267c.png?resize=768,404 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_2e267c.png?resize=1024,539 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_2e267c.png?resize=600,316 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /><button class="lightbox-trigger" type="button" aria-haspopup="dialog" aria-label="Enlarge" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop"><br />
-			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewbox="0 0 12 12">
-				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
-			</svg><br />
-		</button></figure>
-<h2 class="wp-block-heading">Step 3: Connect to vCenter Without Passwords</h2>
-<p>With PowerCLI validated and your Kerberos service ticket confirmed, connecting to vCenter Server takes a single, clean command—no <code>-User</code>, <code>-Password</code>, or <code>-Credential</code> flags required:</p>
-<div class="code-card">
-  <button class="copy-btn" type="button" aria-label="Copy code" title="Copy"><br />
-    <svg aria-hidden="true" viewbox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="9" y="9" width="13" height="13" rx="2"></rect>
-      <rect x="2" y="2" width="13" height="13" rx="2"></rect>
-    </svg><br />
-    <span class="sr-only">Copy</span><br />
-  </button><br />
-  <textarea class="code-textarea" readonly wrap="off"><br />
-PS:/> Connect-VIServer -Server vc-mgmt-a.site-a.vcf.lab</p>
-<p>Name                     Port  User<br />
-&#8212;-                     &#8212;-  &#8212;-<br />
-vc-mgmt-a.site-a.vcf.lab 443   HOLOjpurohit</p>
-<p>  </textarea>
-</div>
-<style>
-  .code-card{
-    position:relative;
-    background:#2b2b2b;
-    border-radius:10px;
-    overflow:hidden;
-    box-shadow:0 4px 12px rgba(0,0,0,.15);
-    max-width:100%;
-  }
-  .code-textarea{
-    width:100%;
-    display:block;
-    background:transparent;
-    color:#fff;
-    border:none;
-    resize:none;                 /* user can't stretch it */
-    padding:14px 48px 14px 14px; /* space for the copy btn */
-    line-height:1.45;
-    font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
-    font-size:14px;
-    white-space:pre;
-    overflow:auto;               /* scrolls only if needed */
-    outline:none;
-    box-sizing:border-box;       /* include padding in height calc */
-    scrollbar-width:thin; scrollbar-color:#6b6b6b #2b2b2b;
-  }
-  .code-textarea::-webkit-scrollbar{ height:6px; width:8px; }
-  .code-textarea::-webkit-scrollbar-thumb{ background:#6b6b6b; border-radius:4px; }
-  .code-textarea::-webkit-scrollbar-track{ background:#2b2b2b; }</p>
-<p>  .copy-btn{
-    position:absolute; top:8px; right:8px;
-    width:32px; height:32px;
-    display:inline-flex; align-items:center; justify-content:center;
-    background:#3b3b3b; color:#fff;
-    border:1px solid #4a4a4a; border-radius:6px;
-    cursor:pointer; transition:background .15s ease, transform .05s ease;
-  }
-  .copy-btn:hover{ background:#4a4a4a; }
-  .copy-btn:active{ transform:translateY(1px); }
-  .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
-</style>
-<p><script>
-(function(){
-  // Auto-size all code textareas to fit content exactly
-  function autosize(ta){
-    ta.style.height = '0px';               // reset first
-    ta.style.height = ta.scrollHeight + 'px';
-  }
-  function initCard(card){
-    const ta = card.querySelector('.code-textarea');
-    autosize(ta);
-    // Recompute on resize (responsive layout/font metrics)
-    window.addEventListener('resize', function(){ autosize(ta); });
-    // Some themes load fonts late—recheck once after paint
-    setTimeout(function(){ autosize(ta); }, 0);
-  }
-  document.querySelectorAll('.code-card').forEach(initCard);</p>
-<p>  // Copy handler (icon turns to a check briefly)
-  document.addEventListener('click', function(e){
-    const btn = e.target.closest('.code-card .copy-btn');
-    if(!btn) return;
-    const ta = btn.closest('.code-card').querySelector('.code-textarea');
-    const original = btn.innerHTML;
-    const tick = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';</p>
-<p>    function done(){ btn.innerHTML = tick; setTimeout(()=>btn.innerHTML = original, 1200); }
-    if(navigator.clipboard && window.isSecureContext){
-      navigator.clipboard.writeText(ta.value).then(done).catch(function(){ ta.select(); document.execCommand('copy'); done(); });
-    }else{
-      ta.select(); document.execCommand('copy'); done();
-    }
-    window.getSelection().removeAllRanges();
-  });
-})();
-</script></p>
-<figure data-wp-context="{&quot;imageId&quot;:&quot;6b226a4ea4541&quot;}" data-wp-interactive="core/image" class="wp-block-image size-large wp-lightbox-container"><img loading="lazy" decoding="async" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" height="539" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_209ef5.png" alt="PowerCLI Connecting vCenter Server with Kerberos Authentication" class="wp-image-37832" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_209ef5.png 1098w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_209ef5.png?resize=300,158 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_209ef5.png?resize=768,404 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_209ef5.png?resize=1024,539 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_209ef5.png?resize=600,316 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /><button class="lightbox-trigger" type="button" aria-haspopup="dialog" aria-label="Enlarge" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop"><br />
-			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewbox="0 0 12 12">
-				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
-			</svg><br />
-		</button></figure>
-<h2 class="wp-block-heading">Sequence Diagram</h2>
-<p>Under the hood, the entire exchange works as follows:</p>
-<figure data-wp-context="{&quot;imageId&quot;:&quot;6b226a4ea4a50&quot;}" data-wp-interactive="core/image" class="wp-block-image size-large wp-lightbox-container"><img loading="lazy" decoding="async" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" height="430" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_1fb6b3.png" alt="Sequence Diagram, Kerberos Authentication and VIDB" class="wp-image-37833" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_1fb6b3.png 2048w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_1fb6b3.png?resize=300,126 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_1fb6b3.png?resize=768,323 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_1fb6b3.png?resize=1024,430 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_1fb6b3.png?resize=1536,645 1536w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_1fb6b3.png?resize=600,252 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /><button class="lightbox-trigger" type="button" aria-haspopup="dialog" aria-label="Enlarge" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop"><br />
-			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewbox="0 0 12 12">
-				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
-			</svg><br />
-		</button></figure>
-<h2 class="wp-block-heading">VCF API Client with VCF SSO Configured with IWA</h2>
-<p>Configuring VCF SSO with IWA does not limit you to Kerberos-only workflows. VCF API clients are created and managed inside VIDB, independently of the identity provider configured for VCF SSO. You can still create VCF API clients and generate API tokens in VCF Operations when VIDB is configured with IWA.</p>
-<p>I wouldn’t frame it as Kerberos versus API Clients. They cover different personas:</p>
-<ul class="wp-block-list">
-<li><strong>Interactive admins (Kerberos IWA):</strong> Domain-joined administrators run Connect-VIServer, or New-VcfOAuthSecurityContext with integrated authentication (also new in PowerCLI 9.1.2), using their existing AD Kerberos ticket. No passwords, no prompts, no tokens to manage.</li>
-</ul>
-<ul class="wp-block-list">
-<li><strong>Headless automation and CI/CD (VCF API Clients):</strong> For scheduled scripts, pipelines, or hosts that aren’t domain-joined, register an API Client in VCF Operations and generate an API token. Pass it with -VcfApiToken, or exchange it for a short-lived bearer access token using New-VcfOAuthSecurityContext.</li>
-</ul>
-<p>As with an OIDC-backed VCF SSO setup, a bearer access token issued by VIDB for an API Client can be used across vCenter Server, NSX Manager, VCF Operations, and VCF Automation. You can revoke it centrally at any time.</p>
-<p>The screenshot below demonstrates a VCF API client created on a VIDB instance configured with IWA as the identity provider.</p>
-<figure data-wp-context="{&quot;imageId&quot;:&quot;6b226a4ea514c&quot;}" data-wp-interactive="core/image" class="wp-block-image size-large wp-lightbox-container"><img loading="lazy" decoding="async" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" height="643" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_ec03b7.png" alt="VIDB Configured with Integrated Windows Authentication in VCF SSO" class="wp-image-37834" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ec03b7.png 1301w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ec03b7.png?resize=300,188 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ec03b7.png?resize=768,482 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ec03b7.png?resize=1024,643 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_ec03b7.png?resize=600,377 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /><button class="lightbox-trigger" type="button" aria-haspopup="dialog" aria-label="Enlarge" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop"><br />
-			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewbox="0 0 12 12">
-				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
-			</svg><br />
-		</button></figure>
-<figure data-wp-context="{&quot;imageId&quot;:&quot;6b226a4ea55e0&quot;}" data-wp-interactive="core/image" class="wp-block-image size-large wp-lightbox-container"><img loading="lazy" decoding="async" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" height="415" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_0da360.png" alt="VCF API Client with VIDB" class="wp-image-37835" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_0da360.png 1301w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_0da360.png?resize=300,122 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_0da360.png?resize=768,311 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_0da360.png?resize=1024,415 1024w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/image_0da360.png?resize=600,243 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /><button class="lightbox-trigger" type="button" aria-haspopup="dialog" aria-label="Enlarge" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop"><br />
-			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewbox="0 0 12 12">
-				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
-			</svg><br />
-		</button></figure>
-<h1 class="wp-block-heading">Next Steps</h1>
-<ul class="wp-block-list">
-<li><strong>Upgrade to VCF PowerCLI 9.1.2:</strong> Ensure PowerShell 7.4.0+ is installed, then update your module by running <code>Update-Module -Name VCF.PowerCLI (or Install-Module -Name VCF.PowerCLI for a fresh install).</code></li>
-<li><strong>Configure IWA in VCF SSO:</strong> Follow the official Broadcom guide to <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/fleet-management/managing-identity-and-access-using-vcf-single-sign-on/what-is/setting-up-sso/cofigure-vmware-cloud-foundation-identity-provider/configure-iwa-as-an-identity-provider.html">Configure IWA as an Identity Provider</a> in VMware Identity Broker and federate your vCenter Server.</li>
-<li><strong>Explore OAuth 2.0 for Headless Automation:</strong> Check out my previous post on <a href="https://blogs.vmware.com/cloud-foundation/2026/06/01/oauth-2-0-authentication-using-vmware-cloud-foundation-powercli-9-1/">OAuth 2.0 Authentication Using VMware Cloud Foundation PowerCLI 9.1</a> to pair VCF API Clients with your IWA deployment.</li>
-<li><strong>Review the Release Notes:</strong> See what else is new in the <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/release-notes/vmware-cloud-foundation-9-1-2-0-release-notes.html">VMware Cloud Foundation 9.1.2.0 Release Notes</a>.</li>
-</ul>
-<p>That covers everything for this post! Passwordless authentication is essential to strengthening the security posture of your CI/CD pipelines. Feel free to share this article with your community.</p>
-<p>Happy automating, and as always, thank you for reading!</p>
-<h2 class="wp-block-heading" id="h-appendix">Appendix</h2>
-<ol class="wp-block-footnotes">
-<li id="21aad177-fea6-478e-8187-3c4cf18dacef"><a href="https://learn.microsoft.com/en-us/windows-server/security/kerberos/kerberos-authentication-overview">Kerberos Authentication Overview &#8211; Microsoft</a> <a href="#21aad177-fea6-478e-8187-3c4cf18dacef-link" aria-label="Jump to footnote reference 1"><img decoding="async" src="https://s.w.org/images/core/emoji/16.0.1/72x72/21a9.png" alt="&#x21a9;" class="wp-smiley" style="height: 1em; max-height: 1em;" />︎</a></li>
-<li id="d9b03ccd-367f-4a64-aebf-3a44bd84f3b4"><a href="https://developer.broadcom.com/powercli">VCF.PowerCLI Module</a>. &#8211; PowerShell Module for VMware Cloud Foundation <a href="#d9b03ccd-367f-4a64-aebf-3a44bd84f3b4-link" aria-label="Jump to footnote reference 2"><img decoding="async" src="https://s.w.org/images/core/emoji/16.0.1/72x72/21a9.png" alt="&#x21a9;" class="wp-smiley" style="height: 1em; max-height: 1em;" />︎</a></li>
-</ol>
-<p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/16/kerberos-integrated-authentication-for-vcenter-server-using-vcf-powercli/">Kerberos Integrated Authentication for vCenter Server Using VCF PowerCLI</a> appeared first on <a href="https://blogs.vmware.com/cloud-foundation">VMware Cloud Foundation (VCF) Blog</a>.</p><p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/16/kerberos-integrated-authentication-for-vcenter-server-using-vcf-powercli/">Kerberos Integrated Authentication for vCenter Server Using VCF PowerCLI</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
-]]></content:encoded>
-					
-		
-		
-		<post-id xmlns="com-wordpress:feed-additions:1">10117440</post-id>	</item>
-		<item>
-		<title>Deconstructing NemesIIS (CVE-2026-142748): How the Exploit Works and How to Stop It with Avi WAF and vDefend</title>
-		<link>https://blogs.vmware.com/load-balancing/2026/12/15/deconstructing-nemesiis-cve-2026-142748-how-the-exploit-works-and-how-to-stop-it-with-avi-waf-and-vdefend/</link>
-		
-		<dc:creator><![CDATA[abhinav modi]]></dc:creator>
-		<pubDate>Tue, 15 Dec 2026 22:41:40 +0000</pubDate>
-				<category><![CDATA[Cloud Infrastructure]]></category>
-		<guid isPermaLink="false">https://blogs.vmware.com/?p=10117355</guid>
-
-					<description><![CDATA[<img width="300" height="161" src="https://blogs.vmware.com/wp-content/uploads/2026/12/Getty-1390128620.jpg?w=300" class="attachment-large size-large wp-post-image" alt="" decoding="async" loading="lazy" /><p>Microsoft released the December 8 .NET Framework update, and a public proof of concept appeared the same day. Exploitation in the wild was seen on December 9, and CISA added CVE-2026-142748 (NemesIIS) to the KEV catalog that day with a federal deadline of December 12. The flaw was found by Adam Kues of Searchlight Cyber &#8230; <a href="https://blogs.vmware.com/load-balancing/2026/12/15/deconstructing-nemesiis-cve-2026-142748-how-the-exploit-works-and-how-to-stop-it-with-avi-waf-and-vdefend/">Continued</a></p>
-<p>The post <a href="https://blogs.vmware.com/load-balancing/2026/12/15/deconstructing-nemesiis-cve-2026-142748-how-the-exploit-works-and-how-to-stop-it-with-avi-waf-and-vdefend/">Deconstructing NemesIIS (CVE-2026-142748): How the Exploit Works and How to Stop It with Avi WAF and vDefend</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
-]]></description>
-										<content:encoded><![CDATA[<img width="300" height="161" src="https://blogs.vmware.com/wp-content/uploads/2026/12/Getty-1390128620.jpg?w=300" class="attachment-large size-large wp-post-image" alt="" decoding="async" loading="lazy" /><div><img width="300" height="162" src="https://blogs.vmware.com/wp-content/uploads/2026/12/Getty-1390128620.jpg" class="attachment-medium size-medium wp-post-image" alt="" style="margin-bottom: 10px;" decoding="async" loading="lazy" srcset="https://blogs.vmware.com/load-balancing/wp-content/uploads/sites/127/2026/12/Getty-1390128620.jpg 6500w, https://blogs.vmware.com/load-balancing/wp-content/uploads/sites/127/2026/12/Getty-1390128620.jpg?resize=300,162 300w, https://blogs.vmware.com/load-balancing/wp-content/uploads/sites/127/2026/12/Getty-1390128620.jpg?resize=768,414 768w, https://blogs.vmware.com/load-balancing/wp-content/uploads/sites/127/2026/12/Getty-1390128620.jpg?resize=1024,551 1024w, https://blogs.vmware.com/load-balancing/wp-content/uploads/sites/127/2026/12/Getty-1390128620.jpg?resize=1536,827 1536w, https://blogs.vmware.com/load-balancing/wp-content/uploads/sites/127/2026/12/Getty-1390128620.jpg?resize=2048,1103 2048w, https://blogs.vmware.com/load-balancing/wp-content/uploads/sites/127/2026/12/Getty-1390128620.jpg?resize=600,323 600w" sizes="auto, (max-width: 300px) 100vw, 300px" /></div>
-<p>Microsoft released the December 8 .NET Framework update, and a public proof of concept appeared the same day. Exploitation in the wild was seen on December 9, and CISA added CVE-2026-142748 (NemesIIS) to the KEV catalog that day with a federal deadline of December 12. The flaw was found by Adam Kues of Searchlight Cyber and disclosed jointly with OpenAI on December 2, with OpenAI models assisting the research under a lot of human guidance. If your plan was to test the patch for a week or two first, the attackers did not wait for you.</p>
-<p>In this post we will go through how the exploit chain works, and where Avi WAF or vDefend help protect unpatched workloads (depending on your environment). Both the Avi WAF rules and the vDefend IDPS signatures are available today.</p>
-<p><strong>NOTE</strong>: VMware vDefend and VMware Avi Load Balancer are not impacted by this vulnerability. This post is about using one of these products to protect the Windows and IIS workloads that are exposed to this vulnerability.</p>
-<h2 class="wp-block-heading" id="h-why-practitioners-should-care"><strong>Why practitioners should care</strong></h2>
-<p>Practitioners should care about this critical vulnerability because:</p>
-<ol class="wp-block-list">
-<li><strong>Scope</strong>: Windows IIS, Exchange, RD Web Access, WSUS and many other classic ASP.NET services are vulnerable out of the box, on .NET Framework 3.5 and 4.6.2 through 4.8.1. ASP.NET Core and .NET 5 and later are not affected.&nbsp;</li>
-<li><strong>Severity</strong>: Very high severity, CVSS 9.8. It is a design flaw in ASP.NET rather than memory corruption, so it works reliably.</li>
-<li><strong>Ease of exploit:</strong> All it takes is one unauthenticated GET request, and it works against default settings with the default mitigations on.</li>
-<li><strong>Damage:</strong> Remote code execution (RCE) over the network, running as the application pool account of the IIS site.</li>
-</ol>
-<p>The <a href="https://www.slcyber.io/research/nemesiis-writeup">Searchlight Cyber write-up</a> has the full technical details if you want to go deeper.</p>
-<p>Is it wormable? On paper, yes: the flaw is network reachable, low complexity, needs no authentication or user interaction, and gives the attacker remote code execution. Those of us who remember EternalBlue and WannaCry know the pattern, and it is now playing out. ESET has reported a self-spreading worm, NemesIIS Autohunt, that finds and exploits unpatched IIS servers, and multiple ransomware campaigns are using the flaw as well (CISA flags known ransomware use in the KEV entry). Huntress has counted more than 3,000 compromised servers across roughly 2,900 organizations, mostly carrying miners, remote access tools and webshells delivered through scripted commands. With an estimated 3.7 million potentially vulnerable internet-facing IIS servers, the exposure is huge and the attacks are largely automated.</p>
-<h2 class="wp-block-heading" id="h-how-nemesiis-works"><strong>How NemesIIS Works</strong></h2>
-<p>The chain has three stages, and each one gives you something to detect or block.</p>
-<figure class="wp-block-image size-large"><img fetchpriority="high" decoding="async" height="338" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_fd5e29.jpeg" alt="" class="wp-image-2268" srcset="https://blogs.vmware.com/load-balancing/wp-content/uploads/sites/127/2026/12/image_fd5e29.jpeg 1792w, https://blogs.vmware.com/load-balancing/wp-content/uploads/sites/127/2026/12/image_fd5e29.jpeg?resize=300,99 300w, https://blogs.vmware.com/load-balancing/wp-content/uploads/sites/127/2026/12/image_fd5e29.jpeg?resize=768,254 768w, https://blogs.vmware.com/load-balancing/wp-content/uploads/sites/127/2026/12/image_fd5e29.jpeg?resize=1024,338 1024w, https://blogs.vmware.com/load-balancing/wp-content/uploads/sites/127/2026/12/image_fd5e29.jpeg?resize=1536,507 1536w, https://blogs.vmware.com/load-balancing/wp-content/uploads/sites/127/2026/12/image_fd5e29.jpeg?resize=600,198 600w" sizes="(max-width: 1024px) 100vw, 1024px" /></figure>
-<p class="has-text-align-center"><em>Figure 1: The three stages of the NemesIIS exploit chain</em></p>
-<p>Stage one is a path normalization desync using cookieless sessions. <a href="http://asp.net">ASP.NET</a> can carry a session token in the URL itself, something like /(S(xyz))/ or /(X(A))/. Attackers pair that with repeated /../ segments and backslash tricks in the query string. HTTP.sys and the IIS path sanitization end up disagreeing about what the final path is, and everything else builds on that gap. Three-dot /&#8230;/ traversal with a path padded past 259 characters, combined with a stale-pointer bug in the cookieless rewrite, is what makes the desync reliable.</p>
-<p>Stage two is legacy path handling plus Unicode smuggling. Apps targeting a .NET version older than 4.6.2, or ones that don’t set targetFramework at all (which includes the default IIS site), fall back to legacy path canonicalization via UseLegacyPathHandling. The attacker sends Unicode typographic quotes (U+201C and U+201D) and Unicode line separators (U+2028). Nothing treats them as special on the first parse, so they get through. The VB compiler, however, treats them as real quotes and line breaks.</p>
-<p>Stage three is compiler directive injection. <a href="http://asp.net">ASP.NET</a> generates source code at runtime and compiles it with vbc.exe, because VB is the default for pages that declare no language. The smuggled characters end up in a compiler directive carrying the file name, and they break out of the generated source and the attacker’s code runs inside w3wp.exe.</p>
-<h2 class="wp-block-heading" id="h-lateral-attack-propagation"><strong>Lateral Attack Propagation</strong></h2>
-<p>RCE on an IIS box is usually the foothold, not the goal. The initial target of an attack is almost never the attacker’s real objective, which is why perimeter controls alone aren’t enough.</p>
-<p>A common next step is machineKey harvesting. Attackers go after the machineKey values in the registry and in .config files. That matters even after patching. With a stolen key they can forge signed __VIEWSTATE payloads and get RCE again on a server you thought was fixed.</p>
-<p>Next is pivoting. From that foothold (or from a phishing or VPN compromise) they scan internal subnets on ports 80, 8080 and 8530, which turns up WSUS, SCCM distribution points, AD CS Web Enrollment at /certsrv, and old intranet apps. A lot of these run plain HTTP inside the LAN.</p>
-<p>Then comes privilege escalation and staging. From the IIS APPPOOLDefaultAppPool identity they abuse SeImpersonatePrivilege or steal service account tokens, dump LSASS, and move sideways over SMB and WinRM. Staged archives go out over DNS or HTTPS.</p>
-<h2 class="wp-block-heading" id="h-how-to-protect-your-environment"><strong>How to protect your environment</strong></h2>
-<h2 class="wp-block-heading" id="h-first-find-where-iis-is-running"><strong>First, find where IIS is running</strong></h2>
-<p>You can’t protect what you don’t know exists, and this applies to IIS as much as anything else. Exchange is easy, because everyone knows where it lives. The old intranet app on a VM somebody set up years ago is harder, and that is exactly the kind of box that gets hit.</p>
-<p>vDefend Security Intelligence can help with this part. Security Explorer shows the processes running on your Windows workloads, so you can look for w3wp.exe, the IIS worker process, and build a list of the VMs that are actually serving web content. From there, the flow data tells you who talks to those servers and whether they do it over HTTP or HTTPS. That second part matters more than it sounds. Servers that serve cleartext HTTP are the ones where vDefend IDPS can see the raw exploit URI on the wire with no TLS decryption in the way, and they are also the ones an attacker can reach with a simple request once they are inside the network.</p>
-<div class="wp-block-image">
-<figure class="aligncenter size-full"><img loading="lazy" decoding="async" width="1493" height="385" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_7bb620.jpeg" alt="" class="wp-image-2267" srcset="https://blogs.vmware.com/wp-content/uploads/2026/12/image_7bb620.jpeg 1493w, https://blogs.vmware.com/wp-content/uploads/2026/12/image_7bb620.jpeg?resize=300,77 300w, https://blogs.vmware.com/wp-content/uploads/2026/12/image_7bb620.jpeg?resize=768,198 768w, https://blogs.vmware.com/wp-content/uploads/2026/12/image_7bb620.jpeg?resize=1024,264 1024w, https://blogs.vmware.com/wp-content/uploads/2026/12/image_7bb620.jpeg?resize=600,155 600w" sizes="auto, (max-width: 1493px) 100vw, 1493px" /></figure>
-</div>
-<p class="has-text-align-center"><em>Figure 2: vDefend Security Intelligence Security Explorer showing flows handled by the IIS W3wp.exe process.</em></p>
-<p>Virtual patching means putting a control in front of the vulnerable workload so you can block the exploit now and patch in a proper maintenance window. Where that control is applied depends on how the traffic reaches the server. The next two sections map each option to a traffic pattern, and you do not need to deploy all of them.</p>
-<h2 class="wp-block-heading" id="h-option-1-encrypted-web-applications-with-avi-waf"><strong>Option 1: Encrypted web applications with Avi WAF</strong></h2>
-<p>For public and internal web applications where the traffic is encrypted, Avi WAF is the natural fit because it can decrypt TLS and analyze the complete HTTP request. Avi can then send the traffic to the backend server (IIS) either as plaintext HTTP, or re-encrypted HTTPS.&nbsp; It also suits this flaw, because NemesIIS is code injection at the web layer, and IIS is still a very popular web server. Microsoft has published its own <a href="https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748">upgrade guidance</a> and Azure WAF mitigations, and the same logic applies here.</p>
-<p>Simple regex filters don’t work well for this one. NemesIIS depends on U+201C, U+201D, U+2028 and endless /…/ permutations, so a rule that matches one encoding misses the next. Avi WAF rules normalize and decode paths and query strings so they see what the server would eventually see.</p>
-<p>The Avi WAF rules for CVE-2026-142748 are published and can be picked up in three ways: through the Virtual Patching feed on Avi Pulse, through the download bundle on the Broadcom Support Portal, and through the <a href="https://broadcomcms-software.wolkenservicedesk.com/wolken-support/kbsearch/article?articleNumber=467071">knowledge base article (KB 467071)</a>. Note that accessing the KB requires a user account on the Broadcom Support portal, along with an entitlement to Avi Load Balancer.</p>
-<div class="wp-block-image">
-<figure class="aligncenter size-full"><img loading="lazy" decoding="async" width="904" height="934" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_f72be0.png" alt="" class="wp-image-2263" srcset="https://blogs.vmware.com/wp-content/uploads/2026/12/image_f72be0.png 904w, https://blogs.vmware.com/wp-content/uploads/2026/12/image_f72be0.png?resize=290,300 290w, https://blogs.vmware.com/wp-content/uploads/2026/12/image_f72be0.png?resize=768,793 768w, https://blogs.vmware.com/wp-content/uploads/2026/12/image_f72be0.png?resize=600,620 600w" sizes="auto, (max-width: 904px) 100vw, 904px" /></figure>
-</div>
-<p class="has-text-align-center"><em>Figure 3: Avi WAF virtual patching feed in Avi Pulse showing the CVE-2026-142748 rules</em></p>
-<p>To set it up:</p>
-<ul class="wp-block-list">
-<li><strong>Enable virtual patching in Enforcement mode:</strong> Turn on the CVE-2026-142748 virtual patch rules in <strong>Enforcement</strong> mode (see the KB article for detailed steps) so the WAF policy blocks exploit attempts rather than merely flagging them in detection mode.</li>
-<li><strong>Pair with core rule groups:</strong> Ensure the <strong>Protocol Enforcement</strong> and <strong>Remote Code Execution</strong> rule groups are enabled alongside the NemesIIS virtual patching rules within the same WAF policy.</li>
-<li><strong>Enable IP Reputation and Bot Management (best practice):</strong> Turn on Avi IP Reputation and Bot Management to establish a first line of defense by dropping traffic from potentially compromised or malicious IP endpoints—especially critical since scanning and exploitation began within a day of the patch.</li>
-</ul>
-<h2 class="wp-block-heading" id="h-option-2-east-west-visibility-and-protection-with-vdefend"><strong>Option 2: East-west visibility and protection with vDefend</strong></h2>
-<p>Edge blocking doesn’t help against an attacker who is already inside, and plenty of IIS servers are only reachable internally anyway.</p>
-<p>The list of IIS servers you built in the first step is your starting point here, and the HTTP versus HTTPS split from Security Intelligence tells you which servers fall into which of the next two groups. For unencrypted traffic, such as WSUS on 8530, SCCM on 80 and many line-of-business apps that run plain HTTP inside the network, vDefend Distributed IDPS inspects the raw exploit URIs at the vNIC, with no decryption needed and no change to the network design.</p>
-<p>For encrypted traffic moving between internal segments, such as Exchange, SharePoint and hardened intranet sites, vDefend Gateway Firewall (GFW) with TLS Decryption and IDPS at the Tier-0 and Tier-1 boundaries unmasks the inter-segment payloads so they can be inspected. If you already run NSX Edge nodes you can enable this without changing the architecture. Avi WAF fits web applications where TLS terminates at the load balancer, and the GFW fits encrypted traffic crossing segments. Most environments only need the one or two that match their traffic, not all three.</p>
-<p>The VMware Threat Analysis Unit has released seven IDPS signatures for CVE-2026-142748. The first four (1156830, 1156831, 1156832 and 1156833) came out on December 9, and 1156869, 1156870 and 1156871 followed. Enable them in Detect and Prevent mode and apply them to vulnerable workloads. You can find the details on the vDefend Threat Intelligence portal.</p>
-<div class="wp-block-image">
-<figure class="aligncenter size-large"><img loading="lazy" decoding="async" height="486" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_941628.png" alt="" class="wp-image-2264" srcset="https://blogs.vmware.com/load-balancing/wp-content/uploads/sites/127/2026/12/image_941628.png 2013w, https://blogs.vmware.com/load-balancing/wp-content/uploads/sites/127/2026/12/image_941628.png?resize=300,142 300w, https://blogs.vmware.com/load-balancing/wp-content/uploads/sites/127/2026/12/image_941628.png?resize=768,365 768w, https://blogs.vmware.com/load-balancing/wp-content/uploads/sites/127/2026/12/image_941628.png?resize=1024,486 1024w, https://blogs.vmware.com/load-balancing/wp-content/uploads/sites/127/2026/12/image_941628.png?resize=1536,729 1536w, https://blogs.vmware.com/load-balancing/wp-content/uploads/sites/127/2026/12/image_941628.png?resize=600,285 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /></figure>
-</div>
-<p class="has-text-align-center"><em>Figure 4: vDefend Threat Intelligence portal showing the seven signatures for CVE-2026-142748</em></p>
-<div class="wp-block-image">
-<figure class="aligncenter size-full"><img loading="lazy" decoding="async" width="1021" height="356" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_bf76c0.png" alt="" class="wp-image-2269" srcset="https://blogs.vmware.com/wp-content/uploads/2026/12/image_bf76c0.png 1021w, https://blogs.vmware.com/wp-content/uploads/2026/12/image_bf76c0.png?resize=300,105 300w, https://blogs.vmware.com/wp-content/uploads/2026/12/image_bf76c0.png?resize=768,268 768w, https://blogs.vmware.com/wp-content/uploads/2026/12/image_bf76c0.png?resize=600,209 600w" sizes="auto, (max-width: 1021px) 100vw, 1021px" /></figure>
-</div>
-<p class="has-text-align-center"><em>Figure 5:&nbsp; Distributed IDPS policy in the vDefend UI with the CVE-2026-142748 signatures set to Detect and Prevent</em></p>
-<h2 class="wp-block-heading" id="h-contain-a-box-you-haven-t-patched-yet"><strong>Contain a box you haven’t patched yet</strong></h2>
-<p>Assume an unpatched internal IIS server gets hit. How do we stop the chain above?</p>
-<p>An honest note first: an application that is reachable from the outside world, such as one in a DMZ, is the riskier one and is exactly what micro-segmentation is for. Exchange has to face the internet, so you can’t just wall it off, and there the focus is on the WAF in front and on limiting what a compromised server can reach.</p>
-<p>vDefend Distributed Firewall (DFW) helps in two ways. Restrict outbound connections from IIS and web tiers so a compromised w3wp.exe can’t start SMB (445) or WinRM (5985 and 5986) connections to peer servers. Toward Active Directory, allow only the domain controllers and ports the application needs to authenticate users, and nothing else, so logins keep working. And lock down high-value targets such as WSUS and AD CS so that only authorized management subnets can reach ports 80 and 8530.</p>
-<div class="wp-block-image">
-<figure class="aligncenter size-full"><img loading="lazy" decoding="async" width="1376" height="768" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_723ffe.jpeg" alt="" class="wp-image-2265" srcset="https://blogs.vmware.com/wp-content/uploads/2026/12/image_723ffe.jpeg 1376w, https://blogs.vmware.com/wp-content/uploads/2026/12/image_723ffe.jpeg?resize=300,167 300w, https://blogs.vmware.com/wp-content/uploads/2026/12/image_723ffe.jpeg?resize=768,429 768w, https://blogs.vmware.com/wp-content/uploads/2026/12/image_723ffe.jpeg?resize=1024,572 1024w, https://blogs.vmware.com/wp-content/uploads/2026/12/image_723ffe.jpeg?resize=600,335 600w" sizes="auto, (max-width: 1376px) 100vw, 1376px" /></figure>
-</div>
-<p class="has-text-align-center"><em>Figure 6: Distributed Firewall policy restricting outbound SMB and WinRM from the IIS tier, with AD access limited to the required domain controllers</em></p>
-<p>vDefend Advanced Threat Prevention (ATP) covers what’s left. The built-in network detection and response (NDR) picks up anomalous outbound C2 callbacks, reverse shells, and DNS or HTTPS exfiltration spikes after the initial code execution, and sandboxing handles suspicious payloads.</p>
-<div class="wp-block-image">
-<figure class="aligncenter size-large"><img loading="lazy" decoding="async" height="589" width="1024" src="https://blogs.vmware.com/wp-content/uploads/2026/12/image_de88db.png" alt="" class="wp-image-2270" srcset="https://blogs.vmware.com/load-balancing/wp-content/uploads/sites/127/2026/12/image_de88db.png 1979w, https://blogs.vmware.com/load-balancing/wp-content/uploads/sites/127/2026/12/image_de88db.png?resize=300,173 300w, https://blogs.vmware.com/load-balancing/wp-content/uploads/sites/127/2026/12/image_de88db.png?resize=768,442 768w, https://blogs.vmware.com/load-balancing/wp-content/uploads/sites/127/2026/12/image_de88db.png?resize=1024,589 1024w, https://blogs.vmware.com/load-balancing/wp-content/uploads/sites/127/2026/12/image_de88db.png?resize=1536,883 1536w, https://blogs.vmware.com/load-balancing/wp-content/uploads/sites/127/2026/12/image_de88db.png?resize=600,345 600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /></figure>
-</div>
-<p class="has-text-align-center"><em>Figure 7: vDefend ATP with NDR blueprint showing the detection and correlation of a multi-staged attack involving the use of NemesIIS for initial access as well as lateral movement&nbsp;</em></p>
-<h2 class="wp-block-heading" id="h-checklist"><strong>Checklist</strong></h2>
-<p>If you only have time for a short list, do these in this order.</p>
-<figure class="wp-block-table">
-<table class="has-fixed-layout">
-<tbody>
-<tr>
-<td><strong>Priority</strong></td>
-<td><strong>Control</strong></td>
-<td><strong>Action</strong></td>
-</tr>
-<tr>
-<td>First: find your IIS servers</td>
-<td>vDefend Security Intelligence</td>
-<td>Look for w3wp.exe in Security Explorer and note which servers serve cleartext HTTP.</td>
-</tr>
-<tr>
-<td>Right now: virtual patching</td>
-<td>Avi WAF, GFW IDPS or Distributed IDPS</td>
-<td>Turn on the CVE-2026-142748 rules and signatures in enforcement or blocking mode, using the control that matches your traffic: Avi WAF for encrypted web applications, Gateway Firewall IDPS with TLS Decryption for encrypted traffic between segments, and Distributed IDPS for unencrypted traffic. You do not need all three.</td>
-</tr>
-<tr>
-<td>Next: containment</td>
-<td>vDefend DFW and ATP</td>
-<td>Block outbound SMB and WinRM from IIS tiers, allow only the domain controllers the app needs for AD, and limit inbound access to internal WSUS (8530) and AD CS (80).</td>
-</tr>
-<tr>
-<td>Then: fix the root cause</td>
-<td>Windows and .NET hosts</td>
-<td>Apply the Microsoft December 8, 2026 .NET Framework security update and reboot. Microsoft lists no workaround, so treat the patch as the fix. The .NET update installs separately from the monthly cumulative update.</td>
-</tr>
-<tr>
-<td>Finally: verify</td>
-<td>vDefend NDR and IIS config</td>
-<td>Use vDefend NDR to correlate events and stitch together multi-stage attacks from initial exploitation. Look for unexpected .aspx webshells in folders such as aspnet_client, and rotate the <a href="http://asp.net">ASP.NET</a> machineKey values on any exposed host.</td>
-</tr>
-</tbody>
-</table>
-</figure>
-<h2 class="wp-block-heading" id="h-related-resources"><strong>Related Resources</strong></h2>
-<p><a href="https://broadcomcms-software.wolkenservicedesk.com/wolken-support/kbsearch/article?articleNumber=467071">Avi WAF rules KB 467071</a> | vDefend IDPS signatures: 1156830, 1156831, 1156832, 1156833, 1156869, 1156870, 1156871 |<a href="https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748"> Microsoft guidance for CVE-2026-142748</a> | <a href="https://www.slcyber.io/research/nemesiis">Searchlight Cyber research</a> | <a href="https://www.thezdi.com/blog/2026/12/8/the-december-2026-security-update-review">ZDI December 2026 Security Update Review</a> | <a href="https://thehackernews.com/2026/12/critical-aspnet-nemesiis-flaw-under.html">The Hacker News coverage</a> | <a href="https://nvd.nist.gov/vuln/detail/CVE-2026-142748">NIST CVE entry</a></p>
-<p>The post <a href="https://blogs.vmware.com/load-balancing/2026/12/15/deconstructing-nemesiis-cve-2026-142748-how-the-exploit-works-and-how-to-stop-it-with-avi-waf-and-vdefend/">Deconstructing NemesIIS (CVE-2026-142748): How the Exploit Works and How to Stop It with Avi WAF and vDefend</a> appeared first on <a href="https://blogs.vmware.com/load-balancing">VMware Load Balancing &amp; WAF Blog</a>.</p><p>The post <a href="https://blogs.vmware.com/load-balancing/2026/12/15/deconstructing-nemesiis-cve-2026-142748-how-the-exploit-works-and-how-to-stop-it-with-avi-waf-and-vdefend/">Deconstructing NemesIIS (CVE-2026-142748): How the Exploit Works and How to Stop It with Avi WAF and vDefend</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
-]]></content:encoded>
-					
-		
-		
-		<post-id xmlns="com-wordpress:feed-additions:1">10117355</post-id>	</item>
-		<item>
-		<title>Event-Driven Security Automation: Enhancing Workload Security in the AI Era</title>
-		<link>https://blogs.vmware.com/cloud-foundation/2026/12/15/event-driven-security-automation-enhancing-workload-security-in-the-ai-era/</link>
-		
-		<dc:creator><![CDATA[yoomi hong]]></dc:creator>
-		<pubDate>Tue, 15 Dec 2026 20:59:55 +0000</pubDate>
-				<category><![CDATA[Cloud Infrastructure]]></category>
-		<guid isPermaLink="false">https://blogs.vmware.com/?p=10117325</guid>
-
-					<description><![CDATA[<img width="299" height="166" src="https://blogs.vmware.com/wp-content/uploads/2026/12/Screenshot-2026-12-14-at-6.20.02-PM.png?w=299" class="attachment-large size-large wp-post-image" alt="" decoding="async" loading="lazy" /><p>Attackers now run reconnaissance in seconds, exploit in minutes, and move laterally before anyone detects them. Meanwhile, a security configuration on your workload slips out of place. SSH gets switched on, a sudoers file is edited, or an endpoint detection and response (EDR) agent stops running.&#160; Most teams find these changes at the next scan, &#8230; <a href="https://blogs.vmware.com/cloud-foundation/2026/12/15/event-driven-security-automation-enhancing-workload-security-in-the-ai-era/">Continued</a></p>
-<p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/15/event-driven-security-automation-enhancing-workload-security-in-the-ai-era/">Event-Driven Security Automation: Enhancing Workload Security in the AI Era</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
-]]></description>
-										<content:encoded><![CDATA[<img width="299" height="166" src="https://blogs.vmware.com/wp-content/uploads/2026/12/Screenshot-2026-12-14-at-6.20.02-PM.png?w=299" class="attachment-large size-large wp-post-image" alt="" decoding="async" loading="lazy" /><div><img loading="lazy" width="300" height="166" src="https://blogs.vmware.com/wp-content/uploads/2026/12/Screenshot-2026-12-14-at-6.20.02-PM.png" class="attachment-medium size-medium wp-post-image" alt="" style="margin-bottom: 10px;" decoding="async" srcset="https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Screenshot-2026-12-14-at-6.20.02-PM.png 782w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Screenshot-2026-12-14-at-6.20.02-PM.png?resize=300,166 300w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Screenshot-2026-12-14-at-6.20.02-PM.png?resize=768,426 768w, https://blogs.vmware.com/cloud-foundation/wp-content/uploads/sites/75/2026/12/Screenshot-2026-12-14-at-6.20.02-PM.png?resize=600,333 600w" sizes="auto, (max-width: 300px) 100vw, 300px" /></div>
-<p>Attackers now run reconnaissance in seconds, exploit in minutes, and move laterally before anyone detects them. Meanwhile, a security configuration on your workload slips out of place. SSH gets switched on, a sudoers file is edited, or an endpoint detection and response (EDR) agent stops running.&nbsp;</p>
-<p>Most teams find these changes at the next scan, audit, or scheduled playbook, then queue them as tickets. That process was built for a slower threat, and it is no longer sufficient. The gap between a change and its correction is the window an automated attack needs, and it widens with every workload you add.&nbsp;</p>
-<h2 class="wp-block-heading" id="h-introducing-vmware-salt-security-automation"><strong>Introducing VMware Salt Security Automation</strong></h2>
-<p>To address this critical exposure gap, our team is excited to introduce <strong>VMware Salt Security Automation</strong>. VMware Salt Security Automation brings event-driven security automation to your workloads. It is delivered as an advanced service for VMware Cloud Foundation (VCF), the private cloud platform many of your most critical applications already run on. It detects drift and remediates risks in real-time to secure your workloads against machine-speed threats.&nbsp;&nbsp;</p>
-<h2 class="wp-block-heading" id="h-core-pillars-and-technological-advantages"><strong>Core Pillars and Technological Advantages</strong></h2>
-<p><strong>Continuous and Real-Time Security Enforcement</strong></p>
-<p>VMware Salt Security Automation continuously detects and remediates risks in real-time with event-driven security. A Salt Minion can monitor its host system and detect a security problem or risk in real-time. The Salt Master’s Reactor can then trigger the fix instantly. Monitoring and execution work as one natively integrated solution with built in sensors.&nbsp;&nbsp;</p>
-<p><strong>Automation at Scale</strong></p>
-<p>VMware Salt Security Automation enforces security baselines at enterprise scale with lower operational overhead. Its event-driven architecture operates over an asynchronous push-subscribe message bus (ZeroMQ by default). Rather than the Master opening a new connection to each node for every task, Salt Minions initiate and maintain persistent outbound connections to the Salt Master. When the Master publishes a command to the bus, all targeted Minions receive and execute it in parallel, which allows it to reach thousands of nodes nearly as quickly as a single node.</p>
-<p><strong>Reduced Security Exposure</strong></p>
-<p>VMware Salt Security Automation eliminates the need for inbound SSH access across your fleet, reducing your attack surface and removing the operational overhead of managing SSH keys at scale. Because Salt Minions initiate outbound connections to the Salt Master, managed nodes require no open inbound firewall ports, which centralizes inbound access to just two ports (4505 and 4506) on the Master.</p>
-<h2 class="wp-block-heading" id="h-key-use-cases"><strong>Key Use Cases</strong></h2>
-<p><strong>Real-Time Security Enforcement at Scale</strong></p>
-<p>VMware Salt Security Automation detects and remediates security drift as it happens. Examples include:</p>
-<ul class="wp-block-list">
-<li>Configuration tampering: watch files such as sshd_config and sudoers, then re-apply the approved file state and log the change.</li>
-<li>Forbidden services: stop and disable services such as telnet, FTP, or a rogue SSH daemon.</li>
-<li>Security agents going dark: restart a stopped EDR agent or log forwarder, and alert your security operations team.</li>
-<li>Unapproved processes: alert first, then stop the process after approval.</li>
-<li>Login anomalies: watch the authentication log, notify the security operations center, and lock out accounts if you choose.</li>
-</ul>
-<p><strong>Continuous Compliance and Configuration Management at Scale&nbsp;</strong></p>
-<p>Scan against benchmarks: check workloads against industry benchmarks, such as Center for Internet Security (CIS) and Defense Information Systems Agency Security Technical Implementation Guides (DISA STIGs), or against custom benchmarks. Detect drift and remediate deviations continuously to stay compliant.</p>
-<p>Implement desired-state configuration: define the desired configuration and enforce it everywhere, so new and existing systems match the same baseline.&nbsp;</p>
-<h2 class="wp-block-heading" id="h-defense-in-depth-across-vcf"><strong>Defense in Depth Across VCF</strong></h2>
-<p>VMware Salt Security Automation is designed to work seamlessly alongside the broader security capabilities in VMware Cloud Foundation.&nbsp;</p>
-<ul class="wp-block-list">
-<li><strong>Infrastructure Hardening (VCF):</strong> VCF is hardened out of the box with key capabilities that include centralized identity management, data-at-rest and data-in-transit encryption, live patching, and compliance and configuration management for VCF infrastructure components.</li>
-<li><strong>Infrastructure Security (HyperArmor, Salt Security Automation, VMware Live Recovery):</strong> delivers a continuous chain of defense that protects your hypervisor and workloads against AI-accelerated threats, and helps you recover confidently from sophisticated attacks.</li>
-<li><strong>Zero Trust Lateral Security (vDefend):</strong> delivers strong lateral security with micro-segmentation and advanced threat detection and prevention, which uses deep traffic inspection to block emerging exploits and to deliver network-level virtual patching.</li>
-<li><strong>Web and API Security (Avi): </strong>delivers a unified platform for local and global load balancing, web application and API protection, and Kubernetes ingress and application analytics.</li>
-<li><strong>Open Source Software Supply Chain Security (TrueSource): </strong>delivers a portfolio of commercially supported, verifiably built open-source software for enterprises.</li>
-</ul>
-<h2 class="wp-block-heading" id="h-take-action-reinforce-your-workload-security-posture"><strong>Take Action: Reinforce Your Workload Security Posture</strong></h2>
-<p>Machine-speed threats call for machine-speed response. Evolving cyber threats and mandates demand continuous monitoring and rapid enforcement of security requirements at scale. With VMware Salt Security Automation, that enforcement becomes part of how your private cloud operates. Your baseline stays in place because the platform puts it back, quickly and efficiently.&nbsp;</p>
-<p>Contact your sales representative or partner, and visit our webpage <a href="https://www.vmware.com/products/cloud-infrastructure/advanced-services/salt-security-automation)(">https://www.vmware.com/products/cloud-infrastructure/advanced-services/salt-security-automation</a> to learn more.</p>
-<p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/15/event-driven-security-automation-enhancing-workload-security-in-the-ai-era/">Event-Driven Security Automation: Enhancing Workload Security in the AI Era</a> appeared first on <a href="https://blogs.vmware.com/cloud-foundation">VMware Cloud Foundation (VCF) Blog</a>.</p><p>The post <a href="https://blogs.vmware.com/cloud-foundation/2026/12/15/event-driven-security-automation-enhancing-workload-security-in-the-ai-era/">Event-Driven Security Automation: Enhancing Workload Security in the AI Era</a> appeared first on <a href="https://blogs.vmware.com">VMware Blogs</a>.</p>
-]]></content:encoded>
-					
-		
-		
-		<post-id xmlns="com-wordpress:feed-additions:1">10117325</post-id>	</item>
 	</channel>
 </rss>
