@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Linux News</title><item>
+   <title>GCC 16 To Serve As The Default Compiler In Ubuntu 27.04</title>
+   <link>https://www.phoronix.com/news/Ubuntu-27.04-Default-GCC-16</link>
+   <guid>https://www.phoronix.com/news/Ubuntu-27.04-Default-GCC-16</guid>
+   <description>While for many years it was customary that the Ubuntu xx.10 release would incorporate that year's annual GNU Compiler Collection (GCC) release from earlier in the year, that didn't happen this year. Ubuntu 26.10 stuck to using GCC 15 by default even though GCC 16.1 was out on time this year, etc. But for the Ubuntu 27.04 release in the spring, GCC 16 will now be the default...</description>
+   <pubDate>Fri, 18 Dec 2026 14:00:37 -0500</pubDate>
+   <dc:creator>Michael Larabel</dc:creator>
+  </item><item>
    <title>Snapdragon X2 Linux Seeing Significant Performance Gains With Upcoming Kernel Patches</title>
    <link>https://www.phoronix.com/review/snapdragon-x2-linux-next</link>
    <guid>https://www.phoronix.com/review/snapdragon-x2-linux-next</guid>
@@ -214,13 +221,6 @@
    <guid>https://www.phoronix.com/news/Intel-LASS-KVM-Virtualization</guid>
    <description>The past few years Intel has been working on Linear Address Space Separation (LASS) support for the Linux kernel. LASS finally made it to the mainline kernel in Linux 7.1 while for Linux 7.5, they are extending LASS coverage to KVM virtualization for this security feature...</description>
    <pubDate>Wed, 16 Dec 2026 06:01:48 -0500</pubDate>
-   <dc:creator>Michael Larabel</dc:creator>
-  </item><item>
-   <title>Linux 7.5 Introducing Razer PWM Fan Controller Driver</title>
-   <link>https://www.phoronix.com/news/Razer-PWM-Fan-Linux-Driver</link>
-   <guid>https://www.phoronix.com/news/Razer-PWM-Fan-Linux-Driver</guid>
-   <description>The upcoming Linux 7.5 kernel is set to introduce a Razer PWM PC Fan Controller driver to allow this desktop PC fan controller to be managed under Linux with the typical hardware monitoring (HWMON) Interfaces...</description>
-   <pubDate>Wed, 16 Dec 2026 05:47:27 -0500</pubDate>
    <dc:creator>Michael Larabel</dc:creator>
   </item><item><title>Ubuntu for robotics demo part 2: how to manage robot fleets and updates on Ubuntu</title><link>https://ubuntu.com//blog/ubuntu-for-robotics-demo-part-2-how-to-manage-robot-fleets-and-updates-on-ubuntu</link><description>&lt;p&gt;In Part 1, we went from a clean Ubuntu installation to a working leader-follower teleoperation setup using two SO-101 robotic arms, ROS 2, and two modular snaps (so101-bringup and so101-teleop). Without compiling a single package on the target machine, we stood up the foundation of a reproducible system ready for human-in-the-loop data collection. Getting a [&amp;hellip;]&lt;/p&gt;
 </description><content:encoded>
@@ -865,6 +865,49 @@ apps:
 &lt;p&gt;If you are planning to deploy MAAS in an environment with FIPS requirements, start by reviewing the &lt;a href="https://canonical.com/maas/docs/latest/how-to-guides/enhance-maas-security/"&gt;MAAS security documentation&lt;/a&gt; to understand the prerequisites, supported configurations, and limitations.&lt;/p&gt;
 &lt;p&gt;You can also &lt;a href="https://canonical.com/maas/contact-us"&gt;contact Canonical experts&lt;/a&gt; to discuss your infrastructure security and compliance requirements.&lt;/p&gt;
 </content:encoded><category>FIPS</category><category>MAAS</category><pubDate>Wed, 18 Nov 2026 22:26:26 +0000</pubDate><dc:creator>David Beamonte</dc:creator></item><item>
+        <title>Nocera: BlueZ news 2026</title>
+        <link>https://lwn.net/Articles/1115151/</link>
+        <guid>https://lwn.net/Articles/1115151/</guid>
+        <dc:creator>jzb</dc:creator>
+        <description>&lt;p&gt;Bastien Nocera has written a &lt;a
+href=&quot;https://www.hadess.net/2026/11/bluez-news-2026.html&quot;&gt;blog post&lt;/a&gt; about
+some of the things he's been working on for the &lt;a
+href=&quot;https://bluez.github.io/&quot;&gt;BlueZ&lt;/a&gt; Linux Bluetooth stack, as well as
+what's next. He notes the trouble the project has had with the old .org domain
+for the BlueZ project, working to move to the &lt;a
+href=&quot;https://mesonbuild.com/&quot;&gt;Meson build system&lt;/a&gt;, documentation
+improvements, and looking to integrate Rust code. He also hopes to expand the
+&quot;&lt;q&gt;inner maintainer circle&lt;/q&gt;&quot; of the project:&lt;/p&gt;
+
+&lt;blockquote class=&quot;bq&quot;&gt;
+&lt;p&gt;If your company is a member of the Bluetooth SIG and you have a vested
+interest in bluez, make yourself known on the &lt;a
+href=&quot;https://join.slack.com/t/bluezorg/shared_invite/zt-opurnyz7-QbHRp5mxxezDcQSQrHFybw&quot;&gt;BlueZ
+Slack&lt;/a&gt;. We're also looking to start a separate meeting and discussion channel
+on that same Slack space for core contributors from the community regardless of
+company affiliation or employment status.&lt;/p&gt;
+
+&lt;p&gt;The second one would be to try and modernise our development practices. We've
+had a lot of problems either getting contributions in the first place (setting
+up git-send-email is a bit of a chore, especially if you thought the project's
+presence on GitHub meant you could contribute there) or following-up past the
+first patch submission. It's not uncommon for maintainers to clean up
+contributions before integrating them, but the e-mail review queue makes it more
+difficult to resurface interesting contributions that just need a tiny push
+versus patchsets that require extensive work.&lt;/p&gt;
+
+&lt;p&gt;It's not impossible that we switch bluez (just the user-space side) to a
+forge, likely GitHub because of our use of its security advisory handling. We
+might be able to switch to &lt;a
+href=&quot;https://gitlab.freedesktop.org/&quot;&gt;Freedesktop.org's gitlab instance&lt;/a&gt;,
+bringing us closer to related projects like PipeWire, but we would need a
+long-term sponsor for the CI pipeline machines, so don't hesitate to reach out
+if it's something your company would be interested in providing.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;&lt;/p&gt;</description>
+        <pubDate>Fri, 18 Dec 2026 19:36:24 +0000</pubDate>
+        </item><item>
         <title>[$] Git prepares for its 3.0 release</title>
         <link>https://lwn.net/Articles/1113183/</link>
         <guid>https://lwn.net/Articles/1113183/</guid>
@@ -1113,12 +1156,4 @@ introduces a security restriction on how such programs can be loaded.
 &lt;/p&gt;
 </description>
         <pubDate>Tue, 15 Dec 2026 14:50:44 +0000</pubDate>
-        </item><item>
-        <title>Security updates for Tuesday</title>
-        <link>https://lwn.net/Articles/1114183/</link>
-        <guid>https://lwn.net/Articles/1114183/</guid>
-        <dc:creator>jzb</dc:creator>
-        <description>Security updates have been issued by &lt;b&gt;AlmaLinux&lt;/b&gt; (dbus, grafana, and python-dns), &lt;b&gt;Debian&lt;/b&gt; (gst-plugins-bad1.0 and network-manager-sstp), &lt;b&gt;Fedora&lt;/b&gt; (abrt, baresip, freeipa, libre, libtevent, mariadb-connector-odbc, mediawiki, mingw-expat, mingw-glib2, mingw-LibRaw, mingw-python3, postgresql16-postgis, postgresql17-postgis, postgresql18-postgis, python-lxml-html-clean, python-pycryptodomex, rclone, rust-app-store-connect, rust-apple-flat-package, rust-apple-xar, rust-cpio-archive, rust-cryptographic-message-syntax, rust-x509-certificate, samba, and xen), &lt;b&gt;Mageia&lt;/b&gt; (fltk, fontconfig, freeradius, kernel-linus, mtools, nodejs, perl-Crypt-PasswdMD5, python-certifi, python-urllib3, qtox, rpcbind, tomcat, and wireshark), &lt;b&gt;Oracle&lt;/b&gt; (aspell, dbus, grafana, gstreamer1-plugins-bad-free, gstreamer1-plugins-good, kernel, mariadb:10.11, podman, python-urllib3, ruby:2.5, and unbound), &lt;b&gt;Red Hat&lt;/b&gt; (dbus, dovecot, expat, freeradius, freerdp, gawk, gcc, ghostscript, gnupg2, grafana, gstreamer1-plugins-bad-free, gstreamer1-plugins-good, json-glib, kernel, libfontenc, mariadb:10.11, openssh, osbuild-composer, podman, postgresql:15, postgresql:18, python-dns, python-urllib3, redis:6, rpm, sqlite, unbound, and xorg-x11-server), &lt;b&gt;Slackware&lt;/b&gt; (krb5), &lt;b&gt;SUSE&lt;/b&gt; (alloy, apache2-mod_perl, AppStream, azure-storage-azcopy, busybox, clamav, cloud-init, cockpit, containerd, corosync, crun, cryptsetup, cups, cyrus-sasl, dhcp, diffutils, dpdk, efivar, eog, expat, firefox, gcc13, gdm, gegl, glib-networking, gnutls, google-osconfig-agent, grub2, haproxy, hivex, ImageMagick, iperf, libblockdev, libeot, libgpg-error, libheif, libical, libraw, libselinux, libslirp, libsolv, libzypp, zypper, libvisio, libxml2, libyang, nfs-utils, nodejs20, open-iscsi, open-vm-tools, openssl-3, patch, perl-Net-Server, policycoreutils, poppler, popt, postgresql-jdbc, psqlODBC, python, python-configobj, python-Django, python-dulwich, python-grpcio, python-oauthlib, python-Pillow, python-pyasn1, python-urwid, python3, python3-base, python3-doc, python310, python311, python313, python36, rsyslog, samba, sssd, systemd, terraform-provider-susepubliccloud, tiff, tomcat, xdg-desktop-portal, zchunk, zstd, and zvbi), and &lt;b&gt;Ubuntu&lt;/b&gt; (binutils, cloud-init, game-music-emu, gcc-11, gcc-12, libva, mbedtls, nginx, opencv, puppet, rust-coreutils, uriparser, and wavpack).
-</description>
-        <pubDate>Tue, 15 Dec 2026 14:18:49 +0000</pubDate>
         </item></channel></rss>
