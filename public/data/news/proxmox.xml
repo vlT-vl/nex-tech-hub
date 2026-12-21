@@ -4,14 +4,127 @@
     <language>en-US</language>
     <title>Proxmox Support Forum</title>
     <description>Proxmox Support Forum</description>
-    <pubDate>Sun, 20 Dec 2026 21:25:35 +0000</pubDate>
-    <lastBuildDate>Sun, 20 Dec 2026 21:25:35 +0000</lastBuildDate>
+    <pubDate>Mon, 21 Dec 2026 03:45:20 +0000</pubDate>
+    <lastBuildDate>Mon, 21 Dec 2026 03:45:20 +0000</lastBuildDate>
     <generator>Proxmox Support Forum</generator>
     <link>https://forum.proxmox.com/</link>
     <atom:link rel="self" type="application/rss+xml" href="https://forum.proxmox.com/forums/-/index.rss"/>
     <item>
+      <title>(7.0.14-35) GHES Fatal Hardware Error - Panic with NVIDIA TESLA only</title>
+      <pubDate>Mon, 21 Dec 2026 03:11:15 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/7-0-14-35-ghes-fatal-hardware-error-panic-with-nvidia-tesla-only.188191/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:188191</guid>
+      <author>invalid@example.com (linux)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
+      <dc:creator>linux</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">Hi there,<br />
+<br />
+After updating from v9.2 to v9.3, and kernel from v7.0.14-17 to v7.0.14-35 accordingly, all hosts are OK except for a Dell R640 with NVIDIA TESLA.<br />
+<br />
+It gives this kernel panic screen very early in the file system loading process. Updated system BIOS just in case, no difference.<br />
+<br />
+Pinned the kernel back to v7.0.14-17 and it boots OK. So it may be related to the NVIDIA TESLA perhaps?<br />
+<br />
+Happy to share whatever may assist in tracking down the root cause of the panic.<br />
+<br />
+Many thanks!</div>]]></content:encoded>
+      <slash:comments>2</slash:comments>
+    </item>
+    <item>
+      <title>VM stuck at boot loader after backup in stop mode</title>
+      <pubDate>Mon, 21 Dec 2026 01:01:47 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/vm-stuck-at-boot-loader-after-backup-in-stop-mode.188082/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:188082</guid>
+      <author>invalid@example.com (IsThisThingOn)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
+      <dc:creator>IsThisThingOn</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">So I had this issue and wondered if anybody else expirienced it. <br />
+As of right now, it is a one off, so I currently don&#039;t worry that much. <br />
+<br />
+I have a Windows 11 VM that runs an application. Every day, it gets backuped in stop mode. So the VM is shut down and than started again. <br />
+Today the application did not run so I wondered what happend and saw that it got stuck here:<br />
+<a href="https://forum.proxmox.com/attachments/1797066191025-png.103093/"
+		target="_blank"><img src="https://forum.proxmox.com/data/attachments/102/102789-a43b6104e164512958fbfdb7e269ae2c.jpg?hash=AwdjA2rm7J"
+		srcset="https://forum.proxmox.com/data/attachments/102/2x/102789-a43b6104e164512958fbfdb7e269ae2c.jpg?hash=AwdjA2rm7J 2x"
+		class="bbImage "
+		style=""
+		alt="1797066191025.png"
+		title="1797066191025.png"
+		width="436" height="150" loading="lazy" /></a><br />
+<br />
+No error in the logs. The other VM, also Windows 11, also backup in stop mode, came up fine. <br />
+<br />
+
+	
+	
+
+
+<div class="bbCodeBlock bbCodeBlock--screenLimited bbCodeBlock--code">
+	<div class="bbCodeBlock-title">
+		Code:
+	</div>
+	<div class="bbCodeBlock-content" dir="ltr">
+		<pre class="bbCodeCode" dir="ltr" data-xf-init="code-block" data-lang=""><code>proxmox-ve...</code></pre>
+	</div>
+</div><br />
+<a href="https://forum.proxmox.com/threads/vm-stuck-at-boot-loader-after-backup-in-stop-mode.188082/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>6</slash:comments>
+    </item>
+    <item>
+      <title>PBP: automated restore testing for Proxmox Backup Server (open source, looking for feedback)</title>
+      <pubDate>Sun, 20 Dec 2026 23:12:39 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/pbp-automated-restore-testing-for-proxmox-backup-server-open-source-looking-for-feedback.187301/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:187301</guid>
+      <author>invalid@example.com (wopner)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-backup-installation-and-configuration.24/"><![CDATA[Proxmox Backup: Installation and configuration]]></category>
+      <dc:creator>wopner</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper"><blockquote data-attributes="" data-quote="" data-source=""
+	class="bbCodeBlock bbCodeBlock--expandable bbCodeBlock--quote js-expandWatch">
+	
+	<div class="bbCodeBlock-content">
+		
+		<div class="bbCodeBlock-expandContent js-expandContent ">
+			<i>Note that this repo is synced from a local Gitea repo, upon PR&#039;s. This work is being done by traditionally trained software developers using modern assisted coding practice (AI specification-driven generation, through SpecKit and similar tooling, using Claude Opus and Fable as a first-round reviewer on each PR)</i>
+		</div>
+		<div class="bbCodeBlock-expandLink js-expandLink"><a role="button" tabindex="0">Click to expand...</a></div>
+	</div>
+</blockquote>PBS&#039;s verify job is good at what it does: it proves the backup&#039;s data is intact. What it can&#039;t tell you is whether the guest will actually boot, mount its filesystem...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/pbp-automated-restore-testing-for-proxmox-backup-server-open-source-looking-for-feedback.187301/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>2</slash:comments>
+    </item>
+    <item>
+      <title>windows 11 code 43</title>
+      <pubDate>Sun, 20 Dec 2026 22:27:07 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/windows-11-code-43.188194/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:188194</guid>
+      <author>invalid@example.com (dokisin)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
+      <dc:creator>dokisin</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper"><b>Subject: Intel UHD 730 (8086:a782) full PCI passthrough — Windows 11 Code 43 and missing guest OpRegion initialization</b><br />
+<br />
+I am investigating general Windows graphics hardware acceleration using full Intel integrated GPU passthrough.<br />
+<br />
+System configuration:<br />
+<br />
+<ul>
+<li data-xf-list-type="ul">Intel Core i5-14400</li>
+<li data-xf-list-type="ul">Intel UHD Graphics 730 (8086:a782)</li>
+<li data-xf-list-type="ul">Gigabyte B760I AORUS PRO, BIOS F15</li>
+<li data-xf-list-type="ul">Proxmox VE 9.2.2</li>
+<li data-xf-list-type="ul">Kernel 7.0.2-6-pve</li>
+<li data-xf-list-type="ul">QEMU 11.0.0</li>
+<li data-xf-list-type="ul">Q35 machine type</li>
+<li data-xf-list-type="ul">OVMF 4.2025.05-2</li>
+<li data-xf-list-type="ul">Windows 11 Pro</li>
+<li data-xf-list-type="ul">Intel graphics...</li>
+</ul><br />
+<a href="https://forum.proxmox.com/threads/windows-11-code-43.188194/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>0</slash:comments>
+    </item>
+    <item>
       <title>Windows Server 2025 slower write performance</title>
-      <pubDate>Sun, 20 Dec 2026 20:57:55 +0000</pubDate>
+      <pubDate>Sun, 20 Dec 2026 22:20:46 +0000</pubDate>
       <link>https://forum.proxmox.com/threads/windows-server-2025-slower-write-performance.188192/</link>
       <guid isPermaLink="false">urn:xenforo:thread:188192</guid>
       <author>invalid@example.com (bcnetch)</author>
@@ -33,11 +146,11 @@ Intel Xeon Gold 6326<br />
 Windows Server 2025...<br />
 <br />
 <a href="https://forum.proxmox.com/threads/windows-server-2025-slower-write-performance.188192/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>3</slash:comments>
+      <slash:comments>4</slash:comments>
     </item>
     <item>
       <title>Neue Empfehlung für VirtiIO-Treiber</title>
-      <pubDate>Sun, 20 Dec 2026 20:47:18 +0000</pubDate>
+      <pubDate>Sun, 20 Dec 2026 21:36:34 +0000</pubDate>
       <link>https://forum.proxmox.com/threads/neue-empfehlung-f%C3%BCr-virtiio-treiber.188138/</link>
       <guid isPermaLink="false">urn:xenforo:thread:188138</guid>
       <author>invalid@example.com (GMBauer)</author>
@@ -80,7 +193,7 @@ Aus meiner Sicht ist das relativ wichtig, zumal es keinen Proxmox-Link zu den ak
 Was meint Ihr? Sollte es vielleicht einfach sowas wie einen Button...<br />
 <br />
 <a href="https://forum.proxmox.com/threads/neue-empfehlung-f%C3%BCr-virtiio-treiber.188138/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>17</slash:comments>
+      <slash:comments>19</slash:comments>
     </item>
     <item>
       <title>Handling local captive portal alerts and SMTP notifications on coin-operated Wi-Fi networks</title>
@@ -209,27 +322,6 @@ The issue occurs with both 7.0.14-24-pve and 7.0.14-25-pve. Representative log e
 <br />
 <a href="https://forum.proxmox.com/threads/correctable-pcie-aer-rxerr-on-minisforum-m1-pro-285h-kingston-nvme-with-7-0-14-24-and-25-pve.187165/" class="link link--internal">Read more</a></div>]]></content:encoded>
       <slash:comments>9</slash:comments>
-    </item>
-    <item>
-      <title>(7.0.14-35) GHES Fatal Hardware Error - Panic with NVIDIA TESLA only</title>
-      <pubDate>Sun, 20 Dec 2026 17:13:00 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/7-0-14-35-ghes-fatal-hardware-error-panic-with-nvidia-tesla-only.188191/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:188191</guid>
-      <author>invalid@example.com (linux)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>linux</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">Hi there,<br />
-<br />
-After updating from v9.2 to v9.3, and kernel from v7.0.14-17 to v7.0.14-35 accordingly, all hosts are OK except for a Dell R640 with NVIDIA TESLA.<br />
-<br />
-It gives this kernel panic screen very early in the file system loading process. Updated system BIOS just in case, no difference.<br />
-<br />
-Pinned the kernel back to v7.0.14-17 and it boots OK. So it may be related to the NVIDIA TESLA perhaps?<br />
-<br />
-Happy to share whatever may assist in tracking down the root cause of the panic.<br />
-<br />
-Many thanks!</div>]]></content:encoded>
-      <slash:comments>0</slash:comments>
     </item>
     <item>
       <title>No audio hdmi GPU PassThrought intel n100 arch linux</title>
@@ -450,67 +542,6 @@ Unfortunately, I&#039;m seeing my backup performance is super slow, and I&#039;m
 <br />
 <a href="https://forum.proxmox.com/threads/backup-speed-issues.188163/" class="link link--internal">Read more</a></div>]]></content:encoded>
       <slash:comments>7</slash:comments>
-    </item>
-    <item>
-      <title>PBP: automated restore testing for Proxmox Backup Server (open source, looking for feedback)</title>
-      <pubDate>Sat, 19 Dec 2026 21:18:41 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/pbp-automated-restore-testing-for-proxmox-backup-server-open-source-looking-for-feedback.187301/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:187301</guid>
-      <author>invalid@example.com (wopner)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-backup-installation-and-configuration.24/"><![CDATA[Proxmox Backup: Installation and configuration]]></category>
-      <dc:creator>wopner</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper"><blockquote data-attributes="" data-quote="" data-source=""
-	class="bbCodeBlock bbCodeBlock--expandable bbCodeBlock--quote js-expandWatch">
-	
-	<div class="bbCodeBlock-content">
-		
-		<div class="bbCodeBlock-expandContent js-expandContent ">
-			<i>Note that this repo is synced from a local Gitea repo, upon PR&#039;s. This work is being done by traditionally trained software developers using modern assisted coding practice (AI specification-driven generation, through SpecKit and similar tooling, using Claude Opus and Fable as a first-round reviewer on each PR)</i>
-		</div>
-		<div class="bbCodeBlock-expandLink js-expandLink"><a role="button" tabindex="0">Click to expand...</a></div>
-	</div>
-</blockquote>PBS&#039;s verify job is good at what it does: it proves the backup&#039;s data is intact. What it can&#039;t tell you is whether the guest will actually boot, mount its filesystem...<br />
-<br />
-<a href="https://forum.proxmox.com/threads/pbp-automated-restore-testing-for-proxmox-backup-server-open-source-looking-for-feedback.187301/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>1</slash:comments>
-    </item>
-    <item>
-      <title>KonnDCUI – A Local Management Console for Proxmox VE and Backup Server | A pet project</title>
-      <pubDate>Sat, 19 Dec 2026 20:35:26 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/konndcui-%E2%80%93-a-local-management-console-for-proxmox-ve-and-backup-server-a-pet-project.188186/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:188186</guid>
-      <author>invalid@example.com (Gilberto Ferreira)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>Gilberto Ferreira</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">Hi everyone,<br />
-<br />
-As a long-time Proxmox user and infrastructure consultant, I have always felt that Proxmox VE and Proxmox Backup Server could benefit from a lightweight, interactive management interface directly on the local server console.<br />
-<br />
-With that in mind, I started developing <b>KonnDCUI</b>, an independent, open-source, keyboard-driven console management interface inspired by the convenience of traditional hypervisor management consoles.<br />
-<br />
-<h3 class="bbHeading"><a class="u-anchorTarget" name="-current-features"></a>Current features&#8203;<a class="hoverLink" href="#-current-features" title="Permanent link"></a></h3><ul>
-<li data-xf-list-type="ul">System overview and...</li>
-</ul><br />
-<a href="https://forum.proxmox.com/threads/konndcui-%E2%80%93-a-local-management-console-for-proxmox-ve-and-backup-server-a-pet-project.188186/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>0</slash:comments>
-    </item>
-    <item>
-      <title>Cannot remove or destroy lxc container</title>
-      <pubDate>Sat, 19 Dec 2026 18:11:57 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/cannot-remove-or-destroy-lxc-container.153826/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:153826</guid>
-      <author>invalid@example.com (rahmanarif)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>rahmanarif</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">Greetings,<br />
-<br />
-We have issue with deleting lxc container, we got error &quot;TASK ERROR: rbd error: rbd: error opening image vm-3001-disk-0: (2) No such file or directory&quot;.<br />
-<br />
-Can someone help?<br />
-<br />
-<br />
-Thanks.</div>]]></content:encoded>
-      <slash:comments>19</slash:comments>
     </item>
   </channel>
 </rss>
