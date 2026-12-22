@@ -1,4 +1,106 @@
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Kubernetes Blog</title><link>https://kubernetes.io/</link><description>The Kubernetes blog is used by the project to communicate new features, community reports, and any news that might be relevant to the Kubernetes community.</description><generator>Hugo -- gohugo.io</generator><language>en</language><image><url>https://raw.githubusercontent.com/kubernetes/kubernetes/master/logo/logo.png</url><title>The Kubernetes project logo</title><link>https://kubernetes.io/</link></image><atom:link href="https://kubernetes.io/feed.xml" rel="self" type="application/rss+xml"/><item><title>Kubernetes v1.38: A Better Way to Configure File Owner of Volume Files</title><link>https://kubernetes.io/blog/2026/12/18/kubernetes-v1-38-atomic-write-volume-user-fields-beta/</link><pubDate>Fri, 18 Dec 2026 10:30:00 -0800</pubDate><guid>https://kubernetes.io/blog/2026/12/18/kubernetes-v1-38-atomic-write-volume-user-fields-beta/</guid><description>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Kubernetes Blog</title><link>https://kubernetes.io/</link><description>The Kubernetes blog is used by the project to communicate new features, community reports, and any news that might be relevant to the Kubernetes community.</description><generator>Hugo -- gohugo.io</generator><language>en</language><image><url>https://raw.githubusercontent.com/kubernetes/kubernetes/master/logo/logo.png</url><title>The Kubernetes project logo</title><link>https://kubernetes.io/</link></image><atom:link href="https://kubernetes.io/feed.xml" rel="self" type="application/rss+xml"/><item><title>Kubernetes v1.38: kubectl user preferences (kuberc) are now stable</title><link>https://kubernetes.io/blog/2026/12/21/kubernetes-v1-38-kubectl-kuberc-stable/</link><pubDate>Mon, 21 Dec 2026 10:30:00 -0800</pubDate><guid>https://kubernetes.io/blog/2026/12/21/kubernetes-v1-38-kubectl-kuberc-stable/</guid><description>
+&lt;p>Kubernetes has always been rather strict when it comes to backwards compatibility.
+You can read about it in the &lt;a href="https://kubernetes.io/releases/version-skew-policy/#kubectl">version skew policy&lt;/a>
+or in the &lt;a href="https://kubernetes.io/docs/reference/deprecation-policy/#deprecating-a-flag-or-cli">deprecation policy&lt;/a>.
+On the one hand, this strong guarantee ensures that our users can always rely on
+kubectl's behavior to be consistent across versions. At the same time, this puts
+a lot of pressure on the kubectl maintainers to ensure that this statement remains
+true. Unfortunately, sometimes this means not being able to introduce breaking
+changes, even when they would protect users from unintentional deletions.
+&lt;code>kuberc&lt;/code> solves this by letting each user opt into safer behavior, without breaking
+anyone else's scripts. That's why, on behalf of Kubernetes SIG CLI, I'm excited
+to announce that kubectl user preferences (&lt;code>kuberc&lt;/code>) are graduating to stable
+in the 1.38 release.&lt;/p>
+&lt;p>The functionality of &lt;code>kuberc&lt;/code> can be divided into three main categories:&lt;/p>
+&lt;ol>
+&lt;li>&lt;em>Aliases&lt;/em> let you create shorter alternatives to built-in kubectl commands,
+optionally with preset flags and arguments.&lt;/li>
+&lt;li>&lt;em>Defaults&lt;/em> let you set default values for kubectl flags.&lt;/li>
+&lt;li>&lt;em>Credential plugin policy&lt;/em> controls which credential plugins kubectl may execute.&lt;/li>
+&lt;/ol>
+&lt;h2 id="how-it-works">How it works&lt;a class="td-heading-self-link" href="#how-it-works" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>A full description of this functionality is available &lt;a href="https://kubernetes.io/docs/reference/kubectl/kuberc/">in our official documentation&lt;/a>,
+but this blog post should give you a quick introduction into the land of customizing
+kubectl.&lt;/p>
+&lt;p>&lt;code>kuberc&lt;/code> is a configuration file like any other one you may be familiar with.
+By default, it is located in &lt;code>~/.kube/kuberc&lt;/code> and is loaded by &lt;code>kubectl&lt;/code> during
+every command invocation. You don't need to create it by hand, run &lt;code>kubectl kuberc view&lt;/code>
+and if the file doesn't exist, &lt;code>kubectl&lt;/code> offers to generate one:&lt;/p>
+&lt;div class="alert alert-info" role="note">&lt;h4 class="alert-heading">Note:&lt;/h4>Make sure to use kubectl v1.38 or later.&lt;/div>
+&lt;pre tabindex="0">&lt;code>$ kubectl kuberc view
+kuberc file not found at /home/user/.kube/kuberc
+Would you like to generate a default kuberc file with recommended options? (y/N): y
+Updated /home/user/.kube/kuberc
+&lt;/code>&lt;/pre>&lt;p>Answering &lt;code>y&lt;/code> will create the file with the Kubernetes &lt;a href="https://kubernetes.io/docs/reference/kubectl/kuberc/#suggested-defaults">recommended default options&lt;/a>:&lt;/p>
+&lt;ul>
+&lt;li>&lt;code>apply&lt;/code> commands will use &lt;code>--server-side&lt;/code> by default&lt;/li>
+&lt;li>&lt;code>delete&lt;/code> commands will use &lt;code>--interactive&lt;/code> by default&lt;/li>
+&lt;/ul>
+&lt;p>The &lt;code>kuberc&lt;/code> entry for the above two options is shown below:&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-yaml" data-lang="yaml">&lt;span class="line">&lt;span class="cl">&lt;span class="nt">apiVersion&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">kubectl.config.k8s.io/v1&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w">&lt;/span>&lt;span class="nt">kind&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">Preference&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w">&lt;/span>&lt;span class="nt">defaults&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w">&lt;/span>- &lt;span class="nt">command&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">apply&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">options&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>- &lt;span class="nt">default&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="s2">&amp;#34;true&amp;#34;&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">name&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">server-side&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w">&lt;/span>- &lt;span class="nt">command&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">delete&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">options&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>- &lt;span class="nt">default&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="s2">&amp;#34;true&amp;#34;&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">name&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">interactive&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>You can manage the file either by editing it directly or with the &lt;code>kubectl kuberc&lt;/code>
+command, which has two subcommands: &lt;code>view&lt;/code> shown earlier, which displays the current
+file, and &lt;code>set&lt;/code> which sets values in its sections.&lt;/p>
+&lt;h2 id="aliases">Aliases&lt;a class="td-heading-self-link" href="#aliases" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>Aliases are meant to provide a shorthand for frequently used commands, or allow
+you to customize the behavior of &lt;code>kubectl&lt;/code> commands. For example, you can define
+a shorthand for an extended &lt;code>kubectl get&lt;/code> command like so:&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-bash" data-lang="bash">&lt;span class="line">&lt;span class="cl">kubectl kuberc &lt;span class="nb">set&lt;/span> --section aliases --name gj --command get --option &lt;span class="nv">output&lt;/span>&lt;span class="o">=&lt;/span>json
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>which will result in the following section being added to your &lt;code>kuberc&lt;/code> file:&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-yaml" data-lang="yaml">&lt;span class="line">&lt;span class="cl">&lt;span class="nt">aliases&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w">&lt;/span>- &lt;span class="nt">command&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">get&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">name&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">gj&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">options&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>- &lt;span class="nt">default&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">json&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">name&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">output&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>Now, running &lt;code>kubectl gj&lt;/code> will execute &lt;code>kubectl get&lt;/code> with &lt;code>output=json&lt;/code> as the default.&lt;/p>
+&lt;h2 id="defaults">Defaults&lt;a class="td-heading-self-link" href="#defaults" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>The defaults section was populated earlier when I showed an example of running
+&lt;code>kubectl kuberc view&lt;/code>. It currently contains two default values: &lt;code>--server-side=true&lt;/code>
+for &lt;code>kubectl apply&lt;/code> and &lt;code>--interactive=true&lt;/code> for &lt;code>kubectl delete&lt;/code>. As before, you
+can adjust other commands by running &lt;code>kubectl kuberc set&lt;/code>. Equivalent &lt;code>kubectl kuberc set&lt;/code>
+commands for setting these two defaults would look like:&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-bash" data-lang="bash">&lt;span class="line">&lt;span class="cl">kubectl kuberc &lt;span class="nb">set&lt;/span> --section defaults --command apply --option server-side&lt;span class="o">=&lt;/span>&lt;span class="nb">true&lt;/span>
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-bash" data-lang="bash">&lt;span class="line">&lt;span class="cl">kubectl kuberc &lt;span class="nb">set&lt;/span> --section defaults --command delete --option &lt;span class="nv">interactive&lt;/span>&lt;span class="o">=&lt;/span>&lt;span class="nb">true&lt;/span>
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;h2 id="credential-plugin-policy">Credential Plugin Policy&lt;a class="td-heading-self-link" href="#credential-plugin-policy" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>&lt;a href="https://kubernetes.io/docs/reference/access-authn-authz/authentication/#client-go-credential-plugins">Credential Plugins&lt;/a>
+allow users to execute binaries responsible for acquiring credentials to authenticate
+the client to the cluster. Unfortunately, this mechanism provides no way to restrict
+which binaries can be executed. That is why &lt;a href="https://www.kubernetes.dev/community/community-groups/sigs/cli/">SIG CLI&lt;/a>
+in cooperation with &lt;a href="https://git.k8s.io/community/sig-auth">SIG Auth&lt;/a> decided to
+let users restrict which binaries can run as credential plugins.&lt;/p>
+&lt;p>The simplest option, and &lt;a href="https://kubernetes.io/docs/reference/kubectl/kuberc/#credential-plugin-policy">recommended&lt;/a>,
+is the &lt;code>DenyAll&lt;/code> policy, which prevents all exec plugins from running:&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-bash" data-lang="bash">&lt;span class="line">&lt;span class="cl">kubectl kuberc &lt;span class="nb">set&lt;/span> --section credentialplugin --policy DenyAll
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>is equivalent to the following &lt;code>kuberc&lt;/code> entry:&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-yaml" data-lang="yaml">&lt;span class="line">&lt;span class="cl">&lt;span class="nt">credentialPluginPolicy&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">DenyAll&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>Users can pick one of the three available policies:&lt;/p>
+&lt;ul>
+&lt;li>&lt;code>AllowAll&lt;/code> - no restrictions on which binaries are allowed to run. This is the
+default, for backwards compatibility.&lt;/li>
+&lt;li>&lt;code>DenyAll&lt;/code> - no binaries may run as credential plugins.&lt;/li>
+&lt;li>&lt;code>Allowlist&lt;/code> - only binaries on an explicit list may run as credential plugins.&lt;/li>
+&lt;/ul>
+&lt;p>All the information you need to get going is available in &lt;a href="https://kubernetes.io/docs/reference/kubectl/kuberc/#credential-plugin-policy">our official documentation&lt;/a>.&lt;/p>
+&lt;h2 id="debugging">Debugging&lt;a class="td-heading-self-link" href="#debugging" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>Whenever you're in doubt, feel free to run &lt;code>kubectl&lt;/code> with increased verbosity.
+At &lt;code>-v=5&lt;/code>, you should get all the debugging information this feature provides,
+which will be crucial when reporting issues.&lt;/p>
+&lt;h2 id="what-s-next">What's next&lt;a class="td-heading-self-link" href="#what-s-next" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>I hope that &lt;code>kubectl&lt;/code> user preferences will open up new possibilities for Kubernetes
+and its users. There are many more tweaks and options to customize your &lt;code>kubectl&lt;/code>
+experience, but we couldn't cover all of them in this short post. You can learn
+more about them in the official &lt;a href="https://kubernetes.io/docs/reference/kubectl/kuberc/">kuberc documentation&lt;/a>.&lt;/p>
+&lt;h2 id="get-involved">Get involved&lt;a class="td-heading-self-link" href="#get-involved" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>Kubectl user preferences have graduated as a stable feature, but that doesn't mean
+we are done. We'd love to hear what other problems you would like to see solved.
+Feel free to join the &lt;a href="https://kubernetes.slack.com/archives/C2GL57FJ4">SIG CLI slack channel&lt;/a>,
+or open an issue in the &lt;a href="https://git.k8s.io/kubectl/">kubectl repository&lt;/a>.
+You can also join our &lt;a href="https://www.kubernetes.dev/community/community-groups/sigs/cli/#meetings">community meetings&lt;/a>,
+held every other Wednesday, and share your stories with us.&lt;/p></description></item><item><title>Kubernetes v1.38: A Better Way to Configure File Owner of Volume Files</title><link>https://kubernetes.io/blog/2026/12/18/kubernetes-v1-38-atomic-write-volume-user-fields-beta/</link><pubDate>Fri, 18 Dec 2026 10:30:00 -0800</pubDate><guid>https://kubernetes.io/blog/2026/12/18/kubernetes-v1-38-atomic-write-volume-user-fields-beta/</guid><description>
 &lt;p>With the recent release Kubernetes v1.38, file user ownership (UID) fields for &lt;code>configMap&lt;/code>, &lt;code>secret&lt;/code>, &lt;code>downwardAPI&lt;/code>
 and &lt;code>projected&lt;/code> volumes were promoted to beta.&lt;/p>
 &lt;p>This feature is enabled by default via the &lt;code>AtomicWriteVolumeUserFields&lt;/code> feature gate.&lt;/p>
@@ -8168,67 +8270,4 @@ route_controller_route_sync_total 2
 &lt;li>The &lt;a href="https://kep.k8s.io/5237">KEP-5237 issue&lt;/a> on GitHub&lt;/li>
 &lt;li>The &lt;a href="https://github.com/kubernetes/community/tree/05223ecbd2d6f960edb40684dc83d053d49f8b68/sig-cloud-provider">SIG Cloud Provider community page&lt;/a> for other communication channels&lt;/li>
 &lt;/ul>
-&lt;h2 id="how-can-i-learn-more">How can I learn more?&lt;a class="td-heading-self-link" href="#how-can-i-learn-more" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>For more details, refer to &lt;a href="https://kep.k8s.io/5237">KEP-5237&lt;/a>.&lt;/p></description></item><item><title>Kubernetes v1.36: Mixed Version Proxy Graduates to Beta</title><link>https://kubernetes.io/blog/2026/05/15/kubernetes-1-36-feature-mixed-version-proxy-beta/</link><pubDate>Fri, 15 May 2026 10:00:00 -0800</pubDate><guid>https://kubernetes.io/blog/2026/05/15/kubernetes-1-36-feature-mixed-version-proxy-beta/</guid><description>
-&lt;p>Back in Kubernetes 1.28, we introduced the &lt;code>Mixed Version Proxy (MVP)&lt;/code> as an Alpha feature (under the feature gate &lt;code>UnknownVersionInteroperabilityProxy&lt;/code>) in a &lt;a href="https://kubernetes.io/blog/2023/08/28/kubernetes-1-28-feature-mixed-version-proxy-alpha/">previous blog post&lt;/a>. The goal was simple but critical: make cluster upgrades safer by ensuring that requests for resources not yet known to an older API server are correctly routed to a newer peer API server, instead of returning an incorrect &lt;code>404 Not Found&lt;/code>.&lt;/p>
-&lt;p>We are excited to announce that the Mixed Version Proxy is moving to Beta in Kubernetes 1.36 and will be enabled by default! The feature has evolved significantly since its initial release, addressing key gaps and modernizing its architecture.&lt;/p>
-&lt;p>Here is a look at how the feature has evolved and what you need to know to leverage it in your clusters.&lt;/p>
-&lt;h2 id="what-problem-are-we-solving">What problem are we solving?&lt;a class="td-heading-self-link" href="#what-problem-are-we-solving" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>In a highly available control plane undergoing an upgrade, you often have API servers running different versions. These servers might serve different sets of APIs (Groups, Versions, Resources).
-Without MVP, if a client request lands on an API server that does not serve the requested resource (e.g., a new API version introduced in the upgrade), that server returns a &lt;code>404 Not Found&lt;/code>. This is technically incorrect because the resource is available in the cluster, just not on that specific server. This can lead to serious side effects, such as mistaken garbage collection or blocked namespace deletions.
-MVP solves this by proxying the request to a peer API server that can serve it.&lt;/p>
-&lt;pre class="mermaid">
-sequenceDiagram
-participant Client
-participant API_Server_A as API Server A (Older/Different)
-participant API_Server_B as API Server B (Newer/Capable)
-Client->>API_Server_A: 1. Request for Resource (e.g., v2)
-Note over API_Server_A: Determines it cannot serve locally
-API_Server_A->>API_Server_A: 2. Looks up capable peer in Discovery Cache
-API_Server_A->>API_Server_B: 3. Proxies request (adds x-kubernetes-peer-proxied header)
-API_Server_B->>API_Server_B: 4. Processes request locally
-API_Server_B-->>API_Server_A: 5. Returns Response
-API_Server_A-->>Client: 6. Forwards Response
-&lt;/pre>
-&lt;h2 id="how-has-it-evolved-since-1-28">How has it evolved since 1.28&lt;a class="td-heading-self-link" href="#how-has-it-evolved-since-1-28" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>The initial Alpha implementation was a great proof of concept, but it had some limitations and relied on older mechanisms. Here is how we have modernized it for Beta:&lt;/p>
-&lt;ol>
-&lt;li>
-&lt;p>From StorageVersion API to Aggregated Discovery
-In the Alpha version, API servers relied on the &lt;code>StorageVersion API&lt;/code> to figure out which peers served which resources. While functional, this approach had a significant limitation: the &lt;code>StorageVersion API&lt;/code> is not yet supported for CRDs and aggregated APIs.
-For Beta, we have replaced the reliance on &lt;code>StorageVersion API&lt;/code> calls with the use of &lt;code>Aggregated Discovery&lt;/code>. API servers now use the aggregated discovery data to dynamically understand the capabilities of their peers.&lt;/p>
-&lt;/li>
-&lt;li>
-&lt;p>The Missing Piece: Peer-Aggregated Discovery
-The &lt;a href="https://kubernetes.io/blog/2023/08/28/kubernetes-1-28-feature-mixed-version-proxy-alpha/">1.28 blog post&lt;/a> noted a significant gap: while we could proxy resource requests, discovery requests still only showed what the local API server knew about.
-In 1.36, we have added &lt;code>Peer-Aggregated Discovery&lt;/code> support! Now, when a client performs discovery (e.g., listing available APIs), the API server merges its local view with the discovery data from all active peers. This provides clients with a complete, unified view of all APIs available across the entire cluster, regardless of which API server they connected to.&lt;/p>
-&lt;/li>
-&lt;/ol>
-&lt;pre class="mermaid">
-sequenceDiagram
-participant Client
-participant API_Server_A as API Server A
-participant API_Server_B as API Server B
-Client->>API_Server_A: 1. Request Discovery Document
-API_Server_A->>API_Server_A: 2. Gets Local APIs
-API_Server_A->>API_Server_B: 3. Gets Peer APIs (Cached or Direct)
-API_Server_A->>API_Server_A: 4. Merges and sorts lists deterministically
-API_Server_A-->>Client: 5. Returns Unified Discovery Document
-&lt;/pre>
-&lt;p>While peer-aggregated discovery will be the default behavior (note that peer-aggregated discovery is enabled if the &lt;code>--peer-ca-file&lt;/code> flag is set, otherwise the server will fallback to showing only its local APIs), there may be cases where you need to inspect only the resources served by the specific API server you are connected to. You can request this non-aggregated view by including the &lt;code>profile=nopeer&lt;/code> parameter in your request's &lt;code>Accept&lt;/code> header (e.g., &lt;code>Accept: application/json;g=apidiscovery.k8s.io;v=v2;as=APIGroupDiscoveryList;profile=nopeer&lt;/code>).&lt;/p>
-&lt;h2 id="required-configuration">Required configuration&lt;a class="td-heading-self-link" href="#required-configuration" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>While the feature gate will be enabled by default, it requires certain flags to be set to allow for secure communication between peer API servers. To function correctly, make sure your API server is configured with the following flags:&lt;/p>
-&lt;ul>
-&lt;li>&lt;code>--feature-gates=UnknownVersionInteroperabilityProxy=true&lt;/code>: This will be default in 1.36, but it is good to verify&lt;/li>
-&lt;li>&lt;code>--peer-ca-file=&amp;lt;path-to-ca&amp;gt;&lt;/code>: [CRITICAL] This is a required flag. You must provide the CA bundle that the source API server will use to authenticate the serving certificates of destination peer API servers. Without this, proxying will fail due to TLS verification errors.&lt;/li>
-&lt;li>&lt;code>--peer-advertise-ip&lt;/code> and &lt;code>--peer-advertise-port&lt;/code>: These flags are used to set the network address that peers should use to reach this API server. If unset, the values from &lt;code>--advertise-address&lt;/code> or &lt;code>--bind-address&lt;/code> are used. If you have complex network topologies where API servers communicate over a specific internal interface, setting these flags explicitly is highly recommended.&lt;/li>
-&lt;/ul>
-&lt;h3 id="configuring-with-kubeadm">Configuring with &lt;code>kubeadm&lt;/code>&lt;a class="td-heading-self-link" href="#configuring-with-kubeadm" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>If you manage your cluster with &lt;code>kubeadm&lt;/code>, you can configure these flags in your &lt;code>ClusterConfiguration&lt;/code> file:&lt;/p>
-&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-yaml" data-lang="yaml">&lt;span class="line">&lt;span class="cl">&lt;span class="nt">apiVersion&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">kubeadm.k8s.io/v1beta4&lt;/span>&lt;span class="w">
-&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w">&lt;/span>&lt;span class="nt">kind&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">ClusterConfiguration&lt;/span>&lt;span class="w">
-&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w">&lt;/span>&lt;span class="nt">apiServer&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
-&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">extraArgs&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
-&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">peer-ca-file&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="s2">&amp;#34;/etc/kubernetes/pki/ca.crt&amp;#34;&lt;/span>&lt;span class="w">
-&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="c"># peer-advertise-ip and port if needed&lt;/span>&lt;span class="w">
-&lt;/span>&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;h2 id="call-to-action">Call to action&lt;a class="td-heading-self-link" href="#call-to-action" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>If you are running multi-master clusters and upgrading them regularly, the Mixed Version Proxy is a major safety improvement. With it becoming default in 1.36, we encourage you to:&lt;/p>
-&lt;ol>
-&lt;li>Review your API server flags to ensure &lt;code>--peer-ca-file&lt;/code> is set properly.&lt;/li>
-&lt;li>Test the feature in your staging environments as you prepare for the 1.36 upgrade.&lt;/li>
-&lt;li>Provide feedback to SIG API Machinery (&lt;a href="https://kubernetes.slack.com/messages/sig-api-machinery/">Slack&lt;/a>, &lt;a href="https://groups.google.com/g/kubernetes-sig-api-machinery">mailing list&lt;/a>, or by &lt;a href="https://github.com/kubernetes/community/tree/master/sig-api-machinery#meetings">attending SIG API Machinery meetings&lt;/a>) on your experience.&lt;/li>
-&lt;/ol></description></item></channel></rss>
+&lt;h2 id="how-can-i-learn-more">How can I learn more?&lt;a class="td-heading-self-link" href="#how-can-i-learn-more" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>For more details, refer to &lt;a href="https://kep.k8s.io/5237">KEP-5237&lt;/a>.&lt;/p></description></item></channel></rss>
