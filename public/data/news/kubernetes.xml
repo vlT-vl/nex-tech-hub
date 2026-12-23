@@ -1,4 +1,186 @@
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Kubernetes Blog</title><link>https://kubernetes.io/</link><description>The Kubernetes blog is used by the project to communicate new features, community reports, and any news that might be relevant to the Kubernetes community.</description><generator>Hugo -- gohugo.io</generator><language>en</language><image><url>https://raw.githubusercontent.com/kubernetes/kubernetes/master/logo/logo.png</url><title>The Kubernetes project logo</title><link>https://kubernetes.io/</link></image><atom:link href="https://kubernetes.io/feed.xml" rel="self" type="application/rss+xml"/><item><title>Kubernetes v1.38: kubectl user preferences (kuberc) are now stable</title><link>https://kubernetes.io/blog/2026/12/21/kubernetes-v1-38-kubectl-kuberc-stable/</link><pubDate>Mon, 21 Dec 2026 10:30:00 -0800</pubDate><guid>https://kubernetes.io/blog/2026/12/21/kubernetes-v1-38-kubectl-kuberc-stable/</guid><description>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Kubernetes Blog</title><link>https://kubernetes.io/</link><description>The Kubernetes blog is used by the project to communicate new features, community reports, and any news that might be relevant to the Kubernetes community.</description><generator>Hugo -- gohugo.io</generator><language>en</language><image><url>https://raw.githubusercontent.com/kubernetes/kubernetes/master/logo/logo.png</url><title>The Kubernetes project logo</title><link>https://kubernetes.io/</link></image><atom:link href="https://kubernetes.io/feed.xml" rel="self" type="application/rss+xml"/><item><title>Kubernetes v1.38: Seccomp profiles from OCI registries (alpha)</title><link>https://kubernetes.io/blog/2026/12/22/kubernetes-v1-38-seccomp-profiles-from-oci-registries-alpha/</link><pubDate>Tue, 22 Dec 2026 10:30:00 -0800</pubDate><guid>https://kubernetes.io/blog/2026/12/22/kubernetes-v1-38-seccomp-profiles-from-oci-registries-alpha/</guid><description>
+&lt;p>A &lt;a href="https://kubernetes.io/docs/tutorials/security/seccomp/">seccomp&lt;/a> profile restricts which system
+calls a container can make. Kubernetes v1.38 lets a Pod pull its seccomp profile
+from an OCI registry, the same way it pulls its container images. With the
+alpha &lt;code>SecurityProfileOCI&lt;/code>
+&lt;a href="https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/#SecurityProfileOCI">feature gate&lt;/a>
+enabled, you set the &lt;code>type&lt;/code> of the
+&lt;a href="https://kubernetes.io/docs/reference/kubernetes-api/core/pod-v1/#SeccompProfile">&lt;code>seccompProfile&lt;/code>&lt;/a>
+to &lt;code>OCI&lt;/code> and point &lt;code>oci.ref&lt;/code> at a profile that you published to a registry. The
+container runtime merges the pulled profile with a base profile on the node, so
+a profile from a registry can make a workload stricter, but never looser.&lt;/p>
+&lt;p>The feature needs support in the container runtime. &lt;a href="https://cri-o.io/">CRI-O&lt;/a>
+supports it starting with v1.38, and &lt;a href="https://containerd.io/">containerd&lt;/a>
+support is in progress (see
+&lt;a href="#container-runtime-support">container runtime support&lt;/a>).&lt;/p>
+&lt;h2 id="why-pull-seccomp-profiles-from-a-registry">Why pull seccomp profiles from a registry?&lt;a class="td-heading-self-link" href="#why-pull-seccomp-profiles-from-a-registry" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>A &lt;code>Localhost&lt;/code> seccomp profile has to exist as a file on every node that might
+run the Pod. Getting it there means baking it into the node image, copying it
+with a privileged DaemonSet, or running the
+&lt;a href="https://github.com/kubernetes-sigs/security-profiles-operator">Security Profiles Operator&lt;/a>
+to sync it. In each case, the profile lives apart from the workload that needs
+it. It ships on a different schedule than the application, and on a node that
+misses the file, the container cannot start.&lt;/p>
+&lt;p>Registries already solve this problem for images. A profile in a registry sits
+next to the application images, gets versioned, can be signed and mirrored with
+the same tools, and is pulled with the same credentials. Because the reference
+is pinned by digest, the Pod spec names exactly one profile, and that profile
+changes only when you change the reference.&lt;/p>
+&lt;h2 id="how-it-works">How it works&lt;a class="td-heading-self-link" href="#how-it-works" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>A Pod or a container references the profile like this:&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-yaml" data-lang="yaml">&lt;span class="line">&lt;span class="cl">&lt;span class="nt">securityContext&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">seccompProfile&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">type&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">OCI&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">oci&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">ref&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">registry.example.com/profiles/app@sha256:&amp;lt;digest&amp;gt;&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>The &lt;code>oci.ref&lt;/code> field must name the registry and be pinned by a &lt;code>sha256&lt;/code>,
+&lt;code>sha384&lt;/code> or &lt;code>sha512&lt;/code> digest. The API server rejects tags and references
+without a registry.&lt;/p>
+&lt;p>Before the kubelet creates the Pod sandbox, it asks the container runtime to
+pull every referenced profile through a new CRI call, &lt;code>PullSecurityProfile&lt;/code>,
+with the same credentials it uses for the Pod's images: image pull secrets, the
+service account, and credential provider plugins. Profile pulls use a queue of
+their own with the image puller's parallel-pull limit, so checking for a
+profile that is already on the node never waits behind a large image download.
+The kubelet records a &lt;code>SecurityProfilePulled&lt;/code> event whenever it actually
+fetches a profile, and the &lt;code>kubelet_security_profile_pull_duration_seconds&lt;/code>
+histogram, labeled by whether the runtime served the profile from its store and
+by the result, shows on each node that has the feature enabled how often the
+feature is used and why pulls fail.&lt;/p>
+&lt;p>If a pull fails, the Pod stays &lt;code>Pending&lt;/code> with a &lt;code>SecurityProfilePullFailed&lt;/code>
+event, and the kubelet retries with backoff, as for images. If the runtime
+rejects the artifact, because it is not a seccomp profile, is too large or has
+invalid content, retrying cannot help, and the Pod fails with the reason
+&lt;code>SecurityProfileRejected&lt;/code>. Once a Pod has started, the kubelet pulls a
+container's profile again right before it creates the container, for example
+on a restart. A failure then holds back only that container, and the rest of
+the Pod keeps running.&lt;/p>
+&lt;p>The runtime does not load the pulled profile as is. It merges the profile with
+a base profile by intersection: an operation is allowed only if both profiles
+allow it. The base is the runtime's default seccomp profile, or a baseline that
+the node administrator configured in the runtime. You can also set
+&lt;code>oci.baseProfile&lt;/code> to a &lt;code>Localhost&lt;/code> profile on the node, which then takes the
+place of the default, or to &lt;code>RuntimeDefault&lt;/code> to select the default explicitly:&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-yaml" data-lang="yaml">&lt;span class="line">&lt;span class="cl">&lt;span class="nt">securityContext&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">seccompProfile&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">type&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">OCI&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">oci&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">ref&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">registry.example.com/profiles/app@sha256:&amp;lt;digest&amp;gt;&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">baseProfile&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">type&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">Localhost&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">localhostProfile&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">profiles/audit.json&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>A &lt;code>Localhost&lt;/code> base can be looser than the runtime default, but it is a file
+that the node administrator installed, so it grants nothing that
+&lt;code>type: Localhost&lt;/code> does not grant already. To require a specific base for some
+workloads, use an admission policy, for example a
+&lt;a href="https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/">ValidatingAdmissionPolicy&lt;/a>.&lt;/p>
+&lt;p>CRI-O merges with the
+&lt;a href="https://github.com/kubernetes-sigs/security-profiles-merger">security-profiles-merger&lt;/a>
+library, which other runtimes can use as well, so that they agree on what the
+effective profile is. CRI-O also logs a &lt;code>SecurityProfileMergeConstrained&lt;/code>
+warning that names what the base took away from the pulled profile, and counts
+these merges in its
+&lt;code>container_runtime_crio_security_profile_merges_constrained_total&lt;/code> metric.&lt;/p>
+&lt;p>The kubelet also cleans up. It removes pulled profiles that no Pod on the node
+has referenced for longer than the
+&lt;a href="https://kubernetes.io/docs/reference/config-api/kubelet-config.v1beta1/#kubelet-config-k8s-io-v1beta1-KubeletConfiguration">&lt;code>imageMaximumGCAge&lt;/code>&lt;/a>
+of its configuration. As for images, the default of zero turns this off.&lt;/p>
+&lt;h2 id="scheduling-onto-capable-nodes">Scheduling onto capable nodes&lt;a class="td-heading-self-link" href="#scheduling-onto-capable-nodes" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>Not every node can pull seccomp profiles. A node declares the
+&lt;code>SecurityProfileOCI&lt;/code> feature through
+&lt;a href="https://kubernetes.io/docs/concepts/scheduling-eviction/node-declared-features/">Node Declared Features&lt;/a>
+only when the feature gate is enabled on its kubelet and its container runtime
+reports support. The scheduler places Pods that use &lt;code>type: OCI&lt;/code> only on such
+nodes. If no node qualifies, the Pod stays &lt;code>Pending&lt;/code>.&lt;/p>
+&lt;p>A Pod bound to a node directly with &lt;code>nodeName&lt;/code> skips the scheduler. A v1.38
+kubelet rejects it if the node cannot run it: with the reason
+&lt;code>SecurityProfileOCIUnsupported&lt;/code> if the container runtime lacks support, or
+&lt;code>PodFeatureUnsupported&lt;/code> if the feature gate is off on that kubelet. Older
+kubelets do not reject it (see &lt;a href="#limitations-of-the-alpha">limitations&lt;/a>).&lt;/p>
+&lt;h2 id="trying-it-out">Trying it out&lt;a class="td-heading-self-link" href="#trying-it-out" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>You need the &lt;code>SecurityProfileOCI&lt;/code> feature gate enabled on the API server and on
+the kubelet, and a container runtime that supports the feature (see
+&lt;a href="#container-runtime-support">container runtime support&lt;/a>).&lt;/p>
+&lt;p>The Security Profiles Operator publishes test profiles on &lt;code>registry.k8s.io&lt;/code>.
+One of them denies &lt;code>chmod&lt;/code> and allows everything else:&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-yaml" data-lang="yaml">&lt;span class="line">&lt;span class="cl">&lt;span class="nt">apiVersion&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">v1&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w">&lt;/span>&lt;span class="nt">kind&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">Pod&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w">&lt;/span>&lt;span class="nt">metadata&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">name&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">deny-chmod&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w">&lt;/span>&lt;span class="nt">spec&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">restartPolicy&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">Never&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">securityContext&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">seccompProfile&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">type&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">OCI&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">oci&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">ref&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">registry.k8s.io/security-profiles-operator/seccomp-test-profiles@sha256:9b9d6cb98e5c58448c341628db6b20e7c4866abc53fbd5e1f5a938739b26fbe6&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">containers&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>- &lt;span class="nt">name&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">test&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">image&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">registry.k8s.io/e2e-test-images/busybox:1.37.0-2&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">command&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>- &lt;span class="l">sh&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>- -&lt;span class="l">c&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>- &lt;span class="l">touch /tmp/file &amp;amp;&amp;amp; if chmod 600 /tmp/file; then echo allowed; else echo denied; fi&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>Once the Pod has completed, &lt;code>kubectl logs deny-chmod&lt;/code> prints &lt;code>denied&lt;/code>. If the
+node did not have the profile yet, &lt;code>kubectl events --for pod/deny-chmod&lt;/code> also
+shows the &lt;code>SecurityProfilePulled&lt;/code> event.&lt;/p>
+&lt;p>To publish a profile of your own, push it as an OCI artifact whose only layer is
+the profile in the JSON format of the &lt;code>linux.seccomp&lt;/code> section of the
+&lt;a href="https://github.com/opencontainers/runtime-spec/blob/main/config-linux.md#seccomp">OCI runtime specification&lt;/a>,
+with the config media type &lt;code>application/vnd.cncf.seccomp-profile.config.v1+json&lt;/code>.
+With &lt;a href="https://oras.land/">ORAS&lt;/a>, that looks like this:&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-shell" data-lang="shell">&lt;span class="line">&lt;span class="cl">oras push --image-spec v1.0 registry.example.com/profiles/app:v1 &lt;span class="se">\
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="se">&lt;/span> --config /dev/null:application/vnd.cncf.seccomp-profile.config.v1+json &lt;span class="se">\
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="se">&lt;/span> profile.json:application/json
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>ORAS prints the digest of the pushed artifact, which goes into &lt;code>oci.ref&lt;/code>.
+&lt;code>spoc push&lt;/code> of the Security Profiles Operator produces the same format for a
+profile in that JSON format.&lt;/p>
+&lt;h2 id="limitations-of-the-alpha">Limitations of the alpha&lt;a class="td-heading-self-link" href="#limitations-of-the-alpha" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;ul>
+&lt;li>Only seccomp profiles can be pulled. AppArmor follows later.&lt;/li>
+&lt;li>References must be pinned by digest.&lt;/li>
+&lt;li>Privileged containers cannot use &lt;code>type: OCI&lt;/code>, because container runtimes do
+not apply seccomp profiles to them.&lt;/li>
+&lt;li>Namespaces that enforce the &lt;code>baseline&lt;/code> or &lt;code>restricted&lt;/code>
+&lt;a href="https://kubernetes.io/docs/concepts/security/pod-security-standards/">Pod Security Standards&lt;/a>
+reject &lt;code>type: OCI&lt;/code>.&lt;/li>
+&lt;li>Do not bind Pods that use &lt;code>type: OCI&lt;/code> to a node with a kubelet older than
+v1.38, for example with &lt;code>nodeName&lt;/code>. Such a kubelet does not know the type and
+runs the containers without any seccomp profile, as &lt;code>Unconfined&lt;/code>. The
+scheduler never places these Pods there, because such nodes do not declare
+the feature.&lt;/li>
+&lt;li>A profile that is already on a node is available to every Pod on that node
+that references the same digest, without checking that Pod's credentials.
+Seccomp profiles are not secrets, and a pulled profile can only restrict a
+workload further, but if you rely on registry permissions to restrict who can
+use a profile, keep this in mind.&lt;/li>
+&lt;/ul>
+&lt;h2 id="container-runtime-support">Container runtime support&lt;a class="td-heading-self-link" href="#container-runtime-support" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>The feature needs the container runtime to implement the new CRI calls and to
+report the &lt;code>seccomp_profile_oci&lt;/code> runtime feature:&lt;/p>
+&lt;ul>
+&lt;li>CRI-O supports it starting with v1.38, implemented in
+&lt;a href="https://github.com/cri-o/cri-o/pull/10382">cri-o/cri-o#10382&lt;/a>.&lt;/li>
+&lt;li>containerd support is in progress in
+&lt;a href="https://github.com/containerd/containerd/pull/14517">containerd/containerd#14517&lt;/a>,
+tracked in
+&lt;a href="https://github.com/containerd/containerd/issues/13546">containerd/containerd#13546&lt;/a>.&lt;/li>
+&lt;/ul>
+&lt;h2 id="what-s-next">What's next?&lt;a class="td-heading-self-link" href="#what-s-next" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>The feature can go to beta in Kubernetes v1.41 at the earliest, because only
+from then on does every supported kubelet version reject seccomp profile types
+it does not know, instead of running such containers &lt;code>Unconfined&lt;/code> (see
+&lt;a href="#limitations-of-the-alpha">limitations&lt;/a>). For beta, SIG Node plans to add
+AppArmor profiles, to check the credentials of every Pod that uses a profile
+already on the node, and to let the &lt;code>baseline&lt;/code> and &lt;code>restricted&lt;/code> Pod Security
+Standards accept &lt;code>type: OCI&lt;/code>. More container runtimes supporting the feature
+will help it get there.&lt;/p>
+&lt;h2 id="how-can-i-learn-more">How can I learn more?&lt;a class="td-heading-self-link" href="#how-can-i-learn-more" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;ul>
+&lt;li>&lt;a href="https://www.kubernetes.dev/resources/keps/6061/">KEP-6061: OCI Artifact-Based Security Profile Distribution&lt;/a>&lt;/li>
+&lt;li>&lt;a href="https://kubernetes.io/docs/concepts/security/linux-kernel-security-constraints/#seccomp-oci">Seccomp profiles from OCI registries&lt;/a>&lt;/li>
+&lt;li>&lt;a href="https://kubernetes.io/docs/tutorials/security/seccomp/#seccomp-oci">Tutorial: create a Pod with a seccomp profile from an OCI registry&lt;/a>&lt;/li>
+&lt;/ul>
+&lt;h2 id="getting-involved">Getting involved&lt;a class="td-heading-self-link" href="#getting-involved" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>This feature is driven by
+&lt;a href="https://www.kubernetes.dev/community/community-groups/sigs/node/">SIG Node&lt;/a>,
+which would like to hear from you if you try it out:&lt;/p>
+&lt;ul>
+&lt;li>Slack: &lt;a href="https://kubernetes.slack.com/messages/sig-node">#sig-node&lt;/a>&lt;/li>
+&lt;li>&lt;a href="https://groups.google.com/a/kubernetes.io/g/sig-node">Mailing list&lt;/a>&lt;/li>
+&lt;li>&lt;a href="https://www.kubernetes.dev/resources/keps/6061/">KEP-6061&lt;/a>&lt;/li>
+&lt;/ul></description></item><item><title>Kubernetes v1.38: kubectl user preferences (kuberc) are now stable</title><link>https://kubernetes.io/blog/2026/12/21/kubernetes-v1-38-kubectl-kuberc-stable/</link><pubDate>Mon, 21 Dec 2026 10:30:00 -0800</pubDate><guid>https://kubernetes.io/blog/2026/12/21/kubernetes-v1-38-kubectl-kuberc-stable/</guid><description>
 &lt;p>Kubernetes has always been rather strict when it comes to backwards compatibility.
 You can read about it in the &lt;a href="https://kubernetes.io/releases/version-skew-policy/#kubectl">version skew policy&lt;/a>
 or in the &lt;a href="https://kubernetes.io/docs/reference/deprecation-policy/#deprecating-a-flag-or-cli">deprecation policy&lt;/a>.
@@ -8232,42 +8414,4 @@ through his blog posts.&lt;/p>
 &lt;li>&lt;a href="https://kubernetes.slack.com/archives/C3HD8ARJ5">#SIG-etcd slack channel&lt;/a> in &lt;a href="https://www.kubernetes.dev/docs/comms/slack/#joining-slack">Kubernetes Slack&lt;/a>&lt;/li>
 &lt;li>&lt;a href="https://groups.google.com/g/etcd-dev">etcd-dev mailing list&lt;/a>&lt;/li>
 &lt;/ul>
-&lt;p>SIG-etcd may release additional betas of version v3.7.0 with additional refactoring, particularly of our use of protobuf libraries. Release candidates and the final release will probably happen through June, possibly into early July.&lt;/p></description></item><item><title>Kubernetes v1.36: New Metric for Route Sync in the Cloud Controller Manager</title><link>https://kubernetes.io/blog/2026/05/15/ccm-new-metric-route-sync-total/</link><pubDate>Fri, 15 May 2026 10:35:00 -0800</pubDate><guid>https://kubernetes.io/blog/2026/05/15/ccm-new-metric-route-sync-total/</guid><description>
-&lt;p>&lt;em>This article was originally published with the wrong date. It was later republished, dated the 15th of
-May 2026.&lt;/em>&lt;/p>
-&lt;p>Kubernetes v1.36 introduces a new alpha counter metric &lt;code>route_controller_route_sync_total&lt;/code>
-to the Cloud Controller Manager (CCM) route controller implementation at
-&lt;a href="https://github.com/kubernetes/cloud-provider">&lt;code>k8s.io/cloud-provider&lt;/code>&lt;/a>. This metric
-increments each time routes are synced with the cloud provider.&lt;/p>
-&lt;h2 id="a-b-testing-watch-based-route-reconciliation">A/B testing watch-based route reconciliation&lt;a class="td-heading-self-link" href="#a-b-testing-watch-based-route-reconciliation" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>This metric was added to help operators validate the
-&lt;code>CloudControllerManagerWatchBasedRoutesReconciliation&lt;/code> feature gate introduced in
-&lt;a href="https://kubernetes.io/blog/2025/12/30/kubernetes-v1-35-watch-based-route-reconciliation-in-ccm/">Kubernetes v1.35&lt;/a>.
-That feature gate switches the route controller from a fixed-interval loop to a watch-based
-approach that only reconciles when nodes actually change. This reduces unnecessary API calls
-to the infrastructure provider, lowering pressure on rate-limited APIs and allowing operators
-to make more efficient use of their available quota.&lt;/p>
-&lt;p>To A/B test this, compare &lt;code>route_controller_route_sync_total&lt;/code> with the feature gate
-disabled (default) versus enabled. In clusters where node changes are infrequent, you should
-see a significant drop in the sync rate with the feature gate turned on.&lt;/p>
-&lt;h3 id="example-expected-behavior">Example: expected behavior&lt;a class="td-heading-self-link" href="#example-expected-behavior" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>&lt;strong>With the feature gate disabled&lt;/strong> (the default fixed-interval loop), the counter increments
-steadily regardless of whether any node changes occurred:&lt;/p>
-&lt;pre tabindex="0">&lt;code># After 10 minutes with no node changes
-route_controller_route_sync_total 60
-# After 20 minutes, still no node changes
-route_controller_route_sync_total 120
-&lt;/code>&lt;/pre>&lt;p>&lt;strong>With the feature gate enabled&lt;/strong> (watch-based reconciliation), the counter only increments
-when nodes are actually added, removed, or updated:&lt;/p>
-&lt;pre tabindex="0">&lt;code># After 10 minutes with no node changes
-route_controller_route_sync_total 1
-# After 20 minutes, still no node changes — counter unchanged
-route_controller_route_sync_total 1
-# A new node joins the cluster — counter increments
-route_controller_route_sync_total 2
-&lt;/code>&lt;/pre>&lt;p>The difference is especially visible in stable clusters where nodes rarely change.&lt;/p>
-&lt;h2 id="where-can-i-give-feedback">Where can I give feedback?&lt;a class="td-heading-self-link" href="#where-can-i-give-feedback" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>If you have feedback, feel free to reach out through any of the following channels:&lt;/p>
-&lt;ul>
-&lt;li>The &lt;a href="https://kubernetes.slack.com/messages/sig-cloud-provider">#sig-cloud-provider&lt;/a> channel on &lt;a href="https://slack.k8s.io/">Kubernetes Slack&lt;/a>&lt;/li>
-&lt;li>The &lt;a href="https://kep.k8s.io/5237">KEP-5237 issue&lt;/a> on GitHub&lt;/li>
-&lt;li>The &lt;a href="https://github.com/kubernetes/community/tree/05223ecbd2d6f960edb40684dc83d053d49f8b68/sig-cloud-provider">SIG Cloud Provider community page&lt;/a> for other communication channels&lt;/li>
-&lt;/ul>
-&lt;h2 id="how-can-i-learn-more">How can I learn more?&lt;a class="td-heading-self-link" href="#how-can-i-learn-more" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>For more details, refer to &lt;a href="https://kep.k8s.io/5237">KEP-5237&lt;/a>.&lt;/p></description></item></channel></rss>
+&lt;p>SIG-etcd may release additional betas of version v3.7.0 with additional refactoring, particularly of our use of protobuf libraries. Release candidates and the final release will probably happen through June, possibly into early July.&lt;/p></description></item></channel></rss>
