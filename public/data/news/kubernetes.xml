@@ -1,4 +1,198 @@
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Kubernetes Blog</title><link>https://kubernetes.io/</link><description>The Kubernetes blog is used by the project to communicate new features, community reports, and any news that might be relevant to the Kubernetes community.</description><generator>Hugo -- gohugo.io</generator><language>en</language><image><url>https://raw.githubusercontent.com/kubernetes/kubernetes/master/logo/logo.png</url><title>The Kubernetes project logo</title><link>https://kubernetes.io/</link></image><atom:link href="https://kubernetes.io/feed.xml" rel="self" type="application/rss+xml"/><item><title>Kubernetes v1.38: Seccomp profiles from OCI registries (alpha)</title><link>https://kubernetes.io/blog/2026/12/22/kubernetes-v1-38-seccomp-profiles-from-oci-registries-alpha/</link><pubDate>Tue, 22 Dec 2026 10:30:00 -0800</pubDate><guid>https://kubernetes.io/blog/2026/12/22/kubernetes-v1-38-seccomp-profiles-from-oci-registries-alpha/</guid><description>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Kubernetes Blog</title><link>https://kubernetes.io/</link><description>The Kubernetes blog is used by the project to communicate new features, community reports, and any news that might be relevant to the Kubernetes community.</description><generator>Hugo -- gohugo.io</generator><language>en</language><image><url>https://raw.githubusercontent.com/kubernetes/kubernetes/master/logo/logo.png</url><title>The Kubernetes project logo</title><link>https://kubernetes.io/</link></image><atom:link href="https://kubernetes.io/feed.xml" rel="self" type="application/rss+xml"/><item><title>Kubernetes v1.38: Per-Pod PID Limits in Alpha</title><link>https://kubernetes.io/blog/2026/12/23/kubernetes-v1-38-per-pod-pid-limits/</link><pubDate>Wed, 23 Dec 2026 10:30:00 -0800</pubDate><guid>https://kubernetes.io/blog/2026/12/23/kubernetes-v1-38-per-pod-pid-limits/</guid><description>
+&lt;p>Kubernetes v1.38 introduces an Alpha feature that lets individual Pods set their
+own process ID (PID) limits. This builds on the node-level PID limiting that
+has been available since Kubernetes 1.14, filling a gap that cluster operators
+and application developers have felt as workloads have grown more diverse.&lt;/p>
+&lt;h2 id="the-problem-one-limit-fits-all">The problem: one limit fits all&lt;a class="td-heading-self-link" href="#the-problem-one-limit-fits-all" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>Kubernetes nodes have a finite number of process IDs to share among all Pods
+and system daemons. Since Kubernetes 1.14, cluster administrators can set a
+per-pod PID budget through the kubelet's &lt;code>podPidsLimit&lt;/code> configuration, capping
+how many PIDs any single Pod can consume on a node. This protects the node from
+runaway processes and fork bombs.&lt;/p>
+&lt;p>The node-level cap works well as a safety ceiling, but it has a limitation: it
+applies equally to every Pod on the node. Modern clusters often host a mix of
+workloads with very different PID requirements:&lt;/p>
+&lt;ul>
+&lt;li>&lt;strong>Restricted workloads&lt;/strong> such as AI agent sandboxes or single-purpose
+microservices that run untrusted code and should be tightly contained.&lt;/li>
+&lt;li>&lt;strong>Infrastructure Pods&lt;/strong> such as monitoring agents, log collectors, and service
+mesh proxies that legitimately need more headroom.&lt;/li>
+&lt;/ul>
+&lt;p>Raising the node's &lt;code>podPidsLimit&lt;/code> to accommodate infrastructure Pods also
+relaxes the limit for untrusted workloads. Lowering it to contain untrusted
+Pods may starve legitimate infrastructure Pods. Without per-pod granularity,
+the administrator must choose between safety and functionality.&lt;/p>
+&lt;h2 id="the-solution-spec-resources-limits-pids">The solution: &lt;code>spec.resources.limits.pids&lt;/code>&lt;a class="td-heading-self-link" href="#the-solution-spec-resources-limits-pids" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>Kubernetes v1.38, with the &lt;code>PerPodPIDLimit&lt;/code> feature gate enabled, lets you set
+a PID limit directly on a Pod using &lt;code>spec.resources.limits.pids&lt;/code>. Note that
+&lt;code>pids&lt;/code> is a &lt;strong>limit-only&lt;/strong> resource — &lt;code>spec.resources.requests.pids&lt;/code> is not
+supported and is rejected by the API server.&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-yaml" data-lang="yaml">&lt;span class="line">&lt;span class="cl">&lt;span class="nt">apiVersion&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">v1&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w">&lt;/span>&lt;span class="nt">kind&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">Pod&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w">&lt;/span>&lt;span class="nt">metadata&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">name&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">agent-sandbox&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w">&lt;/span>&lt;span class="nt">spec&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">resources&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">limits&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">pids&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="s2">&amp;#34;512&amp;#34;&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">containers&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>- &lt;span class="nt">name&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">agent&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">image&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">sandbox-agent:latest&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>The kubelet enforces the &lt;strong>lower&lt;/strong> of the two limits: the Pod's requested limit
+and the node's &lt;code>podPidsLimit&lt;/code>. A Pod can only restrict its PID budget further,
+never exceed the node administrator's ceiling.&lt;/p>
+&lt;p>For example, if &lt;code>podPidsLimit&lt;/code> is 4096 and &lt;code>limits.pids&lt;/code> is 512, the Pod's
+cgroup gets &lt;code>pids.max = 512&lt;/code>. If &lt;code>limits.pids&lt;/code> is 8192 (higher than the node
+limit), the kubelet caps the effective limit at 4096 and emits a
+&lt;code>PIDLimitCapped&lt;/code> warning event on the Pod:&lt;/p>
+&lt;pre tabindex="0">&lt;code>Requested PID limit 8192 exceeds node podPidsLimit; capped to 4096
+&lt;/code>&lt;/pre>&lt;p>If the node's &lt;code>podPidsLimit&lt;/code> is &lt;code>-1&lt;/code> (no node-level cap), the Pod's limit is
+applied directly.&lt;/p>
+&lt;p>If a Pod does not set &lt;code>limits.pids&lt;/code>, the existing node-level behavior is
+unchanged.&lt;/p>
+&lt;h2 id="real-world-use-cases">Real-world use cases&lt;a class="td-heading-self-link" href="#real-world-use-cases" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>Application developers and security engineers working together can use this feature to address critical isolation scenarios:&lt;/p>
+&lt;p>&lt;strong>Containing untrusted workloads:&lt;/strong> An AI agent sandbox or a CI runner that executes user-submitted code is capped at a low PID budget (for example, 256). Even if the agent is compromised and spawns runaway processes, the fork bomb is contained to that Pod's cgroup and cannot exhaust PIDs on the node or affect neighboring Pods.&lt;/p>
+&lt;p>&lt;strong>Protecting infrastructure Pods:&lt;/strong> A Fluent Bit log collector or a service mesh proxy runs alongside the sandbox on the same node with no &lt;code>limits.pids&lt;/code> set. It continues to use the full node budget. Without per-pod limits, the only way to protect the infrastructure Pod was to raise the node limit for everyone — including the untrusted workload.&lt;/p>
+&lt;p>&lt;strong>Multi-tenant clusters:&lt;/strong> A platform team hosting multiple tenant workloads on shared nodes can assign per-team PID budgets. High-trust tenants get generous limits; low-trust tenants get tight limits. The node-level ceiling still protects the node overall.&lt;/p>
+&lt;div class="alert alert-info" role="note">&lt;h4 class="alert-heading">Note:&lt;/h4>The feature is behind the Alpha &lt;code>PerPodPIDLimit&lt;/code> feature gate in Kubernetes v1.38. Enable it on the kube-apiserver and the kubelet to use it.&lt;/div>
+&lt;h2 id="requirements">Requirements&lt;a class="td-heading-self-link" href="#requirements" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;ul>
+&lt;li>&lt;strong>Kubernetes v1.38 or later&lt;/strong>&lt;/li>
+&lt;li>The &lt;code>PerPodPIDLimit&lt;/code>
+&lt;a href="https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/">feature gate&lt;/a>
+must be enabled on both the kube-apiserver and the kubelet.&lt;/li>
+&lt;li>The node must run &lt;strong>Linux&lt;/strong> with &lt;strong>cgroup v2&lt;/strong>. PID cgroup limits are
+Linux-specific; on cgroup v1 nodes the kubelet rejects Pods that set
+&lt;code>limits.pids&lt;/code> at admission. On Windows nodes the kubelet rejects Pods that
+set &lt;code>limits.pids&lt;/code> regardless of the feature gate state.&lt;/li>
+&lt;/ul>
+&lt;p>The feature also integrates with the
+&lt;a href="https://kubernetes.io/docs/concepts/scheduling-eviction/node-declared-features/">Node Declared Features&lt;/a>
+framework. When the feature gate is enabled, the kubelet declares
+&lt;code>PerPodPIDLimit&lt;/code> in &lt;code>node.status.declaredFeatures&lt;/code>, and the scheduler places
+Pods that set &lt;code>limits.pids&lt;/code> only on nodes that support it. This avoids
+scheduling a Pod to a node where the kubelet would reject it.&lt;/p>
+&lt;h2 id="pids-as-a-resource-what-it-is-and-is-not">&lt;code>pids&lt;/code> as a resource: what it is and is not&lt;a class="td-heading-self-link" href="#pids-as-a-resource-what-it-is-and-is-not" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>&lt;code>pids&lt;/code> is a &lt;strong>limit-only&lt;/strong> resource, similar to &lt;code>swap&lt;/code> introduced in
+&lt;a href="https://www.kubernetes.dev/resources/keps/5359/">KEP-5359&lt;/a>.
+A few important properties:&lt;/p>
+&lt;ul>
+&lt;li>&lt;strong>Pod-level only&lt;/strong>: set under &lt;code>spec.resources.limits&lt;/code>. Container-level
+&lt;code>resources.limits.pids&lt;/code> and &lt;code>spec.resources.requests.pids&lt;/code> are both rejected.&lt;/li>
+&lt;li>&lt;strong>All containers share the limit&lt;/strong>: every container in the Pod draws from the
+same PID pool.&lt;/li>
+&lt;li>&lt;strong>Does not affect QoS&lt;/strong>: the Pod's QoS class is still derived from CPU and
+memory. A Pod with only &lt;code>limits.pids&lt;/code> and Guaranteed container resources stays
+Guaranteed.&lt;/li>
+&lt;li>&lt;strong>Not scheduled as a resource&lt;/strong>: the scheduler does not use &lt;code>limits.pids&lt;/code> in
+bin-packing decisions; PID limits do not consume schedulable capacity.&lt;/li>
+&lt;li>&lt;strong>Immutable on resize&lt;/strong>: you cannot change &lt;code>limits.pids&lt;/code> on a running Pod with
+in-place resize. Other container resources (CPU, memory) can still be resized
+on such a Pod normally.&lt;/li>
+&lt;li>&lt;strong>Compatible with &lt;code>hostPID: true&lt;/code>&lt;/strong>: the PID cgroup limit is enforced
+independently of the PID namespace. A Pod with &lt;code>hostPID: true&lt;/code> and
+&lt;code>limits.pids: 1024&lt;/code> is still capped at 1024 PIDs in its cgroup, regardless
+of which PID namespace its processes share.&lt;/li>
+&lt;/ul>
+&lt;h2 id="getting-started">Getting started&lt;a class="td-heading-self-link" href="#getting-started" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>Here is a fuller example showing a trusted infrastructure Pod alongside a
+restricted agent Pod on the same node (node &lt;code>podPidsLimit: 4096&lt;/code>).&lt;/p>
+&lt;p>Trusted infrastructure Pod — no &lt;code>limits.pids&lt;/code> set, inherits the node's 4096:&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-yaml" data-lang="yaml">&lt;span class="line">&lt;span class="cl">&lt;span class="nt">apiVersion&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">v1&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w">&lt;/span>&lt;span class="nt">kind&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">Pod&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w">&lt;/span>&lt;span class="nt">metadata&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">name&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">log-collector&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w">&lt;/span>&lt;span class="nt">spec&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">containers&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>- &lt;span class="nt">name&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">fluent-bit&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">image&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">fluent/fluent-bit:latest&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>Untrusted agent Pod — capped at 512 PIDs regardless of the node budget:&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-yaml" data-lang="yaml">&lt;span class="line">&lt;span class="cl">&lt;span class="nt">apiVersion&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">v1&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w">&lt;/span>&lt;span class="nt">kind&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">Pod&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w">&lt;/span>&lt;span class="nt">metadata&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">name&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">agent-sandbox&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w">&lt;/span>&lt;span class="nt">spec&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">resources&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">limits&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">pids&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="s2">&amp;#34;512&amp;#34;&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">containers&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>- &lt;span class="nt">name&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">agent&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="w"> &lt;/span>&lt;span class="nt">image&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">sandbox-agent:latest&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>The log collector runs with the full node budget of 4096. The agent sandbox is
+capped at 512 regardless of how many processes it tries to spawn.&lt;/p>
+&lt;h3 id="valid-values">Valid values&lt;a class="td-heading-self-link" href="#valid-values" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>The &lt;code>pids&lt;/code> value must be an integer between &lt;strong>128&lt;/strong> and &lt;strong>16384&lt;/strong>. The minimum
+of 128 is based on measured PID usage of multi-container Pods with exec probes
+and PreStop hooks. The maximum of 16384 reflects the upper bound observed in
+managed environments. If a workload requires more than 16384 PIDs, per-pod
+limits cannot be used — rely on the node-level &lt;code>podPidsLimit&lt;/code> instead.&lt;/p>
+&lt;h2 id="verifying-the-limit">Verifying the limit&lt;a class="td-heading-self-link" href="#verifying-the-limit" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>After the Pod is running, you can verify the cgroup limit directly on the node.
+Get the Pod's UID:&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-shell" data-lang="shell">&lt;span class="line">&lt;span class="cl">kubectl get pod agent-sandbox &lt;span class="se">\
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="se">&lt;/span> -o &lt;span class="nv">jsonpath&lt;/span>&lt;span class="o">=&lt;/span>&lt;span class="s1">&amp;#39;{.metadata.uid}{&amp;#34;\n&amp;#34;}{.spec.nodeName}{&amp;#34;\n&amp;#34;}&amp;#39;&lt;/span>
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>Then, on that node, read &lt;code>pids.max&lt;/code> from the Pod's cgroup:&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-shell" data-lang="shell">&lt;span class="line">&lt;span class="cl">&lt;span class="c1"># Replace &amp;lt;pod-uid&amp;gt; with the UID from the previous command&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="nv">POD_UID&lt;/span>&lt;span class="o">=&lt;/span>&amp;lt;pod-uid&amp;gt;
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">find /sys/fs/cgroup -type d &lt;span class="se">\
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="se">&lt;/span> &lt;span class="se">\(&lt;/span> -name &lt;span class="s2">&amp;#34;*pod&lt;/span>&lt;span class="si">${&lt;/span>&lt;span class="nv">POD_UID&lt;/span>&lt;span class="si">}&lt;/span>&lt;span class="s2">*&amp;#34;&lt;/span> -o -name &lt;span class="s2">&amp;#34;*pod&lt;/span>&lt;span class="si">${&lt;/span>&lt;span class="nv">POD_UID&lt;/span>&lt;span class="p">//-/_&lt;/span>&lt;span class="si">}&lt;/span>&lt;span class="s2">*&amp;#34;&lt;/span> &lt;span class="se">\)&lt;/span> &lt;span class="se">\
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="se">&lt;/span> -exec cat &lt;span class="o">{}&lt;/span>/pids.max &lt;span class="se">\;&lt;/span> -quit
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>Expected output for the agent-sandbox Pod with &lt;code>limits.pids: 512&lt;/code>:&lt;/p>
+&lt;pre tabindex="0">&lt;code class="language-none" data-lang="none">512
+&lt;/code>&lt;/pre>&lt;p>The kernel enforces this limit. Any attempt by the Pod to exceed 512 concurrent
+PIDs results in &lt;code>fork: retry: Resource temporarily unavailable&lt;/code>.&lt;/p>
+&lt;p>To check whether the kubelet capped a higher requested limit, look for the
+&lt;code>PIDLimitCapped&lt;/code> event:&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-shell" data-lang="shell">&lt;span class="line">&lt;span class="cl">kubectl get events &lt;span class="se">\
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="se">&lt;/span> --field-selector involvedObject.name&lt;span class="o">=&lt;/span>agent-sandbox,reason&lt;span class="o">=&lt;/span>PIDLimitCapped
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>Expected output when &lt;code>limits.pids&lt;/code> exceeds the node's &lt;code>podPidsLimit&lt;/code>:&lt;/p>
+&lt;pre tabindex="0">&lt;code class="language-none" data-lang="none">LAST SEEN TYPE REASON OBJECT MESSAGE
+1s Warning PIDLimitCapped pod/agent-sandbox Requested PID limit 8192 exceeds node podPidsLimit; capped to 4096
+&lt;/code>&lt;/pre>&lt;h2 id="alpha-limitations">Alpha limitations&lt;a class="td-heading-self-link" href="#alpha-limitations" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>As an Alpha feature, there are a few known limitations planned for Beta:&lt;/p>
+&lt;ul>
+&lt;li>&lt;strong>Linux + cgroup v2 required&lt;/strong>: The feature is Linux-only. Pods that set
+&lt;code>limits.pids&lt;/code> are rejected on cgroup v1 nodes (kubelet admission, gate must
+be on) and on Windows nodes (kubelet admission, regardless of gate state).
+In mixed clusters the scheduler does not check the cgroup version, only the
+feature gate declaration — so a Pod can still be scheduled to a cgroup v1
+Linux node with the gate enabled, where the kubelet then rejects it.&lt;/li>
+&lt;li>&lt;strong>No LimitRange support&lt;/strong>: you cannot use a
+&lt;a href="https://kubernetes.io/docs/concepts/policy/limit-range/">LimitRange&lt;/a> to set a default or maximum
+&lt;code>pids&lt;/code> value for a namespace. Admission webhooks or
+&lt;a href="https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/">ValidatingAdmissionPolicies&lt;/a>
+can fill this gap in the meantime. LimitRange support is a Beta target.&lt;/li>
+&lt;li>&lt;strong>Status not reported&lt;/strong>: &lt;code>status.resources&lt;/code> does not reflect the enacted
+&lt;code>pids&lt;/code> limit (which can differ from the requested value when the node's
+&lt;code>podPidsLimit&lt;/code> caps it). Reporting the enacted value is also a Beta target.&lt;/li>
+&lt;li>&lt;strong>&lt;code>cgroupsPerQOS: false&lt;/code>&lt;/strong>: if the kubelet runs with this option, Pod-level
+cgroups are not created and the PID limit is silently not enforced, though the
+Pod is still admitted. This matches the existing behavior for other pod-level
+resources.&lt;/li>
+&lt;li>&lt;strong>Gate rollback impacts running Pods&lt;/strong>: if &lt;code>PerPodPIDLimit&lt;/code> is disabled
+(for example, by turning off &lt;code>TechPreviewNoUpgrade&lt;/code>) and the kubelet is
+restarted, it re-admits all running Pods. Pods that have
+&lt;code>spec.resources.limits.pids&lt;/code> set are &lt;strong>rejected and marked Failed&lt;/strong> because
+the field is no longer recognized. Pods without &lt;code>limits.pids&lt;/code> are unaffected.
+Plan for this before enabling the feature on clusters running production
+workloads.&lt;/li>
+&lt;/ul>
+&lt;h2 id="what-s-next">What's next&lt;a class="td-heading-self-link" href="#what-s-next" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>For Beta (targeting v1.39), the plan includes:&lt;/p>
+&lt;ul>
+&lt;li>Enabling the feature gate by default&lt;/li>
+&lt;li>LimitRange support for &lt;code>pids&lt;/code>&lt;/li>
+&lt;li>Reporting the enacted PID limit in &lt;code>status.resources&lt;/code>&lt;/li>
+&lt;li>Evaluating whether cgroup v2 should be expressed as a Node Declared Features
+requirement so that incompatible nodes are filtered at scheduling time&lt;/li>
+&lt;/ul>
+&lt;h2 id="learn-more">Learn more&lt;a class="td-heading-self-link" href="#learn-more" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;ul>
+&lt;li>&lt;a href="https://kubernetes.io/docs/concepts/policy/pid-limiting/">PID Limiting concept page&lt;/a> — covers
+node-level PID limiting with background and configuration details.&lt;/li>
+&lt;li>&lt;a href="https://github.com/kubernetes/enhancements/issues/6063">KEP-6063 issue&lt;/a> — the enhancement tracking issue.&lt;/li>
+&lt;li>&lt;a href="https://www.kubernetes.dev/resources/keps/6063/">KEP-6063 proposal&lt;/a> — full design rationale, test plan, and graduation criteria.&lt;/li>
+&lt;li>&lt;a href="https://kubernetes.io/blog/2019/04/15/process-id-limiting-for-stability-improvements-in-kubernetes-1.14/">Process ID Limiting for Stability Improvements in Kubernetes 1.14&lt;/a> — the original node-level PID limiting blog post.&lt;/li>
+&lt;/ul>
+&lt;h2 id="how-do-i-get-involved">How do I get involved?&lt;a class="td-heading-self-link" href="#how-do-i-get-involved" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>This feature is driven by &lt;a href="https://www.kubernetes.dev/community/community-groups/sigs/node/">SIG Node&lt;/a>.
+You can find more details in &lt;a href="https://www.kubernetes.dev/resources/keps/6063/">KEP-6063&lt;/a>.&lt;/p>
+&lt;p>Your feedback on this Alpha feature is invaluable. Try it out and share your
+experience:&lt;/p>
+&lt;ul>
+&lt;li>Slack: &lt;a href="https://kubernetes.slack.com/messages/sig-node">#sig-node&lt;/a>&lt;/li>
+&lt;li>&lt;a href="https://groups.google.com/forum/#!forum/kubernetes-sig-node">SIG Node mailing list&lt;/a>&lt;/li>
+&lt;li>&lt;a href="https://github.com/kubernetes/kubernetes/issues?q=label%3Asig%2Fnode+label%3Akind%2Ffeature">Open issues and PRs&lt;/a>&lt;/li>
+&lt;/ul></description></item><item><title>Kubernetes v1.38: Seccomp profiles from OCI registries (alpha)</title><link>https://kubernetes.io/blog/2026/12/22/kubernetes-v1-38-seccomp-profiles-from-oci-registries-alpha/</link><pubDate>Tue, 22 Dec 2026 10:30:00 -0800</pubDate><guid>https://kubernetes.io/blog/2026/12/22/kubernetes-v1-38-seccomp-profiles-from-oci-registries-alpha/</guid><description>
 &lt;p>A &lt;a href="https://kubernetes.io/docs/tutorials/security/seccomp/">seccomp&lt;/a> profile restricts which system
 calls a container can make. Kubernetes v1.38 lets a Pod pull its seccomp profile
 from an OCI registry, the same way it pulls its container images. With the
@@ -8389,29 +8583,4 @@ native infrastructure.&lt;/p>
 identified these risks, and the SIG Security Tooling contributors who continue to refine our
 official feeds. Special shoutout to Rory McCune for sharing information around these CVEs
 through his blog posts.&lt;/p>
-&lt;p>&lt;em>Update 2026/06/01: Today, the Kubernetes SRC has updated the CVE records for CVE-2020-8554, CVE-2020-8561, CVE-2020-8562, and CVE-2021-25740.&lt;/em>&lt;/p></description></item><item><title>Announcing etcd 3.7.0-beta.0</title><link>https://kubernetes.io/blog/2026/05/20/etcd-370-beta/</link><pubDate>Wed, 20 May 2026 00:00:00 +0000</pubDate><guid>https://kubernetes.io/blog/2026/05/20/etcd-370-beta/</guid><description>
-&lt;p>SIG-Etcd announces the availability of the &lt;a href="https://github.com/etcd-io/etcd/releases/tag/v3.7.0-beta.0">first beta release of etcd v3.7.0&lt;/a>. This new version of the popular distributed database and key Kubernetes component includes the long-requested RangeStream feature, as well as a refactoring and cleanup of multiple legacy components and interfaces. v3.7 will deliver improved security, better operational reliability, and an improved experience for working with large resultsets.&lt;/p>
-&lt;p>First, however, the project needs users to test the beta. You can find v3.7.0-beta.0 here:&lt;/p>
-&lt;ul>
-&lt;li>&lt;a href="https://github.com/etcd-io/etcd/archive/refs/tags/v3.7.0-beta.0.tar.gz">Source code&lt;/a>&lt;/li>
-&lt;li>&lt;a href="https://github.com/etcd-io/etcd/releases/download/v3.7.0-beta.0/etcd-v3.7.0-beta.0-linux-arm64.tar.gz">Binaries&lt;/a>&lt;/li>
-&lt;li>&lt;a href="https://console.cloud.google.com/artifacts/docker/etcd-development/us/gcr.io/etcd/sha256:b121286da5bfd4de3596e436e449da44e5a31314a6eb19780a6fc477410c8dfa">Official container images&lt;/a>&lt;/li>
-&lt;/ul>
-&lt;p>Please try it out and report issues &lt;a href="https://github.com/etcd-io/etcd/issues">in the etcd repo&lt;/a>.&lt;/p>
-&lt;p>This beta also determines the EOL of version 3.4.&lt;/p>
-&lt;h2 id="rangestream">RangeStream&lt;a class="td-heading-self-link" href="#rangestream" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>In etcd v3.6 and earlier, it is challenging to work with requests that return large resultsets. The client or requesting application is forced to wait for the full result set, leading to unpredictable latency and memory usage. &lt;a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-etcd/5966-etcd-range-stream">The RangeStream RPC&lt;/a> lets calling applications accept result sets in chunks, reducing latency and making buffering memory usage more predictable.&lt;/p>
-&lt;p>Much of the work on RangeStream was done by a relatively new contributor to etcd, &lt;a href="https://github.com/jefftree">Jeffrey Ying&lt;/a>, a software engineer at Google. New contributors can have a substantial impact on etcd development.&lt;/p>
-&lt;p>&amp;quot;I've always been fascinated by database internals, and building RangeStream was a great opportunity to solve a bottleneck we were hitting in production with Kubernetes. It was the perfect opportunity to collaborate across projects and improve the ecosystem as a whole. Jumping into etcd as a new contributor had a bit of a learning curve, but the community is incredibly welcoming. The leads were very receptive to my ideas and helped me iterate quickly, while maintaining the project's high bar for reliability and code quality,&amp;quot; said Jeffrey.&lt;/p>
-&lt;p>Instructions on how to use RangeStream &lt;a href="https://etcd.io/docs/v3.7/learning/api/#rangestream">in gRPC calls&lt;/a> and &lt;a href="https://etcd.io/docs/v3.7/dev-guide/interacting_v3/#read-keys">in etcdctl&lt;/a> can be found in the etcd documentation. Users should try it out for their own applications.&lt;/p>
-&lt;h2 id="removal-of-v2store">Removal of v2store&lt;a class="td-heading-self-link" href="#removal-of-v2store" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>The last vestiges of etcd v2store have been removed in v3.7, making this the first release that is 100% on v3store. This includes &lt;a href="https://github.com/etcd-io/etcd/pull/20109">discovery&lt;/a>, &lt;a href="https://github.com/etcd-io/etcd/issues/20187">bootstrap&lt;/a>, &lt;a href="https://github.com/etcd-io/etcd/pull/21263">v2 requests&lt;/a>, and the &lt;a href="https://github.com/etcd-io/etcd/pull/20117">v2 client&lt;/a>. Our team has also removed multiple &lt;a href="https://github.com/etcd-io/etcd/pull/19959">deprecated experimental flags&lt;/a>.&lt;/p>
-&lt;p>All of these changes may create some breakage for users, particularly those who have not already updated to v3.6.11. We are interested in hearing about blockers encountered by users and dependent applications; please report anything you find that can't be remedied or needs better upgrade documentation.&lt;/p>
-&lt;p>etcd v3.7.0-beta.0 also includes &lt;a href="https://github.com/etcd-io/bbolt/issues/1190">bbolt v1.5.0&lt;/a> and &lt;a href="https://github.com/etcd-io/raft/issues/409">raft v3.7.0&lt;/a>.&lt;/p>
-&lt;h2 id="3-4-eol">3.4 EOL&lt;a class="td-heading-self-link" href="#3-4-eol" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>According to our community &lt;a href="https://etcd.io/docs/v3.7/op-guide/versioning/">support policy&lt;/a>, we typically maintain only the latest two minor versions, currently v3.6 and v3.5. Etcd v3.5 will be supported for 1 year after v3.7.0 final release.&lt;/p>
-&lt;p>As mentioned in &lt;a href="https://etcd.io/blog/2025/announcing-etcd-3.6/#extended-support-for-v34">extended support for v3.4&lt;/a> in the etcd v3.6.0 release announcement, etcd v3.4 has been EOL since May 15, 2026. SIG-etcd may release one more security patch for that version at the end of May, if warranted by patched vulnerabilities. In any case, it will cease being updated after the end of May. Users on v3.4 should be planning &lt;a href="https://etcd.io/docs/v3.6/upgrades/upgrade_3_5/">to upgrade their clusters&lt;/a>.&lt;/p>
-&lt;h2 id="feedback-and-future-betas">Feedback and Future Betas&lt;a class="td-heading-self-link" href="#feedback-and-future-betas" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>Reach the etcd contributors with your feedback about v3.7.0-beta.0 in any of the following places:&lt;/p>
-&lt;ul>
-&lt;li>&lt;a href="https://github.com/etcd-io/etcd/issues">Github issues&lt;/a>&lt;/li>
-&lt;li>&lt;a href="https://kubernetes.slack.com/archives/C3HD8ARJ5">#SIG-etcd slack channel&lt;/a> in &lt;a href="https://www.kubernetes.dev/docs/comms/slack/#joining-slack">Kubernetes Slack&lt;/a>&lt;/li>
-&lt;li>&lt;a href="https://groups.google.com/g/etcd-dev">etcd-dev mailing list&lt;/a>&lt;/li>
-&lt;/ul>
-&lt;p>SIG-etcd may release additional betas of version v3.7.0 with additional refactoring, particularly of our use of protobuf libraries. Release candidates and the final release will probably happen through June, possibly into early July.&lt;/p></description></item></channel></rss>
+&lt;p>&lt;em>Update 2026/06/01: Today, the Kubernetes SRC has updated the CVE records for CVE-2020-8554, CVE-2020-8561, CVE-2020-8562, and CVE-2021-25740.&lt;/em>&lt;/p></description></item></channel></rss>
