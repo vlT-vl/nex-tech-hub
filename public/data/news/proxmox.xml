@@ -4,14 +4,184 @@
     <language>en-US</language>
     <title>Proxmox Support Forum</title>
     <description>Proxmox Support Forum</description>
-    <pubDate>Sat, 26 Dec 2026 12:40:28 +0000</pubDate>
-    <lastBuildDate>Sat, 26 Dec 2026 12:40:28 +0000</lastBuildDate>
+    <pubDate>Sat, 26 Dec 2026 21:45:31 +0000</pubDate>
+    <lastBuildDate>Sat, 26 Dec 2026 21:45:31 +0000</lastBuildDate>
     <generator>Proxmox Support Forum</generator>
     <link>https://forum.proxmox.com/</link>
     <atom:link rel="self" type="application/rss+xml" href="https://forum.proxmox.com/forums/-/index.rss"/>
     <item>
+      <title>Truenas VM keeps shutting down and cannot start backup</title>
+      <pubDate>Sat, 26 Dec 2026 21:36:37 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/truenas-vm-keeps-shutting-down-and-cannot-start-backup.188274/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:188274</guid>
+      <author>invalid@example.com (proxme3434)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
+      <dc:creator>proxme3434</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">Hello,<br />
+<br />
+<br />
+I have an issue where my Proxmox VM turns off by itself (never saw it in action but has happened multiple times now).<br />
+<br />
+I have to reboot proxmox server and only then does it seem I can start the truenas VM. It seems the truenas VM is the only VM with this issue.<br />
+<br />
+When I try to start it back up, I get errors:<br />
+<br />
+<br />
+1) VM 106 qmp command &#039;set_password&#039; failed - unable to connect to VM 106 qmp socket - timeout after 51 retries TASK ERROR: Failed to run vncproxy.<br />
+<br />
+and<br />
+<br />
+2) failed to clean up...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/truenas-vm-keeps-shutting-down-and-cannot-start-backup.188274/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>1</slash:comments>
+    </item>
+    <item>
+      <title>Suggestion about disks sizes</title>
+      <pubDate>Sat, 26 Dec 2026 21:35:59 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/suggestion-about-disks-sizes.188273/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:188273</guid>
+      <author>invalid@example.com (Vaulenst)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
+      <dc:creator>Vaulenst</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">Hi (sorry 4 my english),<br />
+<br />
+I&#039;m about to install a fresh proxmox (9.x) on a NAS; I&#039;ve read many forum about disk sizes but I am still confused.<br />
+<br />
+I have:<br />
+- 1TB nvme<br />
+- 2TB nvme<br />
+- 8TB HDD<br />
+<br />
+My confused idea (actually) is to have:<br />
+<br />
+1TB nvme:<br />
+- Proxmox on a 100GB partition (HDSIZE max, SWAPSIZE 8, MAXROOT 100, MINFREE empty, MAXVZ empty - not sure of those).<br />
+- The remaining 900GB a DIR for BACKUPS (VM, LXC)<br />
+<br />
+2TB nvme:<br />
+- All for VM and LXC<br />
+<br />
+8TB HDD:<br />
+It&#039;s my storage with my documents, photos, etc. in...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/suggestion-about-disks-sizes.188273/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>2</slash:comments>
+    </item>
+    <item>
+      <title>Debian 13 LXC template: IPv4 DHCP + IPv6 SLAAC launches DHCPv6 and breaks backups</title>
+      <pubDate>Sat, 26 Dec 2026 20:53:12 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/debian-13-lxc-template-ipv4-dhcp-ipv6-slaac-launches-dhcpv6-and-breaks-backups.186269/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:186269</guid>
+      <author>invalid@example.com (mutex)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-ve-networking-and-firewall.17/"><![CDATA[Proxmox VE: Networking and Firewall]]></category>
+      <dc:creator>mutex</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">With IPv4 set to DHCP and IPv6 set to SLAAC in Proxmox, my Debian 13 LXC containers have:<br />
+<br />
+
+	
+	
+
+
+<div class="bbCodeBlock bbCodeBlock--screenLimited bbCodeBlock--code">
+	<div class="bbCodeBlock-title">
+		Code:
+	</div>
+	<div class="bbCodeBlock-content" dir="ltr">
+		<pre class="bbCodeCode" dir="ltr" data-xf-init="code-block" data-lang=""><code>iface eth0 inet dhcp
+iface eth0 inet6 auto</code></pre>
+	</div>
+</div>in their config.<br />
+<br />
+The installed ifupdown2 3.0.0-1.3 reports “unsupported address method &#039;auto&#039;”, but launches dhclient -6 anyway. My network uses SLAAC, not DHCPv6 address assignment. IPv4 works while networking.service stays stuck starting indefinitely. <br />
+From a cursory glance at the ifupdown2 code, it just doesn&#039;t seem to support SLAAC properly. It...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/debian-13-lxc-template-ipv4-dhcp-ipv6-slaac-launches-dhcpv6-and-breaks-backups.186269/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>7</slash:comments>
+    </item>
+    <item>
+      <title>Kingston KC3000 – High idle power consumption and missing deep CPU C-states – NVME_QUIRK_NO_FUA support</title>
+      <pubDate>Sat, 26 Dec 2026 20:26:59 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/kingston-kc3000-%E2%80%93-high-idle-power-consumption-and-missing-deep-cpu-c-states-%E2%80%93-nvme_quirk_no_fua-support.188276/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:188276</guid>
+      <author>invalid@example.com (Z_Gabor-26)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
+      <dc:creator>Z_Gabor-26</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">Hello everyone,<br />
+<br />
+I would like to ask for technical assistance with an NVMe power management issue on my Proxmox Home Server.<br />
+<br />
+<b>Hardware and software configuration</b><br />
+<br />
+<ul>
+<li data-xf-list-type="ul">Computer: HP EliteDesk 800 G6 Desktop Mini</li>
+<li data-xf-list-type="ul">CPU: Intel Core i5-10500T (6 cores / 12 threads)</li>
+<li data-xf-list-type="ul">RAM: 16 GB</li>
+<li data-xf-list-type="ul">Chipset: Intel Q470</li>
+<li data-xf-list-type="ul">BIOS: S21 02.17.00</li>
+<li data-xf-list-type="ul">Proxmox VE: 9.3.1</li>
+<li data-xf-list-type="ul">Current kernel: 7.0.14-32-pve</li>
+<li data-xf-list-type="ul">System SSD: KIOXIA BG3 256 GB NVMe</li>
+<li data-xf-list-type="ul">Additional SSD: Kingston KC3000 1 TB (SKC3000S1024G)</li>
+<li data-xf-list-type="ul">Kingston...</li>
+</ul><br />
+<a href="https://forum.proxmox.com/threads/kingston-kc3000-%E2%80%93-high-idle-power-consumption-and-missing-deep-cpu-c-states-%E2%80%93-nvme_quirk_no_fua-support.188276/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>0</slash:comments>
+    </item>
+    <item>
+      <title>Feature Request: Enhanced Native Hardware and Storage Monitoring in Proxmox VE</title>
+      <pubDate>Sat, 26 Dec 2026 20:07:33 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/feature-request-enhanced-native-hardware-and-storage-monitoring-in-proxmox-ve.188275/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:188275</guid>
+      <author>invalid@example.com (Ailton)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
+      <dc:creator>Ailton</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">Hello Proxmox community,<br />
+<br />
+I am currently migrating my company&#039;s production infrastructure to Proxmox VE 9.3.1 in Brazil.<br />
+<br />
+Throughout this process, I have identified several opportunities to improve the native management interface.<br />
+<br />
+I would like to propose the following enhancements:<br />
+<br />
+<b>1. Native hardware temperature monitoring</b><br />
+<br />
+<ul>
+<li data-xf-list-type="ul">CPU temperatures.</li>
+<li data-xf-list-type="ul">SSD and NVMe temperatures.</li>
+<li data-xf-list-type="ul">Memory temperatures, when supported by hardware sensors.</li>
+</ul><b>2. Centralized physical storage...</b><br />
+<br />
+<a href="https://forum.proxmox.com/threads/feature-request-enhanced-native-hardware-and-storage-monitoring-in-proxmox-ve.188275/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>1</slash:comments>
+    </item>
+    <item>
+      <title>Correctable PCIe AER RxErr on Minisforum M1 Pro 285H / Kingston NVMe with 7.0.14-24 and -25-pve</title>
+      <pubDate>Sat, 26 Dec 2026 15:32:22 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/correctable-pcie-aer-rxerr-on-minisforum-m1-pro-285h-kingston-nvme-with-7-0-14-24-and-25-pve.187165/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:187165</guid>
+      <author>invalid@example.com (vaamdlt)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
+      <dc:creator>vaamdlt</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">Hello,<br />
+<br />
+I would appreciate advice on diagnosing occasional correctable PCIe errors on a Minisforum M1 Pro 285H running Proxmox VE.<br />
+<br />
+Hardware:<br />
+- Intel Core Ultra 9 285H; ARBSC motherboard, revision 1.0.<br />
+- AMI BIOS 1.01, dated 2025-06-19.<br />
+- Kingston OM8TAP41024K1-A00 NVMe, firmware P4ER3B31.<br />
+- NVMe endpoint 0000:55:00.0 behind root port 0000:00:1c.0; observed link 16 GT/s x4.<br />
+- Active CPU microcode 0x11a.<br />
+<br />
+The issue occurs with both 7.0.14-24-pve and 7.0.14-25-pve. Representative log excerpt...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/correctable-pcie-aer-rxerr-on-minisforum-m1-pro-285h-kingston-nvme-with-7-0-14-24-and-25-pve.187165/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>14</slash:comments>
+    </item>
+    <item>
       <title>Backup speed issues</title>
-      <pubDate>Sat, 26 Dec 2026 12:15:54 +0000</pubDate>
+      <pubDate>Sat, 26 Dec 2026 15:25:26 +0000</pubDate>
       <link>https://forum.proxmox.com/threads/backup-speed-issues.188163/</link>
       <guid isPermaLink="false">urn:xenforo:thread:188163</guid>
       <author>invalid@example.com (breakaway9000)</author>
@@ -25,6 +195,52 @@ Unfortunately, I&#039;m seeing my backup performance is super slow, and I&#039;m
 <br />
 <a href="https://forum.proxmox.com/threads/backup-speed-issues.188163/" class="link link--internal">Read more</a></div>]]></content:encoded>
       <slash:comments>11</slash:comments>
+    </item>
+    <item>
+      <title>Looking to resolve local pve becoming full by limiting Backups (via "Keep Last" )</title>
+      <pubDate>Sat, 26 Dec 2026 15:00:59 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/looking-to-resolve-local-pve-becoming-full-by-limiting-backups-via-keep-last.188165/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:188165</guid>
+      <author>invalid@example.com (PusheenLimit)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
+      <dc:creator>PusheenLimit</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">Hi,<br />
+<br />
+<i>I&#039;m prefacing that I&#039;m new to Proxmox and also a novice when it comes to asking questions. To keep this brief, I&#039;m trying to get used to just asking and not running around in &quot;Analysis Paralysis&quot;. So, sorry in advance if my question if basic or was answered already. </i><br />
+<br />
+When I got started, I set up 3 VMs and 1 container:<br />
+&gt; ZimaOS<br />
+&gt; WindowsServer2019<br />
+&gt; WindowsClient<br />
+&gt; Pi-hole Container<br />
+<br />
+<br />
+I set out on learning <b>Active Directory</b> using Proxmox, so those Windows VMs both roughly...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/looking-to-resolve-local-pve-becoming-full-by-limiting-backups-via-keep-last.188165/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>9</slash:comments>
+    </item>
+    <item>
+      <title>Custom VZDump email subject</title>
+      <pubDate>Sat, 26 Dec 2026 14:45:06 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/custom-vzdump-email-subject.188255/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:188255</guid>
+      <author>invalid@example.com (StephenW)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
+      <dc:creator>StephenW</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">Have tried creating /etc/pve/notification-templates/default/vzdump-subject.txt.hbs to override the default<br />
+however the only VARS that are returned are the same as the default nothing else send any output.<br />
+eg:<br />
+Proxmox backup {{status-text}}{{#if fields.backup-job}} ({{fields.backup-job}}){{/if}}<br />
+<br />
+Output is<br />
+Proxmox backup backup successful<br />
+<br />
+Trying to get the Job ID into the subject line on the email for a legacy mail in database that reads the subject<br />
+to decided if the backup is successful or...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/custom-vzdump-email-subject.188255/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>2</slash:comments>
     </item>
     <item>
       <title>Firewall ipfilter and IPv6 neighbor discovery: how to restrict which addresses a VM may announce?</title>
@@ -82,30 +298,6 @@ args: -set device.hostpci1.addr=02.0 -set device.hostpci1.x-igd-gms=1 -set...<br
       <slash:comments>3</slash:comments>
     </item>
     <item>
-      <title>Looking to resolve local pve becoming full by limiting Backups (via "Keep Last" )</title>
-      <pubDate>Sat, 26 Dec 2026 09:46:45 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/looking-to-resolve-local-pve-becoming-full-by-limiting-backups-via-keep-last.188165/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:188165</guid>
-      <author>invalid@example.com (PusheenLimit)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>PusheenLimit</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">Hi,<br />
-<br />
-<i>I&#039;m prefacing that I&#039;m new to Proxmox and also a novice when it comes to asking questions. To keep this brief, I&#039;m trying to get used to just asking and not running around in &quot;Analysis Paralysis&quot;. So, sorry in advance if my question if basic or was answered already. </i><br />
-<br />
-When I got started, I set up 3 VMs and 1 container:<br />
-&gt; ZimaOS<br />
-&gt; WindowsServer2019<br />
-&gt; WindowsClient<br />
-&gt; Pi-hole Container<br />
-<br />
-<br />
-I set out on learning <b>Active Directory</b> using Proxmox, so those Windows VMs both roughly...<br />
-<br />
-<a href="https://forum.proxmox.com/threads/looking-to-resolve-local-pve-becoming-full-by-limiting-backups-via-keep-last.188165/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>8</slash:comments>
-    </item>
-    <item>
       <title>MS-01: Kingston OM8TAP41024K1 boot NVMe drops out completely, needs a full power cut (PVE 9.3.1, kernel 7.0.14-36)</title>
       <pubDate>Sat, 26 Dec 2026 09:40:08 +0000</pubDate>
       <link>https://forum.proxmox.com/threads/ms-01-kingston-om8tap41024k1-boot-nvme-drops-out-completely-needs-a-full-power-cut-pve-9-3-1-kernel-7-0-14-36.188265/</link>
@@ -128,30 +320,6 @@ What happened:<br />
 <br />
 <a href="https://forum.proxmox.com/threads/ms-01-kingston-om8tap41024k1-boot-nvme-drops-out-completely-needs-a-full-power-cut-pve-9-3-1-kernel-7-0-14-36.188265/" class="link link--internal">Read more</a></div>]]></content:encoded>
       <slash:comments>1</slash:comments>
-    </item>
-    <item>
-      <title>Correctable PCIe AER RxErr on Minisforum M1 Pro 285H / Kingston NVMe with 7.0.14-24 and -25-pve</title>
-      <pubDate>Sat, 26 Dec 2026 07:55:13 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/correctable-pcie-aer-rxerr-on-minisforum-m1-pro-285h-kingston-nvme-with-7-0-14-24-and-25-pve.187165/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:187165</guid>
-      <author>invalid@example.com (vaamdlt)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>vaamdlt</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">Hello,<br />
-<br />
-I would appreciate advice on diagnosing occasional correctable PCIe errors on a Minisforum M1 Pro 285H running Proxmox VE.<br />
-<br />
-Hardware:<br />
-- Intel Core Ultra 9 285H; ARBSC motherboard, revision 1.0.<br />
-- AMI BIOS 1.01, dated 2025-06-19.<br />
-- Kingston OM8TAP41024K1-A00 NVMe, firmware P4ER3B31.<br />
-- NVMe endpoint 0000:55:00.0 behind root port 0000:00:1c.0; observed link 16 GT/s x4.<br />
-- Active CPU microcode 0x11a.<br />
-<br />
-The issue occurs with both 7.0.14-24-pve and 7.0.14-25-pve. Representative log excerpt...<br />
-<br />
-<a href="https://forum.proxmox.com/threads/correctable-pcie-aer-rxerr-on-minisforum-m1-pro-285h-kingston-nvme-with-7-0-14-24-and-25-pve.187165/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>13</slash:comments>
     </item>
     <item>
       <title>Minisforum N5 Pro (F8NAA): JMB585 DMA mitigation and AMD TSA on 7.0.14-36-pve</title>
@@ -320,129 +488,6 @@ After upgrading Proxmox Backup from 4.0 to 4.1.x and switching the kernel from <
       <dc:creator>Kingneutron</dc:creator>
       <content:encoded><![CDATA[<div class="bbWrapper">For some reason I thought this was already a thing... Would really like to run Proxmox Backup Server as a Fusion VM on my M1 mac mini</div>]]></content:encoded>
       <slash:comments>1</slash:comments>
-    </item>
-    <item>
-      <title>Opt-in Linux 7.3 Kernel for Proxmox VE 9 available</title>
-      <pubDate>Fri, 25 Dec 2026 19:00:36 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/opt-in-linux-7-3-kernel-for-proxmox-ve-9-available.187665/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:187665</guid>
-      <author>invalid@example.com (t.lamprecht)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>t.lamprecht</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">We recently uploaded the 7.3 kernel to the test and no-subscription repositories of all our Debian Trixie-based releases. It will stay an opt-in kernel for these release series, while the 7.0-based kernel remains the default for them.<br />
-<br />
-Unlike our previous kernels, which were based on the Ubuntu kernel, the 7.3 kernel is based directly on the upstream stable branch from kernel.org. 7.3 is also likely to become this year&#039;s upstream longterm (LTS) kernel.<br />
-We have a long-standing and good...<br />
-<br />
-<a href="https://forum.proxmox.com/threads/opt-in-linux-7-3-kernel-for-proxmox-ve-9-available.187665/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>82</slash:comments>
-    </item>
-    <item>
-      <title>Weekly health report script for Proxmox VE (my own paid product, $9), looking for testers</title>
-      <pubDate>Fri, 25 Dec 2026 16:41:35 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/weekly-health-report-script-for-proxmox-ve-my-own-paid-product-9-looking-for-testers.188256/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:188256</guid>
-      <author>invalid@example.com (johngone02)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>johngone02</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">Hi, I&#039;m John. I run a few Proxmox servers and a NAS at home.<br />
-<br />
-The first time I ran this script on one of my servers, it told me a photo folder from my NAS wasn&#039;t connected. It had been like that since September and I hadn&#039;t noticed.<br />
-<br />
-It&#039;s a Bash script that looks over a Proxmox VE server and sends you a short report, once a week or every day. It uses your Proxmox notifications, or plain email. This is the top of the report from that server (I changed the server&#039;s name, and the three without...<br />
-<br />
-<a href="https://forum.proxmox.com/threads/weekly-health-report-script-for-proxmox-ve-my-own-paid-product-9-looking-for-testers.188256/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>6</slash:comments>
-    </item>
-    <item>
-      <title>networking.service hangs after upgrading ifupdown2 to v3.3.0</title>
-      <pubDate>Fri, 25 Dec 2026 16:01:07 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/networking-service-hangs-after-upgrading-ifupdown2-to-v3-3-0.188262/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:188262</guid>
-      <author>invalid@example.com (crash)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-backup-installation-and-configuration.24/"><![CDATA[Proxmox Backup: Installation and configuration]]></category>
-      <dc:creator>crash</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">I installed PBS 4.2.16 from repositories on top of a new debian 13.6 container.<br />
-<br />
-If I upgrade ifupdown2 from 3.0.0-1+pmx14 to 3.3.0-1+pmx*, then networking.service hangs during activation on reboot.<br />
-<br />
-The journal shows the same &quot;can&#039;t bind dhcp address&quot; for ipv6 on both versions, but on the old version, dhclient returns an error and networking.service finishes activation. In the new version, dhclient continues polling for an address. One thing I can see from the logs (below), is that the new...<br />
-<br />
-<a href="https://forum.proxmox.com/threads/networking-service-hangs-after-upgrading-ifupdown2-to-v3-3-0.188262/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>0</slash:comments>
-    </item>
-    <item>
-      <title>Proxmox 8 - Intel iGPU HDMI passtrough issue on Windows 11 (error 43)</title>
-      <pubDate>Fri, 25 Dec 2026 15:59:45 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/proxmox-8-intel-igpu-hdmi-passtrough-issue-on-windows-11-error-43.136372/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:136372</guid>
-      <author>invalid@example.com (azsde)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>azsde</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">Hello everyone,<br />
-<br />
-I am having issues making the iGPU be used as a passtrough for my machine.<br />
-<br />
-I have a small computer powered by a N95 processor.<br />
-<br />
-I have followed this <a href="https://3os.org/infrastructure/proxmox/gpu-passthrough/igpu-passthrough-to-vm/#proxmox-configuration-for-igpu-full-passthrough" target="_blank" class="link link--external" rel="nofollow ugc noopener">guide</a>, so my grub configuration contains:<br />
-<br />
-
-	
-	
-
-
-<div class="bbCodeBlock bbCodeBlock--screenLimited bbCodeBlock--code">
-	<div class="bbCodeBlock-title">
-		Code:
-	</div>
-	<div class="bbCodeBlock-content" dir="ltr">
-		<pre class="bbCodeCode" dir="ltr" data-xf-init="code-block" data-lang=""><code>GRUB_CMDLINE_LINUX_DEFAULT=&quot;quiet intel_iommu=on iommu=pt pcie_acs_override=downstream,multifunction initcall_blacklist=sysfb_init video=simplefb:off video=vesafb:off video=efifb:off video=vesa:off disable_vga=1 vfio_iommu_type1.allow_unsafe_interrupts=1 kvm.ignore_msrs=1...</code></pre>
-	</div>
-</div><br />
-<a href="https://forum.proxmox.com/threads/proxmox-8-intel-igpu-hdmi-passtrough-issue-on-windows-11-error-43.136372/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>13</slash:comments>
-    </item>
-    <item>
-      <title>Rebuild Advice</title>
-      <pubDate>Fri, 25 Dec 2026 15:31:32 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/rebuild-advice.188258/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:188258</guid>
-      <author>invalid@example.com (Gecko)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>Gecko</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper"><b>Background Information:</b><br />
-I have a 3-node Proxmox cluster where each node is also a Ceph node.  Each Ceph node held a complete copy of all my data.  It is triple redundant, like a network-based RAID 1.  All of my VMs are backed up to PBS.<br />
-<br />
-Version Information:<br />
-<ul>
-<li data-xf-list-type="ul">Proxmox: 8.4.0</li>
-<li data-xf-list-type="ul">Proxmox Kernel: 6.8.12-16-pve</li>
-<li data-xf-list-type="ul">Ceph: 17.2.8</li>
-</ul><br />
-<b>The Problem:</b><br />
-One of my Proxmox nodes died today.  The boot drive was an old Intel 320 Series SSD, and even though it was running the patched...<br />
-<br />
-<a href="https://forum.proxmox.com/threads/rebuild-advice.188258/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>5</slash:comments>
-    </item>
-    <item>
-      <title>Externe Docking Station/NAS</title>
-      <pubDate>Fri, 25 Dec 2026 09:54:30 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/externe-docking-station-nas.188240/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:188240</guid>
-      <author>invalid@example.com (gaggerler)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-ve-deutsch-german.20/"><![CDATA[Proxmox VE (Deutsch/German)]]></category>
-      <dc:creator>gaggerler</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">vermutlich habe ich eine eher unübliche Lösung für mein Vorhaben gefunden, aber läuft soweit..<br />
-Vorab zu meinem &quot;System&quot;: Proxmox läuft auf nem Dell Wyse und in ner ICY Box stecken momentan 3 Festplatten für Daten und Musik.<br />
-Wie gesagt: so weit alles bestens, aber in unregelmäßigen Abständen, alle paar Tage sind die Festplatten &quot;verschwunden&quot;, nach nem Reboot<br />
-funktioniert alles wieder ein paar Tage.<br />
-In Proxmox habe ich Turnkey im Netzwerk laufen (dort sind die Festplatten gemountet).<br />
-Ich...<br />
-<br />
-<a href="https://forum.proxmox.com/threads/externe-docking-station-nas.188240/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>8</slash:comments>
     </item>
   </channel>
 </rss>
