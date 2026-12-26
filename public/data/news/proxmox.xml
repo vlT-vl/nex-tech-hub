@@ -4,14 +4,86 @@
     <language>en-US</language>
     <title>Proxmox Support Forum</title>
     <description>Proxmox Support Forum</description>
-    <pubDate>Sat, 26 Dec 2026 04:28:21 +0000</pubDate>
-    <lastBuildDate>Sat, 26 Dec 2026 04:28:21 +0000</lastBuildDate>
+    <pubDate>Sat, 26 Dec 2026 12:40:28 +0000</pubDate>
+    <lastBuildDate>Sat, 26 Dec 2026 12:40:28 +0000</lastBuildDate>
     <generator>Proxmox Support Forum</generator>
     <link>https://forum.proxmox.com/</link>
     <atom:link rel="self" type="application/rss+xml" href="https://forum.proxmox.com/forums/-/index.rss"/>
     <item>
+      <title>Backup speed issues</title>
+      <pubDate>Sat, 26 Dec 2026 12:15:54 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/backup-speed-issues.188163/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:188163</guid>
+      <author>invalid@example.com (breakaway9000)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-backup-installation-and-configuration.24/"><![CDATA[Proxmox Backup: Installation and configuration]]></category>
+      <dc:creator>breakaway9000</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">I just completed migrating a small setup with about 20 VMs from VMWare ESX/Veeam Backup to Proxmox/Proxmox Backup Server. The VMs are mix of Windows + Linux hosts.<br />
+<br />
+On there, I am running a PBS as a VM (4.2). Both the host &amp; the PBS server has lots of RAM/CPU allocated. Storage is enterprise SSDs (SATA). The backup target is a RAID1 array (2 x 10TB SATA 7200RPM disks) in a NAS. It&#039;s a very old NAS<br />
+<br />
+Unfortunately, I&#039;m seeing my backup performance is super slow, and I&#039;m afraid its a hardware...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/backup-speed-issues.188163/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>11</slash:comments>
+    </item>
+    <item>
+      <title>Firewall ipfilter and IPv6 neighbor discovery: how to restrict which addresses a VM may announce?</title>
+      <pubDate>Sat, 26 Dec 2026 11:12:30 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/firewall-ipfilter-and-ipv6-neighbor-discovery-how-to-restrict-which-addresses-a-vm-may-announce.188271/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:188271</guid>
+      <author>invalid@example.com (feloeht)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-ve-networking-and-firewall.17/"><![CDATA[Proxmox VE: Networking and Firewall]]></category>
+      <dc:creator>feloeht</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">Hi,<br />
+<br />
+I run a small Proxmox VE 9.3.1 cluster (three nodes, nftables-based firewall) and host VMs for different users on one shared SDN VNet (EVPN zone, one IPv6 /64, anycast gateway on the nodes). Each VM has the firewall enabled on its NIC, with macfilter, ipfilter and ndp on, and an ipfilter-net0 IP set listing only its own addresses.<br />
+<br />
+This works as expected for the source address of packets. However, in our tests ipfilter did not check the address carried inside IPv6 neighbor...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/firewall-ipfilter-and-ipv6-neighbor-discovery-how-to-restrict-which-addresses-a-vm-may-announce.188271/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>0</slash:comments>
+    </item>
+    <item>
+      <title>PVE 9.3 + Intel N100 (EQ12) iGPU passthrough: display works; first-boot garbage fixed by QEMU 11.2 rc2 (DBUF_CTL quirk) — HDMI audio still missing</title>
+      <pubDate>Sat, 26 Dec 2026 10:39:03 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/pve-9-3-intel-n100-eq12-igpu-passthrough-display-works-first-boot-garbage-fixed-by-qemu-11-2-rc2-dbuf_ctl-quirk-%E2%80%94-hdmi-audio-still-missing.188107/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:188107</guid>
+      <author>invalid@example.com (laobaidhei)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
+      <dc:creator>laobaidhei</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">Hardware / versions<br />
+<br />
+- Beelink EQ12, Intel N100 (Alder Lake-N), UHD Graphics `8086:46d1` at `00:02.0`<br />
+- HDA controller `8086:54c8` at `00:1f.3`<br />
+- PVE 9.3.1, kernel 7.0.14-33-pve (also reproduced on 6.8.12-43-pve)<br />
+- Guest: Windows 11, OVMF, machine `pc-i440fx-9.0`, `vga: none`<br />
+<br />
+Working display configuration (VM 102)<br />
+<br />
+<br />
+hostpci0: 0000:00:1f.3<br />
+hostpci1: 0000:00:02.0,legacy-igd=1,romfile=12-n100-q10.rom<br />
+args: -set device.hostpci1.addr=02.0 -set device.hostpci1.x-igd-gms=1 -set...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/pve-9-3-intel-n100-eq12-igpu-passthrough-display-works-first-boot-garbage-fixed-by-qemu-11-2-rc2-dbuf_ctl-quirk-%E2%80%94-hdmi-audio-still-missing.188107/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>3</slash:comments>
+    </item>
+    <item>
+      <title>No more passtrough of HDMI audio for Intel iGPU</title>
+      <pubDate>Sat, 26 Dec 2026 09:50:40 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/no-more-passtrough-of-hdmi-audio-for-intel-igpu.187890/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:187890</guid>
+      <author>invalid@example.com (codyrocco)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
+      <dc:creator>codyrocco</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">Having a LibreElec machine, configured OK ~1 year ago (maybe 1.5 years) but unused, due of Dolby Vision capabilities missing yet - until some days ago, finding about existence of a fork which can do DV. So, started the VM on up-to-date PVE (running on a Lenovo Tiny P350, I7 gen11), just to find that no audio passthrough / bitstream options are available! But they were... at the install time, so digging a bit I found that PVE isn&#039;t passing trough the audio controller. Doesn&#039;t matter the VM...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/no-more-passtrough-of-hdmi-audio-for-intel-igpu.187890/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>3</slash:comments>
+    </item>
+    <item>
       <title>Looking to resolve local pve becoming full by limiting Backups (via "Keep Last" )</title>
-      <pubDate>Sat, 26 Dec 2026 04:16:03 +0000</pubDate>
+      <pubDate>Sat, 26 Dec 2026 09:46:45 +0000</pubDate>
       <link>https://forum.proxmox.com/threads/looking-to-resolve-local-pve-becoming-full-by-limiting-backups-via-keep-last.188165/</link>
       <guid isPermaLink="false">urn:xenforo:thread:188165</guid>
       <author>invalid@example.com (PusheenLimit)</author>
@@ -31,7 +103,72 @@ When I got started, I set up 3 VMs and 1 container:<br />
 I set out on learning <b>Active Directory</b> using Proxmox, so those Windows VMs both roughly...<br />
 <br />
 <a href="https://forum.proxmox.com/threads/looking-to-resolve-local-pve-becoming-full-by-limiting-backups-via-keep-last.188165/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>7</slash:comments>
+      <slash:comments>8</slash:comments>
+    </item>
+    <item>
+      <title>MS-01: Kingston OM8TAP41024K1 boot NVMe drops out completely, needs a full power cut (PVE 9.3.1, kernel 7.0.14-36)</title>
+      <pubDate>Sat, 26 Dec 2026 09:40:08 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/ms-01-kingston-om8tap41024k1-boot-nvme-drops-out-completely-needs-a-full-power-cut-pve-9-3-1-kernel-7-0-14-36.188265/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:188265</guid>
+      <author>invalid@example.com (akalukas)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
+      <dc:creator>akalukas</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">Hi all,<br />
+<br />
+My boot drive dropped out completely today and took the whole host down with it (Not the first time; repeated pattern). I&#039;m hoping someone has seen the same thing with this drive.<br />
+<br />
+Setup:<br />
+- Minisforum MS-01 (i9-12900H, 32GB), BIOS 1.26<br />
+- KINGSTON OM8TAP41024K1-A00, firmware P4ER3B31 (came with the PC, used as the boot drive)<br />
+- PVE 9.3.1, kernel 7.0.14-36-pve<br />
+- lspci shows the drive at 16GT/s x4 with ASPM disabled<br />
+<br />
+What happened:<br />
+- After just under 4 days of uptime, the drive stopped...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/ms-01-kingston-om8tap41024k1-boot-nvme-drops-out-completely-needs-a-full-power-cut-pve-9-3-1-kernel-7-0-14-36.188265/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>1</slash:comments>
+    </item>
+    <item>
+      <title>Correctable PCIe AER RxErr on Minisforum M1 Pro 285H / Kingston NVMe with 7.0.14-24 and -25-pve</title>
+      <pubDate>Sat, 26 Dec 2026 07:55:13 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/correctable-pcie-aer-rxerr-on-minisforum-m1-pro-285h-kingston-nvme-with-7-0-14-24-and-25-pve.187165/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:187165</guid>
+      <author>invalid@example.com (vaamdlt)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
+      <dc:creator>vaamdlt</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">Hello,<br />
+<br />
+I would appreciate advice on diagnosing occasional correctable PCIe errors on a Minisforum M1 Pro 285H running Proxmox VE.<br />
+<br />
+Hardware:<br />
+- Intel Core Ultra 9 285H; ARBSC motherboard, revision 1.0.<br />
+- AMI BIOS 1.01, dated 2025-06-19.<br />
+- Kingston OM8TAP41024K1-A00 NVMe, firmware P4ER3B31.<br />
+- NVMe endpoint 0000:55:00.0 behind root port 0000:00:1c.0; observed link 16 GT/s x4.<br />
+- Active CPU microcode 0x11a.<br />
+<br />
+The issue occurs with both 7.0.14-24-pve and 7.0.14-25-pve. Representative log excerpt...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/correctable-pcie-aer-rxerr-on-minisforum-m1-pro-285h-kingston-nvme-with-7-0-14-24-and-25-pve.187165/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>13</slash:comments>
+    </item>
+    <item>
+      <title>Minisforum N5 Pro (F8NAA): JMB585 DMA mitigation and AMD TSA on 7.0.14-36-pve</title>
+      <pubDate>Sat, 26 Dec 2026 05:48:23 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/minisforum-n5-pro-f8naa-jmb585-dma-mitigation-and-amd-tsa-on-7-0-14-36-pve.188266/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:188266</guid>
+      <author>invalid@example.com (cgunness)</author>
+      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
+      <dc:creator>cgunness</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">Hello,<br />
+<br />
+I am commissioning a Minisforum N5 Pro (F8NAA rev 1.0, Ryzen AI 9 HX PRO 370, BIOS 1.05, EC 0.14) with Proxmox VE 9.3.1, running 7.0.14-36-pve. The CPU is family 1Ah, model 24h, stepping 0. The recorded microcode revision is 0x0b204037; Linux reports TSA as &quot;Vulnerable: No microcode&quot;. The JMB585 (197b:0585) is currently bound to native ahci, and the current-boot logs report enhanced atomics disabled and forced 32-bit DMA. No SATA disks are connected pending qualification.<br />
+<br />
+Could the...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/minisforum-n5-pro-f8naa-jmb585-dma-mitigation-and-amd-tsa-on-7-0-14-36-pve.188266/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>0</slash:comments>
     </item>
     <item>
       <title>Migrate Cephx Keys from aes to aes256k - PAUSED</title>
@@ -306,169 +443,6 @@ Ich...<br />
 <br />
 <a href="https://forum.proxmox.com/threads/externe-docking-station-nas.188240/" class="link link--internal">Read more</a></div>]]></content:encoded>
       <slash:comments>8</slash:comments>
-    </item>
-    <item>
-      <title>Migrating from VMWare ESXi 6.0 to Proxmox 9.2 - works!</title>
-      <pubDate>Fri, 25 Dec 2026 08:19:28 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/migrating-from-vmware-esxi-6-0-to-proxmox-9-2-works.187700/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:187700</guid>
-      <author>invalid@example.com (Selfish21)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>Selfish21</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">Hello. I just want to leave a feedback for the community about the Migration from VMWare ESXi 6.0 to Proxmox 9.2. Because Proxmox officially tests its native import tool only against ESXi 6.5 and further. I can confirm now that the native importing option works without a glitch, succesfully imported from ESXi 6.0 Update 2 to Proxmox 9.2<br />
-<br />
-Details<br />
-ESXi version:<br />
-VMware ESXi 6.0.0 build-362075<br />
-Compatibility:<br />
-ESXi 5.0 and later (VM version 8)<br />
-ESXi 6.0 and later (VM version 11)<br />
-<br />
-<a href="https://forum.proxmox.com/attachments/import-jpg.102864/"
-		target="_blank"><img src="https://forum.proxmox.com/data/attachments/102/102560-383837821f839073020088ef7068ac1a.jpg?hash=h_VMO0pZWU"
-		srcset="https://forum.proxmox.com/data/attachments/102/2x/102560-383837821f839073020088ef7068ac1a.jpg?hash=h_VMO0pZWU 2x"
-		class="bbImage "
-		style=""
-		alt="import.jpg"
-		title="import.jpg"
-		width="242" height="150" loading="lazy" /></a>...<br />
-<br />
-<a href="https://forum.proxmox.com/threads/migrating-from-vmware-esxi-6-0-to-proxmox-9-2-works.187700/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>3</slash:comments>
-    </item>
-    <item>
-      <title>esxi2pbs: back up ESXi VMs straight to Proxmox Backup Server</title>
-      <pubDate>Fri, 25 Dec 2026 08:15:32 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/esxi2pbs-back-up-esxi-vms-straight-to-proxmox-backup-server.187694/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:187694</guid>
-      <author>invalid@example.com (MelbourneNerd53)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-backup-installation-and-configuration.24/"><![CDATA[Proxmox Backup: Installation and configuration]]></category>
-      <dc:creator>MelbourneNerd53</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">A new,  tool that backs up VMs on Vmware ESXi hosts directly into Proxmox Backup Server.<br />
-<br />
-Sharing it in case it&#039;s useful to anyone else stuck running ESXi for a while longer.<br />
-<br />
-<a href="https://codeberg.org/DuncanRobertson/esxi2pbs" target="_blank" class="link link--external" rel="nofollow ugc noopener">https://codeberg.org/DuncanRobertson/esxi2pbs</a><br />
-<br />
-The backups are saved as VMs - <b>but they are not proxmox virtual machine backups</b>. The default behaviour adds a comment to this effect.<br />
-<br />
- Changed-block tracking (CBT) supported for faster subsequent backups.<br />
-<br />
-lightly tested on some older versions of ESXI that I...<br />
-<br />
-<a href="https://forum.proxmox.com/threads/esxi2pbs-back-up-esxi-vms-straight-to-proxmox-backup-server.187694/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>5</slash:comments>
-    </item>
-    <item>
-      <title>[Feature Request] Search by IP Address</title>
-      <pubDate>Fri, 25 Dec 2026 01:52:13 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/feature-request-search-by-ip-address.188257/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:188257</guid>
-      <author>invalid@example.com (kaipee)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>kaipee</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">I would love to be able to search for specific VM or LXC by assigned IP address in the datacentre search bar.</div>]]></content:encoded>
-      <slash:comments>2</slash:comments>
-    </item>
-    <item>
-      <title>Feature Request: Search by IP Address for VMs and Containers</title>
-      <pubDate>Fri, 25 Dec 2026 01:51:13 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/feature-request-search-by-ip-address-for-vms-and-containers.177738/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:177738</guid>
-      <author>invalid@example.com (egoistdream)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>egoistdream</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">I would like to request an enhancement to the search functionality in Proxmox VE.<br />
-<br />
-<br />
-Currently, it is possible to search only by virtual machine or container name. I would like to be able to search directly by <b>IP address</b>, similar to the functionality available in VMware environments.<br />
-<br />
-<br />
-In VMware, when the guest agent is installed, it is possible to search for virtual machines using their assigned IP addresses. I am requesting similar behavior in Proxmox VE:<br />
-<br />
-<br />
-<ul>
-<li data-xf-list-type="ul">Ability to search...</li>
-</ul><br />
-<a href="https://forum.proxmox.com/threads/feature-request-search-by-ip-address-for-vms-and-containers.177738/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>4</slash:comments>
-    </item>
-    <item>
-      <title>Update Error with Coral TPU Drivers</title>
-      <pubDate>Fri, 25 Dec 2026 00:37:51 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/update-error-with-coral-tpu-drivers.136888/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:136888</guid>
-      <author>invalid@example.com (pageb018)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>pageb018</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">I am trying to update Promox and I seem to be getting a kernel error due to the Coral PTU gasket driver. I am not exactly sure how to proceed. <br />
-<br />
-
-	
-	
-
-
-<div class="bbCodeBlock bbCodeBlock--screenLimited bbCodeBlock--code">
-	<div class="bbCodeBlock-title">
-		Code:
-	</div>
-	<div class="bbCodeBlock-content" dir="ltr">
-		<pre class="bbCodeCode" dir="ltr" data-xf-init="code-block" data-lang=""><code>root@pve01:~# apt-get dist-upgrade
-Reading package lists... Done
-Building dependency tree... Done
-Reading state information... Done
-Calculating upgrade... Done
-0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.
-3 not fully installed or removed.
-After this operation, 0 B of additional disk space will be used.
-Do you want to continue...</code></pre>
-	</div>
-</div><br />
-<a href="https://forum.proxmox.com/threads/update-error-with-coral-tpu-drivers.136888/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>115</slash:comments>
-    </item>
-    <item>
-      <title>Dell OptiPlex 5000 SFF – CPU fan stuck at 880 RPM at 95°C, inconsistent SMM sensor readings, and PWM control issues</title>
-      <pubDate>Thu, 24 Dec 2026 20:43:58 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/dell-optiplex-5000-sff-%E2%80%93-cpu-fan-stuck-at-880-rpm-at-95%C2%B0c-inconsistent-smm-sensor-readings-and-pwm-control-issues.188242/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:188242</guid>
-      <author>invalid@example.com (supersurface)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>supersurface</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">Hi everyone,<br />
-I recently purchased a Dell OptiPlex 5000 SFF to use as a home server running Proxmox.<br />
-<br />
-System specifications:<br />
-<ul>
-<li data-xf-list-type="ul">Intel Core i7-12700</li>
-<li data-xf-list-type="ul">32 GB DDR4 RAM</li>
-<li data-xf-list-type="ul">Intel Q670 chipset</li>
-<li data-xf-list-type="ul">Proxmox VE</li>
-<li data-xf-list-type="ul">BIOS Version 1.43.0</li>
-<li data-xf-list-type="ul">Linux kernel version: 7.0.14-35-pve</li>
-</ul>I&#039;ve noticed that my CPU temp rises to 85-95 ºC under moderate load (loading a docker image) and the fan speed doesn&#039;t surpass 880 RPM. My idle temp is around 30ºC. I also noticed significant differences between the...<br />
-<br />
-<a href="https://forum.proxmox.com/threads/dell-optiplex-5000-sff-%E2%80%93-cpu-fan-stuck-at-880-rpm-at-95%C2%B0c-inconsistent-smm-sensor-readings-and-pwm-control-issues.188242/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>7</slash:comments>
-    </item>
-    <item>
-      <title>CVE-2026-137688 - Any ETA for a patched pve-qemu-kvm package?</title>
-      <pubDate>Thu, 24 Dec 2026 17:16:12 +0000</pubDate>
-      <link>https://forum.proxmox.com/threads/cve-2026-137688-any-eta-for-a-patched-pve-qemu-kvm-package.188223/</link>
-      <guid isPermaLink="false">urn:xenforo:thread:188223</guid>
-      <author>invalid@example.com (MLKEM768)</author>
-      <category domain="https://forum.proxmox.com/forums/proxmox-ve-installation-and-configuration.16/"><![CDATA[Proxmox VE: Installation and configuration]]></category>
-      <dc:creator>MLKEM768</dc:creator>
-      <content:encoded><![CDATA[<div class="bbWrapper">Hi,<br />
-<br />
-is there any news on a fix for CVE-2026-137688 in pve-qemu-kvm?<br />
-<a href="https://gitlab.com/qemu-project/qemu/-/work_items/4940" target="_blank" class="link link--external" rel="nofollow ugc noopener">https://gitlab.com/qemu-project/qemu/-/work_items/4940</a><br />
-<br />
-There are already revised patches in Michael Tsirkin&#039;s tree, although neither appears to have made it into mainline yet. At least I couldn&#039;t find them when checking QEMU master earlier today.<br />
-<a href="https://gitlab.com/mstredhat/qemu/-/commit/06797e061ef7df880057ffd7261761294a726837" target="_blank" class="link link--external" rel="nofollow ugc noopener">https://gitlab.com/mstredhat/qemu/-/commit/06797e061ef7df880057ffd7261761294a726837</a>...<br />
-<br />
-<a href="https://forum.proxmox.com/threads/cve-2026-137688-any-eta-for-a-patched-pve-qemu-kvm-package.188223/" class="link link--internal">Read more</a></div>]]></content:encoded>
-      <slash:comments>26</slash:comments>
     </item>
   </channel>
 </rss>
