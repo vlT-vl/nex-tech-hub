@@ -1,4 +1,250 @@
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Kubernetes Blog</title><link>https://kubernetes.io/</link><description>The Kubernetes blog is used by the project to communicate new features, community reports, and any news that might be relevant to the Kubernetes community.</description><generator>Hugo -- gohugo.io</generator><language>en</language><image><url>https://raw.githubusercontent.com/kubernetes/kubernetes/master/logo/logo.png</url><title>The Kubernetes project logo</title><link>https://kubernetes.io/</link></image><atom:link href="https://kubernetes.io/feed.xml" rel="self" type="application/rss+xml"/><item><title>Kubernetes v1.38: Per-Pod PID Limits in Alpha</title><link>https://kubernetes.io/blog/2026/12/23/kubernetes-v1-38-per-pod-pid-limits/</link><pubDate>Wed, 23 Dec 2026 10:30:00 -0800</pubDate><guid>https://kubernetes.io/blog/2026/12/23/kubernetes-v1-38-per-pod-pid-limits/</guid><description>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Kubernetes Blog</title><link>https://kubernetes.io/</link><description>The Kubernetes blog is used by the project to communicate new features, community reports, and any news that might be relevant to the Kubernetes community.</description><generator>Hugo -- gohugo.io</generator><language>en</language><image><url>https://raw.githubusercontent.com/kubernetes/kubernetes/master/logo/logo.png</url><title>The Kubernetes project logo</title><link>https://kubernetes.io/</link></image><atom:link href="https://kubernetes.io/feed.xml" rel="self" type="application/rss+xml"/><item><title>Kubernetes v1.38: Scaling API Server Write Throughput by Cutting Allocations</title><link>https://kubernetes.io/blog/2026/12/29/kubernetes-v1-38-api-server-write-throughput/</link><pubDate>Tue, 29 Dec 2026 10:30:00 -0800</pubDate><guid>https://kubernetes.io/blog/2026/12/29/kubernetes-v1-38-api-server-write-throughput/</guid><description>
+&lt;p>Whenever a large Kubernetes cluster slows down, &lt;a href="https://kubernetes.io/docs/concepts/architecture/#etcd">&lt;code>etcd&lt;/code>&lt;/a> usually takes the blame. This however has not been the case for many years as Kubernetes &lt;a href="https://kubernetes.io/blog/2025/09/09/kubernetes-v1-34-snapshottable-api-server-cache/">stopped requesting multi-gigabyte unpaginated reads&lt;/a> from &lt;code>etcd&lt;/code>. Closing this gap exposed a very different bottleneck. With enough disk performance headroom, &lt;code>etcd&lt;/code> is able to sustain very large clusters, while &lt;code>kube-apiserver&lt;/code> hits a hard Go garbage collection wall. Updating an object in Kubernetes requires decoding, converting, merging, and encoding the whole object, allocating up to 150× more bytes than the original object size. As a result, even a small update to Pod status can require &lt;code>kube-apiserver&lt;/code> to allocate megabytes of data. In large clusters, this easily pushes Go's garbage collector against a contention ceiling and overloads the control plane during traffic bursts.&lt;/p>
+&lt;p>Kubernetes v1.38 begins a community-wide push across SIG API Machinery and SIG Scalability to measure and cut allocations on every request path. Since last release, contributors reduced overall per-request bytes allocated by 30%, with &lt;strong>update&lt;/strong> and &lt;strong>patch&lt;/strong> allocations down 40% and &lt;strong>watch&lt;/strong> allocations down 73%. Write throughput scaled in direct proportion without changing &lt;code>etcd&lt;/code>, lifting the healthy write ceiling of Pod objects 2.7× from 1,800 QPS to 4,800 QPS while cutting API server CPU at 1,000 QPS by 54%. Those write-path gains also unlocked the next resource-size scalability milestones, enabling Kubernetes to push 5,000-node scale tests to 4.5 GB of total Pod resources in v1.38, triple the 1.5 GB footprint in v1.37.&lt;/p>
+&lt;h2 id="propagating-tiny-changes-through-a-whole-object-api">Propagating tiny changes through a whole-object API&lt;a class="td-heading-self-link" href="#propagating-tiny-changes-through-a-whole-object-api" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>Most work in a running Kubernetes cluster is propagating small incremental changes, such as a scheduler setting &lt;code>spec.nodeName&lt;/code> or a kubelet updating a container status condition. Because Kubernetes was designed around reconciling desired and observed state, it almost always propagates the whole object. Even a tiny Pod status patch forces &lt;code>kube-apiserver&lt;/code> to decode, merge, validate, and re-encode the entire object on both the storage write path and the watch broadcast path.&lt;/p>
+&lt;p>This was not a problem when most applications were simple web servers, but objects grew as Kubernetes workloads and features diversified. While a bare single-container Pod manifest is only a few hundred bytes, real production Pods routinely reach tens of kilobytes (&lt;a href="https://github.com/kubernetes/kubernetes/issues/138415">kubernetes/kubernetes#138415&lt;/a>). Sidecars, volumes, scheduling rules, Dynamic Resource Allocation (DRA), status tracking, and Server-Side Apply metadata naturally compound the stored footprint, while init containers, probes, and readiness gates multiply the number of patches required just to start a Pod.&lt;/p>
+&lt;p>As a result, the main bottleneck for large Kubernetes clusters became how fast the Kubernetes API can propagate changes. Kubernetes v1.38 takes the first major steps toward addressing it.&lt;/p>
+&lt;h2 id="why-memory-allocations-cap-write-throughput">Why memory allocations cap write throughput&lt;a class="td-heading-self-link" href="#why-memory-allocations-cap-write-throughput" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;h3 id="the-go-gc-allocation-ceiling">The Go GC allocation ceiling&lt;a class="td-heading-self-link" href="#the-go-gc-allocation-ceiling" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Applying a small status patch to a Pod allocates memory at every stage of the request pipeline. &lt;code>kube-apiserver&lt;/code> decodes the incoming payload, parses and merges it, validates the result, serializes the full object to Protobuf for &lt;code>etcd&lt;/code>, decodes the resulting watch event back into the watch cache, and serializes it out to watchers. Regardless of core count, the Go runtime hits a hard ceiling around 6 to 8 GB/s of sustained allocations. At that rate, atomic Compare-And-Swap (CAS) contention inside the garbage collector's sweep phase consumes the majority of CPU. Raising &lt;code>GOGC&lt;/code> only buys temporary headroom at the cost of much larger heaps, and running additional &lt;code>kube-apiserver&lt;/code> replicas only delays the limit because every replica must still watch &lt;code>etcd&lt;/code>, decode every write into its own watch cache, and duplicate the full cache in memory. Scaling write QPS therefore requires cutting the bytes allocated per write.&lt;/p>
+&lt;h3 id="sticky-degradation-under-bursts-and-conflicts">Sticky degradation under bursts and conflicts&lt;a class="td-heading-self-link" href="#sticky-degradation-under-bursts-and-conflicts" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>High per-request allocations explain the steady-state throughput ceiling, but a separate reliability hazard sits outside the happy path. Hitting the allocation limit slows down all in-flight operations in the Go runtime, tripping time-based and conflict-driven fallbacks within &lt;code>kube-apiserver&lt;/code>. During a traffic burst or transient slowdown, &lt;code>kube-apiserver&lt;/code> falls back onto recovery paths that allocate far more memory than normal operation, cutting throughput in half right at the ceiling and trapping the server in sticky degradation until external client traffic drops by 2× to 3×.&lt;/p>
+&lt;p>Three fallback paths amplify work on an already strained API server:&lt;/p>
+&lt;ol>
+&lt;li>Direct &lt;code>etcd&lt;/code> list fallbacks: When the watch cache lags more than 3 seconds behind &lt;code>etcd&lt;/code> or lacks a historical pagination snapshot, &lt;strong>list&lt;/strong> bypasses the cache and deserializes every object per client request instead of once per write.&lt;/li>
+&lt;li>Optimistic concurrency conflict retries: When watch cache lag causes stale reads, &lt;code>GuaranteedUpdate&lt;/code> conflicts repeatedly fetch and decode raw objects, doing two, three, or even ten times more work and allocations than a clean write.&lt;/li>
+&lt;li>Forced watcher terminations: When slow or stalled watch channels exhaust their dispatch budget, &lt;code>kube-apiserver&lt;/code> drops the streams, forcing clients and built-in informers into costly watch retries or full re-lists.&lt;/li>
+&lt;/ol>
+&lt;p>As clusters push to higher scale, peak QPS matters less than predictable behavior. A strained control plane needs to degrade gracefully without amplifying its own load.&lt;/p>
+&lt;h2 id="community-work-on-improving-write-throughput">Community work on improving write throughput&lt;a class="td-heading-self-link" href="#community-work-on-improving-write-throughput" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>Addressing the API server bottleneck required two complementary tracks:&lt;/p>
+&lt;ol>
+&lt;li>Directly reducing allocations on the happy path.&lt;/li>
+&lt;li>Eliminating expensive API server fallbacks so performance stays stable under bursty traffic.&lt;/li>
+&lt;/ol>
+&lt;p>Most of this work landed across independent SIG API Machinery and SIG Scalability efforts alongside &lt;a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/6404-apiserver-write-throughput">KEP-6404&lt;/a>.&lt;/p>
+&lt;h2 id="direct-improvements-to-allocations">Direct improvements to allocations&lt;a class="td-heading-self-link" href="#direct-improvements-to-allocations" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;h3 id="watch-allocation-reductions">Watch allocation reductions&lt;a class="td-heading-self-link" href="#watch-allocation-reductions" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Streaming initial collection state via &lt;em>watch lists&lt;/em> finally exceeds the raw &lt;strong>list&lt;/strong> performance, allowing &lt;a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/3157-watch-list">KEP-3157&lt;/a> to graduate to GA in v1.38.
+Reaching that bar included safely removing defensive &lt;code>DeepCopy&lt;/code> calls on watch event delivery, streaming watch cache iterators, using indexed lookups for filtered initial events, and disabling &lt;code>WithPrevKV&lt;/code> on storage watches to eliminate redundant previous-object decoding on &lt;strong>delete&lt;/strong>.&lt;/p>
+&lt;p>Contributors: &lt;a href="https://github.com/Jefftree">Jeffrey Ying&lt;/a>, &lt;a href="https://github.com/liggitt">Jordan Liggitt&lt;/a>, &lt;a href="https://github.com/p0lyn0mial">Łukasz Szaszkiewicz&lt;/a>, &lt;a href="https://github.com/serathius">Marek Siarkowicz&lt;/a>, &lt;a href="https://github.com/rpb-ant">Ryan Brewster&lt;/a>, &lt;a href="https://github.com/sttts">Stefan Schimanski&lt;/a>, &lt;a href="https://github.com/wojtek-t">Wojciech Tyczyński&lt;/a>, &lt;a href="https://github.com/shadowofs">ying.s&lt;/a>.&lt;/p>
+&lt;h3 id="server-side-apply-optimization">Server-Side Apply optimization&lt;a class="td-heading-self-link" href="#server-side-apply-optimization" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Field-management tracking for &lt;em>server-side apply&lt;/em> previously accounted for more than half of write-path allocations.
+Skipping live conversions saved nearly 20% of &lt;strong>update&lt;/strong> allocations, and converting only patched top-level fields in &lt;em>strategic merge patch&lt;/em> saved nearly 30% on &lt;strong>patch&lt;/strong>.
+In v1.38, &lt;code>managedFields&lt;/code> strings are shared across objects in memory via Go string interning, and &lt;a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/5958-client-opt-out-managedfields">KEP-5958&lt;/a> added a feature to allow clients and control plane informers to opt out of fetching them from &lt;code>kube-apiserver&lt;/code> altogether.
+String interning alone cut another 30% off Protobuf &lt;strong>watch&lt;/strong> memory allocations and up to 15% off mutating requests.&lt;/p>
+&lt;p>Contributors: &lt;a href="https://github.com/Jefftree">Jeffrey Ying&lt;/a>, &lt;a href="https://github.com/liggitt">Jordan Liggitt&lt;/a>, &lt;a href="https://github.com/yongruilin">Yongrui Lin&lt;/a>.&lt;/p>
+&lt;h3 id="declarative-validation-and-cel-admission">Declarative validation and CEL admission&lt;a class="td-heading-self-link" href="#declarative-validation-and-cel-admission" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Validation and admission run on every mutating request. Switching declarative validation to zero-copy unsafe struct conversions cut &lt;strong>update&lt;/strong> and &lt;strong>patch&lt;/strong> bytes by 10%, removing scalar boxing allocations cut &lt;strong>update&lt;/strong> &lt;code>allocs/op&lt;/code> by 10%, and deprecating unnecessary &lt;code>resource.Quantity.DeepCopy&lt;/code> calls removed redundant value copies. For CEL-based admission, fixing CEL &lt;code>ObjectVal&lt;/code> cut ValidatingAdmissionPolicy allocated bytes by 20%.&lt;/p>
+&lt;p>Contributors: &lt;a href="https://github.com/cici37">Cici Huang&lt;/a>, &lt;a href="https://github.com/Jefftree">Jeffrey Ying&lt;/a>, &lt;a href="https://github.com/jpbetz">Joe Betz&lt;/a>, &lt;a href="https://github.com/pohly">Patrick Ohly&lt;/a>, &lt;a href="https://github.com/TristonianJones">Triston Swadell&lt;/a>.&lt;/p>
+&lt;h2 id="measuring-every-byte-with-new-benchmark-harnesses">Measuring every byte with new benchmark harnesses&lt;a class="td-heading-self-link" href="#measuring-every-byte-with-new-benchmark-harnesses" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>You cannot systematically cut allocations across hundreds of contributors without fast, deterministic feedback. In v1.38, contributors built two complementary harnesses that track allocations from single endpoints up to full-cluster saturation.&lt;/p>
+&lt;h3 id="per-request-allocation-tracking-in-benchmarkrequestcost">Per-request allocation tracking in &lt;code>BenchmarkRequestCost&lt;/code>&lt;a class="td-heading-self-link" href="#per-request-allocation-tracking-in-benchmarkrequestcost" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>The new integration benchmark &lt;a href="https://github.com/kubernetes/kubernetes/tree/master/test/integration/apiserver/flowcontrol/cost">&lt;code>BenchmarkRequestCost&lt;/code>&lt;/a> spins up an in-process &lt;code>kube-apiserver&lt;/code> backed by &lt;code>etcd&lt;/code>, warms reflection and informer caches, alternates request payloads so &lt;code>GuaranteedUpdate&lt;/code> never short-circuits, and terminates watch streams deterministically by frame count. It records exact &lt;code>B/op&lt;/code>, &lt;code>allocs/op&lt;/code>, wire bytes, server setup allocations, and retained heap across 132 JSON and Protobuf scenarios (plus CBOR and Table encodings), covering &lt;strong>get&lt;/strong>, &lt;strong>list&lt;/strong>, &lt;strong>watch&lt;/strong>, &lt;strong>create&lt;/strong>, &lt;strong>update&lt;/strong>, &lt;strong>patch&lt;/strong>, &lt;strong>delete&lt;/strong>, and &lt;strong>deletecollection&lt;/strong> Kubernetes API verbs across indexed selectors and CEL admission policies, with results exported directly to &lt;a href="https://perf-dash.k8s.io/#/?jobname=apiserver-request-cost-benchmark&amp;metriccategoryname=GenericMeasurements&amp;metricname=BenchmarkRequestCostV3">PerfDash&lt;/a>.&lt;/p>
+&lt;h3 id="end-to-end-per-verb-allocation-reductions">End-to-end per-verb allocation reductions&lt;a class="td-heading-self-link" href="#end-to-end-per-verb-allocation-reductions" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Running the latest &lt;code>BenchmarkRequestCost&lt;/code> suite shows broad reductions:&lt;/p>
+&lt;table>
+&lt;thead>
+&lt;tr>
+&lt;th style="text-align: left">API Verb&lt;/th>
+&lt;th style="text-align: left">Format&lt;/th>
+&lt;th>&lt;code>v1.37&lt;/code> B/op&lt;/th>
+&lt;th>&lt;code>v1.38&lt;/code> B/op&lt;/th>
+&lt;th style="text-align: right">&lt;code>B/op&lt;/code> Change&lt;/th>
+&lt;/tr>
+&lt;/thead>
+&lt;tbody>
+&lt;tr>
+&lt;td style="text-align: left">&lt;strong>watch&lt;/strong>&lt;/td>
+&lt;td style="text-align: left">&lt;code>protobuf&lt;/code>&lt;/td>
+&lt;td>2,217.2 KiB&lt;/td>
+&lt;td>593.8 KiB&lt;/td>
+&lt;td style="text-align: right">-73.2%&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td style="text-align: left">&lt;strong>watch&lt;/strong>&lt;/td>
+&lt;td style="text-align: left">&lt;code>json&lt;/code>&lt;/td>
+&lt;td>2,337.0 KiB&lt;/td>
+&lt;td>1,317.0 KiB&lt;/td>
+&lt;td style="text-align: right">-43.6%&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td style="text-align: left">&lt;strong>deletecollection&lt;/strong>&lt;/td>
+&lt;td style="text-align: left">&lt;code>protobuf&lt;/code>&lt;/td>
+&lt;td>240.65 MiB&lt;/td>
+&lt;td>130.00 MiB&lt;/td>
+&lt;td style="text-align: right">-46.0%&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td style="text-align: left">&lt;strong>delete&lt;/strong>&lt;/td>
+&lt;td style="text-align: left">&lt;code>protobuf&lt;/code>&lt;/td>
+&lt;td>307.7 KiB&lt;/td>
+&lt;td>180.6 KiB&lt;/td>
+&lt;td style="text-align: right">-41.3%&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td style="text-align: left">&lt;strong>patch&lt;/strong>&lt;/td>
+&lt;td style="text-align: left">&lt;code>protobuf&lt;/code>&lt;/td>
+&lt;td>1,234.5 KiB&lt;/td>
+&lt;td>758.2 KiB&lt;/td>
+&lt;td style="text-align: right">-38.6%&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td style="text-align: left">&lt;strong>patch&lt;/strong>&lt;/td>
+&lt;td style="text-align: left">&lt;code>json&lt;/code>&lt;/td>
+&lt;td>1,278.4 KiB&lt;/td>
+&lt;td>799.0 KiB&lt;/td>
+&lt;td style="text-align: right">-37.5%&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td style="text-align: left">&lt;strong>update&lt;/strong>&lt;/td>
+&lt;td style="text-align: left">&lt;code>protobuf&lt;/code>&lt;/td>
+&lt;td>958.5 KiB&lt;/td>
+&lt;td>601.1 KiB&lt;/td>
+&lt;td style="text-align: right">-37.3%&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td style="text-align: left">&lt;strong>update&lt;/strong>&lt;/td>
+&lt;td style="text-align: left">&lt;code>json&lt;/code>&lt;/td>
+&lt;td>1,022.5 KiB&lt;/td>
+&lt;td>644.8 KiB&lt;/td>
+&lt;td style="text-align: right">-36.9%&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td style="text-align: left">&lt;strong>create&lt;/strong>&lt;/td>
+&lt;td style="text-align: left">&lt;code>protobuf&lt;/code>&lt;/td>
+&lt;td>704.3 KiB&lt;/td>
+&lt;td>586.9 KiB&lt;/td>
+&lt;td style="text-align: right">-16.7%&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td style="text-align: left">&lt;strong>get&lt;/strong>&lt;/td>
+&lt;td style="text-align: left">&lt;code>protobuf&lt;/code>&lt;/td>
+&lt;td>129.8 KiB&lt;/td>
+&lt;td>78.1 KiB&lt;/td>
+&lt;td style="text-align: right">-39.8%&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td style="text-align: left">&lt;strong>list&lt;/strong>&lt;/td>
+&lt;td style="text-align: left">&lt;code>protobuf&lt;/code>&lt;/td>
+&lt;td>538.3 KiB&lt;/td>
+&lt;td>502.9 KiB&lt;/td>
+&lt;td style="text-align: right">-6.6%&lt;/td>
+&lt;/tr>
+&lt;/tbody>
+&lt;/table>
+&lt;h3 id="write-throughput-benchmark">Write throughput benchmark&lt;a class="td-heading-self-link" href="#write-throughput-benchmark" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>To verify how per-request savings translate into sustained cluster QPS, the ClusterLoader2 &lt;a href="https://github.com/kubernetes/perf-tests/tree/master/clusterloader2/testing/write-throughput">&lt;code>write-throughput&lt;/code>&lt;/a> suite in &lt;code>kubernetes/perf-tests&lt;/code> seeds 10,000 realistic 10 KB Pods, attaches continuous cluster-wide watchers, and drives configurable &lt;strong>patch&lt;/strong> load while scraping Go allocation rate, GC mark-assist CPU, &lt;code>etcd&lt;/code> latency, watch cache lag, and watcher terminations or stalls.&lt;/p>
+&lt;h3 id="resource-cost-at-1-000-writes-s-30-kb-pods-10-cluster-wide-watchers">Resource cost at 1,000 writes/s (30 KB Pods, 10 cluster-wide watchers)&lt;a class="td-heading-self-link" href="#resource-cost-at-1-000-writes-s-30-kb-pods-10-cluster-wide-watchers" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;table>
+&lt;thead>
+&lt;tr>
+&lt;th style="text-align: left">Release&lt;/th>
+&lt;th style="text-align: right">Achieved Writes/s&lt;/th>
+&lt;th style="text-align: right">Memory Alloc Rate&lt;/th>
+&lt;th style="text-align: right">Alloc per Write (vs 30 KB Pod)&lt;/th>
+&lt;th style="text-align: right">API Server CPU&lt;/th>
+&lt;th style="text-align: right">Patch Latency P50 / P99&lt;/th>
+&lt;th style="text-align: right">Watch Throughput&lt;/th>
+&lt;/tr>
+&lt;/thead>
+&lt;tbody>
+&lt;tr>
+&lt;td style="text-align: left">&lt;code>v1.36&lt;/code>&lt;/td>
+&lt;td style="text-align: right">991/s&lt;/td>
+&lt;td style="text-align: right">4.66 GB/s&lt;/td>
+&lt;td style="text-align: right">4,550 KiB (152×)&lt;/td>
+&lt;td style="text-align: right">15.6 cores&lt;/td>
+&lt;td style="text-align: right">33 ms / 98 ms&lt;/td>
+&lt;td style="text-align: right">289 MB/s&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td style="text-align: left">&lt;code>v1.37&lt;/code>&lt;/td>
+&lt;td style="text-align: right">995/s&lt;/td>
+&lt;td style="text-align: right">2.88 GB/s (-38%)&lt;/td>
+&lt;td style="text-align: right">2,776 KiB (93×)&lt;/td>
+&lt;td style="text-align: right">10.6 cores (-32%)&lt;/td>
+&lt;td style="text-align: right">23 ms / 92 ms&lt;/td>
+&lt;td style="text-align: right">290 MB/s&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td style="text-align: left">&lt;code>v1.38&lt;/code>&lt;/td>
+&lt;td style="text-align: right">1,020/s&lt;/td>
+&lt;td style="text-align: right">1.69 GB/s (-64%)&lt;/td>
+&lt;td style="text-align: right">1,627 KiB (54×)&lt;/td>
+&lt;td style="text-align: right">7.1 cores (-54%)&lt;/td>
+&lt;td style="text-align: right">14 ms / 51 ms&lt;/td>
+&lt;td style="text-align: right">298 MB/s&lt;/td>
+&lt;/tr>
+&lt;/tbody>
+&lt;/table>
+&lt;h2 id="eliminating-degradations">Eliminating degradations&lt;a class="td-heading-self-link" href="#eliminating-degradations" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>All the performance improvements would not be worth it, if we also didn't ensure that &lt;code>kube-apiserver&lt;/code> can reliably sustain the QPS. Even a short traffic burst could push us over GC threshold into fallback degradation halving our performance. Here are the 2 efforts that are critical that apiserver degrades gracefully and maintains QPS:&lt;/p>
+&lt;h3 id="serving-conflict-retries-from-cache">Serving conflict retries from cache&lt;a class="td-heading-self-link" href="#serving-conflict-retries-from-cache" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>When a a write &lt;code>TXN&lt;/code> conflicts, &lt;code>kube-apiserver&lt;/code> now waits on for the watch cache to reach the required revision and reads the already-decoded object from its immutable B-tree snapshot. Thus avoiding decoding whole object multiple times per read. This overall increases the latency of TXN operations, but as a tradeoff for much higher sustainable throughput by allowing &lt;code>kube-apiserver&lt;/code> overload protection mechanism to properly throttle conflicts. Before this change &lt;code>kube-apiserver&lt;/code> required slow gradual increase of QPS and was fragile to short burst. Percent of conflicting requests jumped between tests from 5% to 100% resulting in halfing the sustained QPS. After the change was made, benchmark show predictable rate of 15% of conflicts even after further increasing the QPS.&lt;/p>
+&lt;p>Contributors: &lt;a href="https://github.com/serathius">Marek Siarkowicz&lt;/a>, &lt;a href="https://github.com/wojtek-t">Wojciech Tyczyński&lt;/a>.&lt;/p>
+&lt;h3 id="handling-stalled-watchers-reconnection-storm">Handling stalled watchers reconnection storm&lt;a class="td-heading-self-link" href="#handling-stalled-watchers-reconnection-storm" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Previously, &lt;code>kube-apiserver&lt;/code> dispatched watch events through bounded per-watcher channels under a shared time budget. Whenever a traffic burst, a brief GC pause, or a slow consumer filled a watcher's channel, the dispatcher briefly stalled healthy watchers and then force-closed the lagging stream. Disconnected clients reconnected immediately without backoff, replaying a wider history gap without shared serialization caching and spiraling into a reconnect and re-list storm. This meant that in our benchmarks there was always constant rate of watcher terminations generating allocations in background.&lt;/p>
+&lt;p>In v1.38, &lt;code>kube-apiserver&lt;/code> adopts &lt;code>etcd&lt;/code>'s synced and unsynced watcher model for its watch cache via the &lt;code>WatchCacheStallResume&lt;/code> feature gate (&lt;a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/6268-watch-cache-stall-resume">KEP-6268&lt;/a>). When a watcher's buffer fills, &lt;code>kube-apiserver&lt;/code> marks it unsynced without delaying healthy watchers, catches lagging watchers up in the background from watch cache history while sharing serialized events across watchers on the same snapshot, and rejoins them to the live stream on the same connection once caught up. Watchers only receive &lt;code>410 Gone&lt;/code> when their resume position ages out of the history window. After the change the rate of watcher terminations was reduced by 100×.&lt;/p>
+&lt;p>Contributors: &lt;a href="https://github.com/serathius">Marek Siarkowicz&lt;/a>, &lt;a href="https://github.com/nami-ant">Nami Nasserazad&lt;/a>, &lt;a href="https://github.com/rpb-ant">Ryan Brewster&lt;/a>, &lt;a href="https://github.com/wojtek-t">Wojciech Tyczyński&lt;/a>.&lt;/p>
+&lt;h2 id="how-lower-allocations-translate-into-higher-write-throughput">How lower allocations translate into higher write throughput&lt;a class="td-heading-self-link" href="#how-lower-allocations-translate-into-higher-write-throughput" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>Because &lt;code>kube-apiserver&lt;/code> saturates on the Go runtime's ≈8 GB/s GC sweep ceiling, maximum healthy write QPS is inversely proportional to bytes allocated per write (&lt;code>Max QPS&lt;/code> ≈ &lt;code>Alloc Ceiling&lt;/code> / &lt;code>Alloc per Write&lt;/code>). Contributors validated that relationship using the open source &lt;a href="https://github.com/kubernetes/perf-tests/tree/master/clusterloader2/testing/write-throughput">&lt;code>write-throughput&lt;/code>&lt;/a> benchmark on a &lt;code>c4d-standard-96&lt;/code> GCE VM with &lt;code>GOGC=100&lt;/code>, 10,000 stored 30 KB Pods, 10 continuous cluster-wide Protobuf Pod watchers, and sustained Pod status patches.&lt;/p>
+&lt;h3 id="healthy-write-throughput-ceiling-at-gc-saturation">Healthy write-throughput ceiling at GC saturation&lt;a class="td-heading-self-link" href="#healthy-write-throughput-ceiling-at-gc-saturation" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;table>
+&lt;thead>
+&lt;tr>
+&lt;th style="text-align: left">Release&lt;/th>
+&lt;th>Healthy QPS Ceiling&lt;/th>
+&lt;th style="text-align: right">Achieved Writes/s&lt;/th>
+&lt;th style="text-align: right">Memory Alloc Rate at Ceiling&lt;/th>
+&lt;th style="text-align: right">Alloc per Write&lt;/th>
+&lt;th style="text-align: right">API Server CPU&lt;/th>
+&lt;th style="text-align: right">Patch Latency P50 / P99&lt;/th>
+&lt;th style="text-align: right">Watch Throughput&lt;/th>
+&lt;/tr>
+&lt;/thead>
+&lt;tbody>
+&lt;tr>
+&lt;td style="text-align: left">&lt;code>v1.36&lt;/code>&lt;/td>
+&lt;td>1,800 QPS&lt;/td>
+&lt;td style="text-align: right">1,787/s&lt;/td>
+&lt;td style="text-align: right">8.23 GB/s&lt;/td>
+&lt;td style="text-align: right">4,472 KiB&lt;/td>
+&lt;td style="text-align: right">27.1 cores&lt;/td>
+&lt;td style="text-align: right">35 ms / 98 ms&lt;/td>
+&lt;td style="text-align: right">523 MB/s&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td style="text-align: left">&lt;code>v1.37&lt;/code>&lt;/td>
+&lt;td>3,000 QPS (+67%)&lt;/td>
+&lt;td style="text-align: right">2,983/s&lt;/td>
+&lt;td style="text-align: right">8.41 GB/s&lt;/td>
+&lt;td style="text-align: right">2,724 KiB&lt;/td>
+&lt;td style="text-align: right">33.4 cores&lt;/td>
+&lt;td style="text-align: right">29 ms / 97 ms&lt;/td>
+&lt;td style="text-align: right">874 MB/s&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td style="text-align: left">&lt;code>v1.38&lt;/code>&lt;/td>
+&lt;td>4,800 QPS (+60%)&lt;/td>
+&lt;td style="text-align: right">4,753/s&lt;/td>
+&lt;td style="text-align: right">7.77 GB/s&lt;/td>
+&lt;td style="text-align: right">1,586 KiB&lt;/td>
+&lt;td style="text-align: right">32.3 cores&lt;/td>
+&lt;td style="text-align: right">16 ms / 49 ms&lt;/td>
+&lt;td style="text-align: right">1,390 MB/s&lt;/td>
+&lt;/tr>
+&lt;/tbody>
+&lt;/table>
+&lt;p>Every release hits its limit near the same ≈8 GB/s Go GC allocation wall.
+Cutting per-write allocations (from 4,550 KiB in v1.36 to 2,776 KiB in v1.37, and 1,627 KiB in mid-cycle v1.38) translated almost 1-for-1 into raising healthy throughput from 1,800 QPS to 3,000 QPS and 4,800 QPS respectively, while streaming 1.39 GB/s of watch events at sub-50 ms P99 &lt;strong>patch&lt;/strong> latency.&lt;/p>
+&lt;h3 id="reaching-the-4-5-gb-pod-resource-size-milestone-in-scale-tests">Reaching the 4.5 GB Pod resource-size milestone in scale tests&lt;a class="td-heading-self-link" href="#reaching-the-4-5-gb-pod-resource-size-milestone-in-scale-tests" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Raising write throughput and cutting per-object memory churn directly unlocked the next milestones in SIG Scalability's resource-size roadmap (&lt;a href="https://github.com/kubernetes/kubernetes/issues/134375">kubernetes/kubernetes#134375&lt;/a>). In v1.37, introducing realistic 10 KB Pod specs pushed 5,000-node scale tests to 1.5 GB of total Pod resources, where write-path allocation rates and GC pressure during pod churn limited further growth. With v1.38's allocation reductions, SIG Scalability graduated 5,000-node scale tests first to 20 KB realistic Pods (3 GB) and then to 30 KB realistic Pods, continuously exercising 4.5 GB of total Pod resources (triple the v1.37 footprint) within all API latency and watch health SLOs.&lt;/p>
+&lt;p>At 4.5 GB of Pod state, &lt;code>kube-apiserver&lt;/code> write throughput is no longer the limiting factor. Pushing to 30 KB Pods instead shifted the next scaling ceilings to optimizing &lt;a href="https://github.com/kubernetes/perf-tests/tree/master/clusterloader2">&lt;code>clusterloader2&lt;/code>&lt;/a> itself, expanding &lt;code>etcd&lt;/code> storage headroom (raising the test backend quota from 20 GiB to 32 GiB), cluster-wide &lt;strong>list&lt;/strong> latency under gzip compression, and &lt;code>kube-scheduler&lt;/code> allocation pressure from complex Pod affinity rules.&lt;/p>
+&lt;h2 id="how-to-get-started-and-what-comes-next">How to get started and what comes next&lt;a class="td-heading-self-link" href="#how-to-get-started-and-what-comes-next" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>With its graduation to Beta in Kubernetes v1.38, the &lt;code>ConsistentGetFromCache&lt;/code> feature gate (alongside &lt;code>WatchCacheStallResume&lt;/code>) is enabled by default in &lt;code>kube-apiserver&lt;/code>. Cluster operators benefit from the lower memory pressure, lower CPU usage, and higher write ceiling automatically on upgrade.&lt;/p>
+&lt;p>A substantial headroom remains because &lt;code>kube-apiserver&lt;/code> still decodes and encodes whole objects for small delta updates. Future work in SIG API Machinery and SIG Scalability (&lt;a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/6404-apiserver-write-throughput#potential-future-extensions">KEP-6404 Potential Future Extensions&lt;/a>) focuses on moving away from whole-object \(O(\text{object size})\) decoding and re-encoding when only small subtrees like &lt;code>status&lt;/code> or &lt;code>spec.nodeName&lt;/code> change and eliminating &lt;code>managedFields&lt;/code>.&lt;/p>
+&lt;p>If you want to contribute or run &lt;code>BenchmarkRequestCost&lt;/code> against your own API server changes, join us in &lt;a href="https://kubernetes.slack.com/messages/sig-api-machinery">&lt;code>#sig-api-machinery&lt;/code>&lt;/a> and &lt;a href="https://kubernetes.slack.com/messages/sig-scalability">&lt;code>#sig-scalability&lt;/code>&lt;/a> on &lt;a href="https://slack.k8s.io/">Kubernetes Slack&lt;/a>.&lt;/p>
+&lt;h2 id="acknowledgements">Acknowledgements&lt;a class="td-heading-self-link" href="#acknowledgements" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>Special thanks to everyone across SIG API Machinery, SIG Scalability, and SIG etcd who designed, implemented, benchmarked, and reviewed the work in this area:&lt;/p>
+&lt;ul>
+&lt;li>&lt;strong>Cici Huang&lt;/strong> (&lt;a href="https://github.com/cici37">@cici37&lt;/a>) – &lt;em>Google&lt;/em>&lt;/li>
+&lt;li>&lt;strong>David Eads&lt;/strong> (&lt;a href="https://github.com/deads2k">@deads2k&lt;/a>) – &lt;em>Red Hat&lt;/em>&lt;/li>
+&lt;li>&lt;strong>Franciszek Balcerak&lt;/strong> (&lt;a href="https://github.com/supahero1">@supahero1&lt;/a>) – &lt;em>Google&lt;/em>&lt;/li>
+&lt;li>&lt;strong>Jeffrey Ying&lt;/strong> (&lt;a href="https://github.com/Jefftree">@Jefftree&lt;/a>) – &lt;em>Google&lt;/em>&lt;/li>
+&lt;li>&lt;strong>Joe Betz&lt;/strong> (&lt;a href="https://github.com/jpbetz">@jpbetz&lt;/a>) – &lt;em>Google&lt;/em>&lt;/li>
+&lt;li>&lt;strong>Jordan Liggitt&lt;/strong> (&lt;a href="https://github.com/liggitt">@liggitt&lt;/a>) – &lt;em>Google&lt;/em>&lt;/li>
+&lt;li>&lt;strong>Łukasz Szaszkiewicz&lt;/strong> (&lt;a href="https://github.com/p0lyn0mial">@p0lyn0mial&lt;/a>) – &lt;em>Red Hat&lt;/em>&lt;/li>
+&lt;li>&lt;strong>Marek Siarkowicz&lt;/strong> (&lt;a href="https://github.com/serathius">@serathius&lt;/a>) – &lt;em>Google&lt;/em>&lt;/li>
+&lt;li>&lt;strong>Mauricio Poppe&lt;/strong> (&lt;a href="https://github.com/mauriciopoppe">@mauriciopoppe&lt;/a>) – &lt;em>Google&lt;/em>&lt;/li>
+&lt;li>&lt;strong>Nami Nasserazad&lt;/strong> (&lt;a href="https://github.com/nami-ant">@nami-ant&lt;/a>) – &lt;em>Anthropic&lt;/em>&lt;/li>
+&lt;li>&lt;strong>Patrick Ohly&lt;/strong> (&lt;a href="https://github.com/pohly">@pohly&lt;/a>) – &lt;em>Intel&lt;/em>&lt;/li>
+&lt;li>&lt;strong>Ryan Brewster&lt;/strong> (&lt;a href="https://github.com/rpb-ant">@rpb-ant&lt;/a>) – &lt;em>Anthropic&lt;/em>&lt;/li>
+&lt;li>&lt;strong>Stefan Schimanski&lt;/strong> (&lt;a href="https://github.com/sttts">@sttts&lt;/a>)&lt;/li>
+&lt;li>&lt;strong>Triston Swadell&lt;/strong> (&lt;a href="https://github.com/TristonianJones">@TristonianJones&lt;/a>) – &lt;em>Google&lt;/em>&lt;/li>
+&lt;li>&lt;strong>Wojciech Tyczyński&lt;/strong> (&lt;a href="https://github.com/wojtek-t">@wojtek-t&lt;/a>) – &lt;em>Google&lt;/em>&lt;/li>
+&lt;li>&lt;strong>ying.s&lt;/strong> (&lt;a href="https://github.com/shadowofs">@shadowofs&lt;/a>)&lt;/li>
+&lt;li>&lt;strong>Yongrui Lin&lt;/strong> (&lt;a href="https://github.com/yongruilin">@yongruilin&lt;/a>) – &lt;em>Google&lt;/em>&lt;/li>
+&lt;/ul></description></item><item><title>Kubernetes v1.38: Per-Pod PID Limits in Alpha</title><link>https://kubernetes.io/blog/2026/12/23/kubernetes-v1-38-per-pod-pid-limits/</link><pubDate>Wed, 23 Dec 2026 10:30:00 -0800</pubDate><guid>https://kubernetes.io/blog/2026/12/23/kubernetes-v1-38-per-pod-pid-limits/</guid><description>
 &lt;p>Kubernetes v1.38 introduces an Alpha feature that lets individual Pods set their
 own process ID (PID) limits. This builds on the node-level PID limiting that
 has been available since Kubernetes 1.14, filling a gap that cluster operators
@@ -8479,108 +8725,4 @@ alt="Using Headlamp as a desktop application to manage Kubernetes clusters local
 &lt;p>Start by noting which clusters and namespaces you access and how authentication works. Headlamp relies on standard Kubernetes authentication and RBAC. In most cases, existing access models carry over without change. If users already connect using kubeconfig files or service accounts, they will be able to access the same resources in Headlamp.&lt;/p>
 &lt;p>It is also useful to think about the workflows that matter most to your team. Some users rely on Dashboard for quick inspection or troubleshooting, while others use it for lightweight edits or validation. Headlamp supports these same workflows and adds optional capabilities on top. Knowing what you rely on today helps the transition feel predictable and confidence building.&lt;/p>
 &lt;p>If you would like to explore Headlamp or try it out before migrating, you can learn more at &lt;a href="https://headlamp.dev">headlamp.dev&lt;/a>.&lt;/p>
-&lt;p>This blog focused on understanding the transition and what to expect. A step by step migration guide is coming soon and will walk through installation and migration in detail.&lt;/p></description></item><item><title>Reconciling the Past: Correcting Records for Unfixed Kubernetes CVEs</title><link>https://kubernetes.io/blog/2026/05/26/reconciling-unfixed-kubernetes-cves/</link><pubDate>Tue, 26 May 2026 09:30:00 -0800</pubDate><guid>https://kubernetes.io/blog/2026/05/26/reconciling-unfixed-kubernetes-cves/</guid><description>
-&lt;p>The Kubernetes project relies on transparency to empower cluster administrators and security
-researchers. One important way we do that is by publishing CVE records into the Common
-Vulnerabilities and Exposures database. As part of our ongoing effort to mature the official
-&lt;a href="https://kubernetes.io/docs/reference/issues-security/official-cve-feed/index.json">Kubernetes CVE Feed&lt;/a>, we have identified
-some discrepancies. CVE records for a few older, unfixed issues incorrectly include a
-&lt;em>fixed version&lt;/em> field.&lt;/p>
-&lt;p>The Kubernetes Security Response Committee (SRC) will correct the affected CVE records on June 1, 2026.
-This may result in vulnerability scanners identifying these vulnerabilities in places where
-they were previously not detected.&lt;/p>
-&lt;p>To help reduce confusion, this post provides a technical update on three vulnerabilities that
-were disclosed in previous years but remain unfixed: &lt;strong>CVE-2020-8561&lt;/strong>, &lt;strong>CVE-2020-8562&lt;/strong>,
-and &lt;strong>CVE-2021-25740&lt;/strong>.&lt;/p>
-&lt;h2 id="why-we-are-updating-these-records-now">Why we are updating these records now&lt;a class="td-heading-self-link" href="#why-we-are-updating-these-records-now" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>While these vulnerabilities have been public for several years, the recent work to generate
-official Open Source Vulnerabilities (OSV) files revealed that their corresponding CVE records
-did not accurately reflect their status. Specifically, some records suggested a &lt;em>fixed&lt;/em> version
-existed, when in reality, these issues are architectural design trade-offs that cannot be
-fully remediated through code without breaking fundamental Kubernetes functionality.&lt;/p>
-&lt;p>Correcting these records is vital for the community for:&lt;/p>
-&lt;ul>
-&lt;li>&lt;strong>Automation Fidelity&lt;/strong>: Modern vulnerability scanners depend on precise version ranges. Inaccurate &lt;em>fixed&lt;/em> tags lead to false negatives, giving users a false sense of security.&lt;/li>
-&lt;li>&lt;strong>Risk Documentation&lt;/strong>: By formalizing these as &lt;em>unfixed&lt;/em>, we ensure that platform providers and administrators are aware of the persistent need for administrative mitigations.&lt;/li>
-&lt;/ul>
-&lt;p>For completeness, we should also mention that
-&lt;a href="https://www.cve.org/cverecord?id=CVE-2020-8554">CVE-2020-8554&lt;/a> is an unfixed CVE with a
-correct CVE record stating that it affects all versions. That record will also be updated to
-use a more-standardized version number format.&lt;/p>
-&lt;h2 id="technical-analysis-of-unfixed-architectural-risks">Technical analysis of unfixed architectural risks&lt;a class="td-heading-self-link" href="#technical-analysis-of-unfixed-architectural-risks" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>The following vulnerabilities will not be fixed by the Kubernetes project. GitHub issues remain
-the best reference for the technical mechanics of these flaws.&lt;/p>
-&lt;h3 id="cve-2020-8561-webhook-redirect-in-kube-apiserver">&lt;a href="https://github.com/kubernetes/kubernetes/issues/104720">CVE-2020-8561&lt;/a>: Webhook redirect in kube-apiserver&lt;a class="td-heading-self-link" href="#cve-2020-8561-webhook-redirect-in-kube-apiserver" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;ul>
-&lt;li>&lt;strong>Severity&lt;/strong>: Medium (4.1).&lt;/li>
-&lt;li>&lt;strong>The Issue&lt;/strong>: The kube-apiserver follows HTTP redirects when communicating with admission webhooks.
-An actor capable of configuring an AdmissionWebhookConfiguration can redirect API server requests to internal, private networks.&lt;/li>
-&lt;li>&lt;strong>Why it remains unfixed&lt;/strong>: Restricting this behavior would require breaking the standard HTTP client behavior
-that many legitimate integrations rely on.&lt;/li>
-&lt;li>&lt;strong>Mitigation&lt;/strong>: Set the API server log level to less than 10 (to prevent logging response bodies) and disable
-dynamic profiling (&lt;code>--profiling=false&lt;/code>) to prevent unauthorized log-level changes.&lt;/li>
-&lt;/ul>
-&lt;h3 id="cve-2020-8562-proxy-bypass-via-dns-toctou">&lt;a href="https://github.com/kubernetes/kubernetes/issues/101493">CVE-2020-8562&lt;/a>: Proxy bypass via DNS TOCTOU&lt;a class="td-heading-self-link" href="#cve-2020-8562-proxy-bypass-via-dns-toctou" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;ul>
-&lt;li>&lt;strong>Severity&lt;/strong>: Low (3.1).&lt;/li>
-&lt;li>&lt;strong>The Issue&lt;/strong>: A Time-of-Check to Time-of-Use (TOCTOU) race condition in the API server proxy allows users
-to bypass IP restrictions. The system performs a DNS check to validate an IP, but then performs a second
-resolution for the actual connection, which an attacker can manipulate.&lt;/li>
-&lt;li>&lt;strong>Why it remains unfixed&lt;/strong>: Fixing this requires pinning resolved IPs in a way that breaks complex
-split-horizon DNS or dynamic IP environments.&lt;/li>
-&lt;li>&lt;strong>Mitigation&lt;/strong>: Use a local DNS caching server like dnsmasq for the API server and configure &lt;code>min-cache-ttl&lt;/code>
-to enforce consistent responses between the check and the connection.&lt;/li>
-&lt;/ul>
-&lt;h3 id="cve-2021-25740-cross-namespace-forwarding-via-endpoints">&lt;a href="https://github.com/kubernetes/kubernetes/issues/103675">CVE-2021-25740&lt;/a>: Cross-namespace forwarding via Endpoints&lt;a class="td-heading-self-link" href="#cve-2021-25740-cross-namespace-forwarding-via-endpoints" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;ul>
-&lt;li>&lt;strong>Severity&lt;/strong>: Low (3.1).&lt;/li>
-&lt;li>&lt;strong>The Issue&lt;/strong>: A design flaw in the Endpoints and EndpointSlice API objects allows users to manually specify
-IP addresses, which can be used to point a LoadBalancer or Ingress toward backends in other namespaces.&lt;/li>
-&lt;li>&lt;strong>Why it remains unfixed&lt;/strong>: This is a fundamental feature of the Endpoints API used by many networking tools
-and operators.&lt;/li>
-&lt;li>&lt;strong>Mitigation&lt;/strong>: Restrict write access to Endpoints (legacy) and EndpointSlices. Since Kubernetes 1.22,
-Kubernetes RBAC authorization mode no longer includes those permissions in the default &lt;em>edit&lt;/em> and &lt;em>admin&lt;/em>
-ClusterRoles. That removal applies to clusters created using Kubernetes v1.22; for clusters upgraded from
-older versions, administrators should manually audit and reconcile the &lt;code>system:aggregate-to-edit&lt;/code> ClusterRole.&lt;/li>
-&lt;/ul>
-&lt;div class="alert alert-info" role="note">&lt;h4 class="alert-heading">Note:&lt;/h4>On June 1, 2026, these CVE records will be updated to correctly reflect the fact that all versions are affected.
-You may see them begin to appear in vulnerability scanner results.&lt;/div>
-&lt;h2 id="required-actions-for-administrators">Required actions for administrators&lt;a class="td-heading-self-link" href="#required-actions-for-administrators" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>The Kubernetes project recommends a &lt;em>secure by configuration&lt;/em> approach to manage these persistent risks:&lt;/p>
-&lt;table>
-&lt;thead>
-&lt;tr>
-&lt;th style="text-align: left">Vulnerability&lt;/th>
-&lt;th style="text-align: left">Action item&lt;/th>
-&lt;th style="text-align: left">Severity score (Rating)&lt;/th>
-&lt;th style="text-align: left">Command / configuration&lt;/th>
-&lt;/tr>
-&lt;/thead>
-&lt;tbody>
-&lt;tr>
-&lt;td style="text-align: left">&lt;strong>CVE-2020-8561&lt;/strong>&lt;/td>
-&lt;td style="text-align: left">Restrict Log Verbosity&lt;/td>
-&lt;td style="text-align: left">4.1 (Medium)&lt;/td>
-&lt;td style="text-align: left">Ensure &lt;code>--v&lt;/code> is set to &lt;code>&amp;lt; 10&lt;/code> and &lt;code>--profiling=false&lt;/code>.&lt;/td>
-&lt;/tr>
-&lt;tr>
-&lt;td style="text-align: left">&lt;strong>CVE-2020-8562&lt;/strong>&lt;/td>
-&lt;td style="text-align: left">Enforce DNS Consistency&lt;/td>
-&lt;td style="text-align: left">3.1 (Low)&lt;/td>
-&lt;td style="text-align: left">Deploy dnsmasq or a similar caching resolver on control plane nodes.&lt;/td>
-&lt;/tr>
-&lt;tr>
-&lt;td style="text-align: left">&lt;strong>CVE-2021-25740&lt;/strong>&lt;/td>
-&lt;td style="text-align: left">Hardened RBAC&lt;/td>
-&lt;td style="text-align: left">3.1 (Low)&lt;/td>
-&lt;td style="text-align: left">&lt;code>kubectl auth reconcile&lt;/code> to remove Endpoints write access from broad roles.&lt;/td>
-&lt;/tr>
-&lt;/tbody>
-&lt;/table>
-&lt;p>The RBAC action for CVE-2021-25740 applies when your cluster uses RBAC authorization mode,
-which is the default for clusters created with standard Kubernetes tooling. Administrators
-should independently test and validate these configurations in a non-production environment,
-assessing the architectural risks against their specific threat model and risk tolerance.&lt;/p>
-&lt;h2 id="conclusion-maturity-through-transparency">Conclusion: maturity through transparency&lt;a class="td-heading-self-link" href="#conclusion-maturity-through-transparency" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>The effort to reconcile these records is a sign of a maturing security ecosystem. By moving away
-from the &amp;quot;patch-only&amp;quot; mindset and accurately documenting architectural debt, the Kubernetes
-project provides the community with the high-fidelity data needed to secure modern cloud
-native infrastructure.&lt;/p>
-&lt;p>We would like to thank the security researchers—QiQi Xu, Javier Provecho, and others—who
-identified these risks, and the SIG Security Tooling contributors who continue to refine our
-official feeds. Special shoutout to Rory McCune for sharing information around these CVEs
-through his blog posts.&lt;/p>
-&lt;p>&lt;em>Update 2026/06/01: Today, the Kubernetes SRC has updated the CVE records for CVE-2020-8554, CVE-2020-8561, CVE-2020-8562, and CVE-2021-25740.&lt;/em>&lt;/p></description></item></channel></rss>
+&lt;p>This blog focused on understanding the transition and what to expect. A step by step migration guide is coming soon and will walk through installation and migration in detail.&lt;/p></description></item></channel></rss>
