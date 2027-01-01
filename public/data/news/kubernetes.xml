@@ -1,4 +1,141 @@
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Kubernetes Blog</title><link>https://kubernetes.io/</link><description>The Kubernetes blog is used by the project to communicate new features, community reports, and any news that might be relevant to the Kubernetes community.</description><generator>Hugo -- gohugo.io</generator><language>en</language><image><url>https://raw.githubusercontent.com/kubernetes/kubernetes/master/logo/logo.png</url><title>The Kubernetes project logo</title><link>https://kubernetes.io/</link></image><atom:link href="https://kubernetes.io/feed.xml" rel="self" type="application/rss+xml"/><item><title>Kubernetes v1.38: Scaling API Server Write Throughput by Cutting Allocations</title><link>https://kubernetes.io/blog/2026/12/29/kubernetes-v1-38-api-server-write-throughput/</link><pubDate>Tue, 29 Dec 2026 10:30:00 -0800</pubDate><guid>https://kubernetes.io/blog/2026/12/29/kubernetes-v1-38-api-server-write-throughput/</guid><description>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Kubernetes Blog</title><link>https://kubernetes.io/</link><description>The Kubernetes blog is used by the project to communicate new features, community reports, and any news that might be relevant to the Kubernetes community.</description><generator>Hugo -- gohugo.io</generator><language>en</language><image><url>https://raw.githubusercontent.com/kubernetes/kubernetes/master/logo/logo.png</url><title>The Kubernetes project logo</title><link>https://kubernetes.io/</link></image><atom:link href="https://kubernetes.io/feed.xml" rel="self" type="application/rss+xml"/><item><title>Kubernetes v1.38: Reporting Node Drain Progress</title><link>https://kubernetes.io/blog/2026/12/31/kubernetes-v1-38-kubectl-drain-node-conditions/</link><pubDate>Thu, 31 Dec 2026 10:30:00 -0800</pubDate><guid>https://kubernetes.io/blog/2026/12/31/kubernetes-v1-38-kubectl-drain-node-conditions/</guid><description>
+&lt;p>When a Kubernetes administrator runs &lt;code>kubectl drain&lt;/code> on a Node, the operation is
+visible through the command's output. There are also signs that the Node is
+cordoned and that Pods are being evicted, but there is no clear signal showing
+when the command completes or whether a drain is in fact ongoing. Other components
+would benefit from knowing whether a Node is currently being drained and whether
+its drain criteria have been met.&lt;/p>
+&lt;p>Kubernetes v1.38 adds an alpha capability that lets &lt;code>kubectl drain&lt;/code> publish that
+context through two well-known &lt;a href="https://kubernetes.io/docs/reference/node/node-lifecycle-conditions/">Node lifecycle conditions&lt;/a>:
+&lt;code>DrainInProgress&lt;/code> and &lt;code>Drained&lt;/code>. This is the next step in
+&lt;a href="https://www.kubernetes.dev/resources/keps/5683/">Specialized Lifecycle Management&lt;/a>,
+a broader effort to give cluster administrators and ecosystem components better
+tools to manage the Node's lifecycle.&lt;/p>
+&lt;h2 id="a-shared-signal-for-node-lifecycle">A shared signal for Node lifecycle&lt;a class="td-heading-self-link" href="#a-shared-signal-for-node-lifecycle" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>Kubernetes already exposes several signals about a Node. The &lt;code>Ready&lt;/code> condition
+reports whether the Node is healthy and ready to accept Pods. The
+&lt;code>unschedulable&lt;/code> field and taints influence scheduling and eviction. Pod state
+shows what is running or terminating.&lt;/p>
+&lt;p>Those signals are useful, but they do not directly say that an administrator is
+draining a Node or that the drain criteria selected by that administrator have
+been met. A shared lifecycle signal gives dashboards, maintenance controllers,
+and other automation a way to observe that context without reconstructing it
+from several resources.&lt;/p>
+&lt;p>Node lifecycle conditions also include conditions for planned maintenance,
+active maintenance, and &lt;em>graceful node shutdown&lt;/em> handling:&lt;/p>
+&lt;table>
+&lt;thead>
+&lt;tr>
+&lt;th>Condition&lt;/th>
+&lt;th>What it reports&lt;/th>
+&lt;/tr>
+&lt;/thead>
+&lt;tbody>
+&lt;tr>
+&lt;td>&lt;code>DrainInProgress&lt;/code>&lt;/td>
+&lt;td>The Node is actively being drained according to the selected drain criteria.&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>&lt;code>Drained&lt;/code>&lt;/td>
+&lt;td>The selected drain criteria have been met.&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>&lt;code>MaintenancePlanned&lt;/code>&lt;/td>
+&lt;td>The Node is expected to undergo a change in the future.&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>&lt;code>MaintenanceInProgress&lt;/code>&lt;/td>
+&lt;td>The Node is actively undergoing maintenance.&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>&lt;code>GracefulNodeShutdownInProgress&lt;/code>&lt;/td>
+&lt;td>A graceful shutdown is in progress on the Node.&lt;/td>
+&lt;/tr>
+&lt;/tbody>
+&lt;/table>
+&lt;h2 id="how-kubectl-reports-drain-progress">How kubectl reports drain progress&lt;a class="td-heading-self-link" href="#how-kubectl-reports-drain-progress" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>In the alpha release, drain condition reporting is disabled by default. Enable
+it by setting &lt;code>KUBECTL_DRAIN_NODE_CONDITIONS=true&lt;/code>:&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-shell" data-lang="shell">&lt;span class="line">&lt;span class="cl">&lt;span class="c1"># This requires kubectl v1.38 or later.&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="nv">KUBECTL_DRAIN_NODE_CONDITIONS&lt;/span>&lt;span class="o">=&lt;/span>&lt;span class="nb">true&lt;/span> kubectl drain &amp;lt;node-name&amp;gt;
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>When enabled, &lt;code>kubectl&lt;/code> updates &lt;code>DrainInProgress&lt;/code> and &lt;code>Drained&lt;/code> as the drain
+operation progresses:&lt;/p>
+&lt;table>
+&lt;thead>
+&lt;tr>
+&lt;th>Event&lt;/th>
+&lt;th>&lt;code>DrainInProgress&lt;/code>&lt;/th>
+&lt;th>&lt;code>Drained&lt;/code>&lt;/th>
+&lt;th>Reason&lt;/th>
+&lt;/tr>
+&lt;/thead>
+&lt;tbody>
+&lt;tr>
+&lt;td>&lt;code>kubectl drain&lt;/code> starts processing the Node&lt;/td>
+&lt;td>&lt;code>True&lt;/code>&lt;/td>
+&lt;td>&lt;code>False&lt;/code>&lt;/td>
+&lt;td>&lt;code>KubectlDrainStarted&lt;/code>&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>The selected drain criteria are met&lt;/td>
+&lt;td>&lt;code>False&lt;/code>&lt;/td>
+&lt;td>&lt;code>True&lt;/code>&lt;/td>
+&lt;td>&lt;code>KubectlDrainCompleted&lt;/code>&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>The drain fails or times out&lt;/td>
+&lt;td>&lt;code>False&lt;/code>&lt;/td>
+&lt;td>&lt;code>False&lt;/code>&lt;/td>
+&lt;td>&lt;code>KubectlDrainFailed&lt;/code>&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>&lt;code>kubectl uncordon&lt;/code> clears the observations&lt;/td>
+&lt;td>&lt;code>False&lt;/code>&lt;/td>
+&lt;td>&lt;code>False&lt;/code>&lt;/td>
+&lt;td>&lt;code>KubectlUncordoned&lt;/code>&lt;/td>
+&lt;/tr>
+&lt;/tbody>
+&lt;/table>
+&lt;p>For example, after a successful drain, an administrator can inspect the
+conditions with:&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-shell" data-lang="shell">&lt;span class="line">&lt;span class="cl">kubectl get node &amp;lt;node-name&amp;gt; &lt;span class="se">\
+&lt;/span>&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="se">&lt;/span> -o &lt;span class="nv">jsonpath&lt;/span>&lt;span class="o">=&lt;/span>&lt;span class="s1">&amp;#39;{range .status.conditions[?(@.type==&amp;#34;DrainInProgress&amp;#34; || @.type==&amp;#34;Drained&amp;#34;)]}{.type}={.status} reason={.reason}{&amp;#34;\n&amp;#34;}{end}&amp;#39;&lt;/span>
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>The result includes both the observed state and the reason that &lt;code>kubectl&lt;/code>
+reported it:&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-text" data-lang="text">&lt;span class="line">&lt;span class="cl">DrainInProgress=False reason=KubectlDrainCompleted
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">Drained=True reason=KubectlDrainCompleted
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>&lt;code>Drained=True&lt;/code> has a deliberately narrow meaning. It means that the criteria
+selected by that particular &lt;code>kubectl drain&lt;/code> invocation were met. It does not
+necessarily mean that the Node has no Pods, that another drain implementation
+would select the same Pods, or that the Node is ready for termination.&lt;/p>
+&lt;h2 id="returning-a-node-to-service">Returning a Node to service&lt;a class="td-heading-self-link" href="#returning-a-node-to-service" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>When maintenance is complete, use &lt;code>kubectl uncordon&lt;/code> as usual. To clear the
+conditions that &lt;code>kubectl&lt;/code> published, enable the same alpha capability for the
+uncordon command:&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-shell" data-lang="shell">&lt;span class="line">&lt;span class="cl">&lt;span class="c1"># This requires kubectl v1.38 or later.&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="nv">KUBECTL_DRAIN_NODE_CONDITIONS&lt;/span>&lt;span class="o">=&lt;/span>&lt;span class="nb">true&lt;/span> kubectl uncordon &amp;lt;node-name&amp;gt;
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>The uncordon operation sets both drain conditions to &lt;code>False&lt;/code> with the
+&lt;code>KubectlUncordoned&lt;/code> reason.&lt;/p>
+&lt;h2 id="permissions-and-failure-handling">Permissions and failure handling&lt;a class="td-heading-self-link" href="#permissions-and-failure-handling" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>Publishing conditions uses the Node &lt;code>status&lt;/code> subresource. The user running
+&lt;code>kubectl&lt;/code> needs &lt;code>patch&lt;/code> permission on &lt;code>nodes/status&lt;/code>; this is separate from the
+permission to update the Node object itself when cordoning a Node.&lt;/p>
+&lt;p>Condition reporting is best effort. If a status update fails, &lt;code>kubectl&lt;/code> prints
+a warning and preserves the original result of the drain operation. A process
+or host failure can leave a stale &lt;code>DrainInProgress=True&lt;/code> condition. An
+authorized administrator can inspect the condition timestamps and correct or
+clear stale state.&lt;/p>
+&lt;p>Programs that use the kubectl drain library do not publish these conditions
+automatically. A library consumer must configure the drain helper's
+&lt;code>ConditionReporter&lt;/code> if it wants to publish lifecycle observations.&lt;/p>
+&lt;h2 id="building-on-node-lifecycle-context">Building on node lifecycle context&lt;a class="td-heading-self-link" href="#building-on-node-lifecycle-context" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>This alpha capability makes drain progress observable without requiring every
+consumer to infer it from cordoning, Pod state, and eviction results. Future
+work can build on the signal to help controllers and lifecycle automation make
+better decisions about Nodes undergoing maintenance or removal.&lt;/p>
+&lt;p>The conditions themselves do not prescribe those future behaviors. Keeping
+observation separate from policy lets administrators and the Kubernetes
+community evaluate how different consumers should use lifecycle context.&lt;/p>
+&lt;p>Learn more in the &lt;a href="https://kubernetes.io/docs/reference/node/node-lifecycle-conditions/">Node lifecycle conditions reference
+documentation&lt;/a> and follow
+&lt;a href="https://www.kubernetes.dev/resources/keps/5683/">KEP-5683: Node Lifecycle Conditions&lt;/a>
+for what's next. To discuss this work, join the
+&lt;a href="https://github.com/kubernetes/community/tree/main/wg-node-lifecycle">Node Lifecycle Working Group&lt;/a>.&lt;/p></description></item><item><title>Kubernetes v1.38: Scaling API Server Write Throughput by Cutting Allocations</title><link>https://kubernetes.io/blog/2026/12/29/kubernetes-v1-38-api-server-write-throughput/</link><pubDate>Tue, 29 Dec 2026 10:30:00 -0800</pubDate><guid>https://kubernetes.io/blog/2026/12/29/kubernetes-v1-38-api-server-write-throughput/</guid><description>
 &lt;p>Whenever a large Kubernetes cluster slows down, &lt;a href="https://kubernetes.io/docs/concepts/architecture/#etcd">&lt;code>etcd&lt;/code>&lt;/a> usually takes the blame. This however has not been the case for many years as Kubernetes &lt;a href="https://kubernetes.io/blog/2025/09/09/kubernetes-v1-34-snapshottable-api-server-cache/">stopped requesting multi-gigabyte unpaginated reads&lt;/a> from &lt;code>etcd&lt;/code>. Closing this gap exposed a very different bottleneck. With enough disk performance headroom, &lt;code>etcd&lt;/code> is able to sustain very large clusters, while &lt;code>kube-apiserver&lt;/code> hits a hard Go garbage collection wall. Updating an object in Kubernetes requires decoding, converting, merging, and encoding the whole object, allocating up to 150× more bytes than the original object size. As a result, even a small update to Pod status can require &lt;code>kube-apiserver&lt;/code> to allocate megabytes of data. In large clusters, this easily pushes Go's garbage collector against a contention ceiling and overloads the control plane during traffic bursts.&lt;/p>
 &lt;p>Kubernetes v1.38 begins a community-wide push across SIG API Machinery and SIG Scalability to measure and cut allocations on every request path. Since last release, contributors reduced overall per-request bytes allocated by 30%, with &lt;strong>update&lt;/strong> and &lt;strong>patch&lt;/strong> allocations down 40% and &lt;strong>watch&lt;/strong> allocations down 73%. Write throughput scaled in direct proportion without changing &lt;code>etcd&lt;/code>, lifting the healthy write ceiling of Pod objects 2.7× from 1,800 QPS to 4,800 QPS while cutting API server CPU at 1,000 QPS by 54%. Those write-path gains also unlocked the next resource-size scalability milestones, enabling Kubernetes to push 5,000-node scale tests to 4.5 GB of total Pod resources in v1.38, triple the 1.5 GB footprint in v1.37.&lt;/p>
 &lt;h2 id="propagating-tiny-changes-through-a-whole-object-api">Propagating tiny changes through a whole-object API&lt;a class="td-heading-self-link" href="#propagating-tiny-changes-through-a-whole-object-api" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>Most work in a running Kubernetes cluster is propagating small incremental changes, such as a scheduler setting &lt;code>spec.nodeName&lt;/code> or a kubelet updating a container status condition. Because Kubernetes was designed around reconciling desired and observed state, it almost always propagates the whole object. Even a tiny Pod status patch forces &lt;code>kube-apiserver&lt;/code> to decode, merge, validate, and re-encode the entire object on both the storage write path and the watch broadcast path.&lt;/p>
@@ -8658,71 +8795,4 @@ find the SIG on Slack at
 &lt;li>&lt;a href="https://groups.google.com/a/kubernetes.io/g/sig-storage">SIG Storage Mailing List&lt;/a>&lt;/li>
 &lt;li>&lt;a href="https://kubernetes.slack.com/messages/sig-storage">SIG Storage on Slack&lt;/a>&lt;/li>
 &lt;li>&lt;a href="https://github.com/kubernetes/community/blob/master/wg-data-protection/README.md">Data Protection WG&lt;/a>&lt;/li>
-&lt;/ul></description></item><item><title>From Kubernetes Dashboard to Headlamp: Understanding the Transition</title><link>https://kubernetes.io/blog/2026/06/01/dashboard-to-headlamp/</link><pubDate>Mon, 01 Jun 2026 10:00:00 -0800</pubDate><guid>https://kubernetes.io/blog/2026/06/01/dashboard-to-headlamp/</guid><description>
-&lt;p>For many people, Kubernetes Dashboard was their first window into Kubernetes. It offered a simple visual way to see what was running in a cluster, inspect resources, and build confidence without relying on the command line. For years, it helped developers, students, and operators make sense of Kubernetes, and it served as an important onramp into the ecosystem.&lt;/p>
-&lt;p>The Kubernetes Dashboard project has now been archived. We deeply respect the work the team did and the role Dashboard played in making Kubernetes more approachable for so many users.&lt;/p>
-&lt;p>Headlamp builds on that foundation and carries it forward. It keeps the clarity of a visual interface while adding capabilities that match how Kubernetes is used today. This includes multi-cluster visibility, application-centric views, extensibility through plugins, and flexible deployment options that work both in-cluster and on the desktop.&lt;/p>
-&lt;p>This guide is meant to help you navigate that transition with confidence. Before diving into the mechanics of migration, we start with familiar ground by looking at how common Kubernetes Dashboard workflows map to Headlamp. We also cover what stays the same and what improves after the switch. The goal is not just to replace a tool, but to honor a user-centered legacy and help you land in a UI that can grow with you as your Kubernetes usage evolves.&lt;/p>
-&lt;h2 id="mapping-kubernetes-dashboard-workloads-to-headlamp">Mapping Kubernetes Dashboard workloads to Headlamp&lt;a class="td-heading-self-link" href="#mapping-kubernetes-dashboard-workloads-to-headlamp" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>If you have used Kubernetes Dashboard before, many workflows in Headlamp will feel familiar. Headlamp does not introduce a new way of thinking. Instead, it builds on workloads users already know and extends them in practical ways. The focus is continuity. What worked before still works, with more room to grow.&lt;/p>
-&lt;h3 id="viewing-workloads-and-resources">Viewing workloads and resources&lt;a class="td-heading-self-link" href="#viewing-workloads-and-resources" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>In Kubernetes Dashboard, most users started by browsing workloads like pods, deployments, services, and namespaces. Headlamp keeps this same starting point. Workloads are easy to find and inspect, and moving between namespaces and clusters is simpler. Resources are still organized in familiar ways, and navigation feels smoother, especially when you work across multiple environments.&lt;/p>
-&lt;figure>
-&lt;img src="https://kubernetes.io/blog/2026/06/01/dashboard-to-headlamp/view-workloads-resources-2.png"
-alt="Viewing Kubernetes workloads and resources in the Headlamp interface"/>
-&lt;/figure>
-&lt;h3 id="editing-and-interacting-with-resources">Editing and interacting with resources&lt;a class="td-heading-self-link" href="#editing-and-interacting-with-resources" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Like Kubernetes Dashboard, Headlamp lets you view and edit manifests directly in the UI based on your permissions. You can delete resources, scale workloads, or update configurations from the interface. All actions follow standard Kubernetes RBAC. If you could perform an action in Dashboard, you will find the same capability in Headlamp, with the same respect for access controls.&lt;/p>
-&lt;figure>
-&lt;img src="https://kubernetes.io/blog/2026/06/01/dashboard-to-headlamp/editing-interacting-resources.png"
-alt="Editing and interacting with Kubernetes resources in the Headlamp user interface"/>
-&lt;/figure>
-&lt;h3 id="understanding-relationships">Understanding relationships&lt;a class="td-heading-self-link" href="#understanding-relationships" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Where Headlamp begins to expand the experience is in how it presents relationships between resources. In addition to list views, Headlamp offers visual ways to see how workloads, services, and configurations connect. This helps provide context without changing the underlying workloads users already rely on.&lt;/p>
-&lt;figure>
-&lt;img src="https://kubernetes.io/blog/2026/06/01/dashboard-to-headlamp/understanding-relationships.png"
-alt="Visualizing relationships between Kubernetes workloads and services in Headlamp"/>
-&lt;/figure>
-&lt;p>At a high level, the tasks you performed in Kubernetes Dashboard are still there. Headlamp keeps familiar workflows while making it easier to scale as clusters, teams, and applications grow.&lt;/p>
-&lt;h2 id="where-headlamp-goes-beyond-kubernetes-dashboard">Where Headlamp goes beyond Kubernetes Dashboard&lt;a class="td-heading-self-link" href="#where-headlamp-goes-beyond-kubernetes-dashboard" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;h3 id="expanding-from-single-cluster-to-multi-cluster-workflows">Expanding from single cluster to multi-cluster workflows&lt;a class="td-heading-self-link" href="#expanding-from-single-cluster-to-multi-cluster-workflows" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Kubernetes Dashboard was designed to work with one cluster at a time. That model worked well for simple setups, but it became limiting as teams adopted multiple environments. Headlamp expands this view by letting you work with multiple clusters from a single interface without switching tools or losing context. This makes it easier to manage development, staging, and production environments side by side.&lt;/p>
-&lt;figure>
-&lt;img src="https://kubernetes.io/blog/2026/06/01/dashboard-to-headlamp/expanding-multicluster.png"
-alt="Expanding from single cluster to multi-cluster workflows using Headlamp"/>
-&lt;/figure>
-&lt;p>For teams running Kubernetes in more than one place, this shift reduces friction. You can stay oriented and move between clusters with confidence.&lt;/p>
-&lt;h3 id="from-resource-lists-to-application-context-with-projects">From resource lists to application context with Projects&lt;a class="td-heading-self-link" href="#from-resource-lists-to-application-context-with-projects" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Projects give you an application-centered way to view Kubernetes. Instead of jumping between lists, you can group related workloads, services, and supporting resources in one place. This makes applications easier to understand. You can see what belongs together, track changes in context, and troubleshoot without scanning the cluster piece by piece.&lt;/p>
-&lt;p>Projects are built on native Kubernetes concepts. Namespaces, labels, and RBAC continue to work the same way they always have. Headlamp adds a visual layer that brings related resources together.&lt;/p>
-&lt;p>Projects are optional. You can still work at the individual resource level when that fits your task. When you need more context, Projects help you step back and see the bigger picture.&lt;/p>
-&lt;figure>
-&lt;img src="https://kubernetes.io/blog/2026/06/01/dashboard-to-headlamp/application-projects.png"
-alt="Application Projects view in Headlamp grouping related Kubernetes resources"/>
-&lt;/figure>
-&lt;h3 id="plugins">Extend the Headlamp UI with plugins&lt;a class="td-heading-self-link" href="#plugins" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Headlamp can be extended through plugins that bring common workflows directly into the UI. Instead of switching tools, you work in one place with the same context.&lt;/p>
-&lt;figure>
-&lt;img src="https://kubernetes.io/blog/2026/06/01/dashboard-to-headlamp/add-plugin-catalog.png"
-alt="Adding plugins from the plugin catalog in the Headlamp interface"/>
-&lt;/figure>
-&lt;p>For example, the Flux plugin brings GitOps workflows into Headlamp. It allows teams to view application state alongside the Kubernetes resources that Flux manages, making it easier to understand how changes in Git relate to what is running in the cluster.&lt;/p>
-&lt;figure>
-&lt;img src="https://kubernetes.io/blog/2026/06/01/dashboard-to-headlamp/add-gitops.png"
-alt="Viewing and managing GitOps resources in Headlamp using the Flux plugin"/>
-&lt;/figure>
-&lt;p>The AI Assistant follows a similar pattern. It adds a conversational layer to the UI that helps users understand what they are seeing, troubleshoot issues, or take action. All of this happens in the same screen where the problem appears.&lt;/p>
-&lt;figure>
-&lt;img src="https://kubernetes.io/blog/2026/06/01/dashboard-to-headlamp/add-ai-assistant.png"
-alt="Using the AI assistant in Headlamp to understand and troubleshoot Kubernetes resources"/>
-&lt;/figure>
-&lt;h3 id="building-your-own-plugins">Building your own plugins&lt;a class="td-heading-self-link" href="#building-your-own-plugins" aria-label="Heading self-link">&lt;/a>&lt;/h3>&lt;p>Plugins are optional and not limited to community-built extensions. Platform and project teams can also create their own plugins. This allows organizations to add custom integrations that match their specific workflows and internal tooling, while keeping the user experience consistent.&lt;/p>
-&lt;h2 id="choosing-how-and-where-headlamp-runs">Choosing how and where Headlamp runs&lt;a class="td-heading-self-link" href="#choosing-how-and-where-headlamp-runs" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>Headlamp gives teams flexibility in how they use a Kubernetes UI. You can run it directly in a cluster, use it as a desktop application, or combine both approaches based on your needs.&lt;/p>
-&lt;p>Running Headlamp in-cluster works well for shared environments. It provides a centrally managed UI with controlled access and fits naturally into Kubernetes setups, following the same authentication and RBAC rules as other in-cluster components.&lt;/p>
-&lt;figure>
-&lt;img src="https://kubernetes.io/blog/2026/06/01/dashboard-to-headlamp/browser-app.png"
-alt="Running Headlamp as an in-cluster browser-based application"/>
-&lt;/figure>
-&lt;p>The desktop application is often a better fit for local development and onboarding. It also works well when you need to manage multiple clusters from one place. Users can connect using their existing kubeconfig without deploying anything into the cluster.&lt;/p>
-&lt;figure>
-&lt;img src="https://kubernetes.io/blog/2026/06/01/dashboard-to-headlamp/desktop-app.png"
-alt="Using Headlamp as a desktop application to manage Kubernetes clusters locally"/>
-&lt;/figure>
-&lt;p>These options are not mutually exclusive. Many teams use the desktop app for day-to-day work, while relying on an in-cluster deployment for shared or production environments.&lt;/p>
-&lt;h2 id="preparing-for-the-migration">Preparing for the Migration&lt;a class="td-heading-self-link" href="#preparing-for-the-migration" aria-label="Heading self-link">&lt;/a>&lt;/h2>&lt;p>Before moving from Kubernetes Dashboard to Headlamp, it can be helpful to pause and take stock of how you use the Dashboard today. A little reflection up front can go a long way toward making the transition feel smooth and familiar.&lt;/p>
-&lt;p>Start by noting which clusters and namespaces you access and how authentication works. Headlamp relies on standard Kubernetes authentication and RBAC. In most cases, existing access models carry over without change. If users already connect using kubeconfig files or service accounts, they will be able to access the same resources in Headlamp.&lt;/p>
-&lt;p>It is also useful to think about the workflows that matter most to your team. Some users rely on Dashboard for quick inspection or troubleshooting, while others use it for lightweight edits or validation. Headlamp supports these same workflows and adds optional capabilities on top. Knowing what you rely on today helps the transition feel predictable and confidence building.&lt;/p>
-&lt;p>If you would like to explore Headlamp or try it out before migrating, you can learn more at &lt;a href="https://headlamp.dev">headlamp.dev&lt;/a>.&lt;/p>
-&lt;p>This blog focused on understanding the transition and what to expect. A step by step migration guide is coming soon and will walk through installation and migration in detail.&lt;/p></description></item></channel></rss>
+&lt;/ul></description></item></channel></rss>
